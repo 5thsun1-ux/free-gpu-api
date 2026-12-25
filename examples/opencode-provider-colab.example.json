@@ -1,0 +1,37 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "colab-inkling/inkling-2-mini",
+  "providers": {
+    "colab-inkling": {
+      "name": "Google Colab free T4 - Inkling-2-Mini SQ-10 256K (Strata + trycloudflare)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://<random-words>.trycloudflare.com/v1",
+        "apiKey": "sk-strata-<your-key>"
+      },
+      "compatibility": {
+        "reasoningField": "reasoning_content"
+      },
+      "models": {
+        "inkling-2-mini": {
+          "modelID": "inkling-2-mini-sq-10",
+          "name": "Inkling-2-Mini SQ-10 (Colab free T4, Strata, 256K, ~20.5 tok/s)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high"]
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "input": 262144,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
+}

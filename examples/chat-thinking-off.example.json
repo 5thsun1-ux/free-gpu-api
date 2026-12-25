@@ -1,0 +1,10 @@
+{
+  "model": "qwen4-35b-a3b-gsq-rco-iq2_s",
+  "messages": [
+    { "role": "user", "content": "What is 17*23? Answer with the number only." }
+  ],
+  "max_tokens": 64,
+  "temperature": 0.1,
+  "stream": true,
+  "chat_template_kwargs": { "enable_thinking": false }
+}

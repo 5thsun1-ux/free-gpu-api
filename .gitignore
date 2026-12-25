@@ -1,0 +1,19 @@
+# Local Python environment
+.venv/
+.venv-colab/
+__pycache__/
+*.pyc
+
+# Logs, outputs and backups (may contain API keys)
+out/
+kernel-output*/
+colab-auth/
+colab-output/
+*.bak*
+*.log
+
+# Secrets
+kaggle.json
+.env
+*.key
+opencode.json
