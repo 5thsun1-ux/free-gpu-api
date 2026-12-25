@@ -360,7 +360,7 @@ All results are streaming through the Cloudflare quick tunnel.
 | **Colab T4** | **Inkling-2-Mini `SQ-10`** | **256K** | ~400-word explanation (`max_tokens 700`) | **0.98 s** | **33.87 s** | 700 (284 reasoning + 416 content) | **20.37 tok/s** (usage 20.67) |
 | **Colab T4** | **Inkling-2-Mini `SQ-10`** | **256K** | 43,265-token passphrase recall (`long_context_probe.py`) | **113.49 s** (prefill ≈ 381 tok/s) | 116.72 s | 62 (48 reasoning + 14 content) | OK=True — passphrase recalled |
 | Kaggle T4 | Qwen4-35B-A3B `GSQ-RCO-IQ2_S` | 32K | baseline (previous run) | 0.5–1.3 s | 12.36 s | 840 | **~68 tok/s** |
-| **Kaggle T4** | **Qwen4-35B-A3B `GSQ-RCO-IQ2_S`** | **256K** | benchmark in progress — results to be added here | _pending_ | _pending_ | _pending_ | _pending_ |
+| **Kaggle T4** | **Qwen4-35B-A3B `GSQ-RCO-IQ2_S`** | **256K** | queued > 75 min as of 04:13 (free T4 worker queue; quota not consumed) — results to be added here | _pending_ | _pending_ | _pending_ | _pending_ |
 
 - **Colab 32K vs 256K:** speed is essentially unchanged (20.1–21.8 → 20.37–20.58 tok/s) for short and 700-token generations. The context is configured as 262,144 tokens (`max_model_len: 262144`, `n_ctx: 262144`); the planner offloads ~4.3 GiB of KV to host RAM.
 - **Strata drafting probe at 256K (Colab):** `1.65x with drafting (code 2.50x, chat 1.09x) (plain decoding 19 tok/s)`.

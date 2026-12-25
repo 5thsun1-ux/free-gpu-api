@@ -360,7 +360,7 @@ Google Colab FAQ는 무료/무료 compute unit 런타임에서 금지된 사용�
 | **Colab T4** | **Inkling-2-Mini `SQ-10`** | **256K** | 약 400단어 설명(`max_tokens 700`) | **0.98초** | **33.87초** | 700 (reasoning 284 + content 416) | **20.37 tok/s** (usage 20.67) |
 | **Colab T4** | **Inkling-2-Mini `SQ-10`** | **256K** | 43,265 토큰 비밀 문구 회상(`long_context_probe.py`) | **113.49초** (프리필 약 381 tok/s) | 116.72초 | 62 (reasoning 48 + content 14) | OK=True — 비밀 문구 회상 성공 |
 | Kaggle T4 | Qwen4-35B-A3B `GSQ-RCO-IQ2_S` | 32K | 이전 실행 기준선 | 0.5–1.3초 | 12.36초 | 840 | **약 68 tok/s** |
-| **Kaggle T4** | **Qwen4-35B-A3B `GSQ-RCO-IQ2_S`** | **256K** | 실행 중 — 벤치 완료 후 이 표에 기록 | _pending_ | _pending_ | _pending_ | _pending_ |
+| **Kaggle T4** | **Qwen4-35B-A3B `GSQ-RCO-IQ2_S`** | **256K** | 04:13 기준 75분+ QUEUED(무료 T4 워커 대기열; 쿼터 소모 없음) — 벤치 완료 후 이 표에 기록 | _pending_ | _pending_ | _pending_ | _pending_ |
 
 - **Colab 32K vs 256K:** 짧은/700 토큰 생성 속도는 사실상 동일합니다(20.1–21.8 → 20.37–20.58 tok/s). 컨텍스트는 262,144 토큰으로 설정됩니다(`max_model_len: 262144`, `n_ctx: 262144`); 플래너는 KV 약 4.3 GiB를 호스트 RAM으로 오프로드합니다.
 - **256K 드래프팅 프로브(Colab):** `1.65x with drafting (code 2.50x, chat 1.09x) (plain decoding 19 tok/s)`.
