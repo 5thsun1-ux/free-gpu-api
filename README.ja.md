@@ -8,6 +8,8 @@ Kaggle の無料 T4 GPU 上で **Qwen4-35B-A3B**（MoE）を **Strata** エン�
 
 > **256K コンテキスト（Kaggle + Colab）:** カーネルの既定値は --context 256k で、Colab スクリプトも同梱しています。完全版は [docs/SETUP_256K.md](docs/SETUP_256K.md) を参照してください（メモリ計画・ベンチ・利用規約の注意点を含む）。下記の Kaggle 手順はそのまま使え、256K で実行されます。
 
+> **最初からインストール：** [docs/INSTALL_AND_USE_256K.ja.md](docs/INSTALL_AND_USE_256K.ja.md) は初期インストール、Google の無料 T4 に合ったモデル選定、OpenCode と API の使い方を扱います。
+
 ## 0. 全体像
 
 ```

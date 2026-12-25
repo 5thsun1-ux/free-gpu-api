@@ -8,6 +8,8 @@
 
 > **256K 上下文（Kaggle + Colab）：** 核心已預設 --context 256k，且附 Colab 腳本。完整指南請見 [docs/SETUP_256K.md](docs/SETUP_256K.md)（內含記憶體規劃、基準與使用條款注意事項）。下方 Kaggle 步驟仍適用，現在以 256K 執行。
 
+> **從頭安裝：** [docs/INSTALL_AND_USE_256K.zh-TW.md](docs/INSTALL_AND_USE_256K.zh-TW.md) 涵蓋初次安裝、Google 免費 T4 的模型選定、OpenCode 與 API 使用。
+
 ## 0. 總覽
 
 ```
