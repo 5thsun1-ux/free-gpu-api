@@ -8,6 +8,8 @@ connecting it to **OpenCode** as an OpenAI-compatible provider.
 Verified result (2026-12-26): **~68 tok/s**, first token 0.5–1.3 s.
 
 > **256K context (Kaggle + Colab):** the kernels now default to `--context 256k` and Colab scripts are included. See [`docs/SETUP_256K.md`](docs/SETUP_256K.md) for the complete 256K runbook (Qwen4 on Kaggle, Inkling-2-Mini on Colab, memory plan, benchmarks, ToS caveats). The Kaggle steps below remain valid; they now run at 256K.
+>
+> **Start from scratch:** [`docs/INSTALL_AND_USE_256K.md`](docs/INSTALL_AND_USE_256K.md) covers initial installation, model selection for Google's free T4, OpenCode, and API usage.
 
 ## 0. At a Glance
 
@@ -336,8 +338,10 @@ kaggle-strata-opencode/
 │  ├─ kaggle-strata-inkling/   Inkling-2-Mini (inkling-2-mini / SQ-10)
 │  └─ kaggle-strata-glimmer/   Muse Glimmer 1.5 (glimmer / GSQ-RCO-IQ2_XS)
 ├─ docs/
-│  ├─ SETUP_256K.md      Kaggle + Colab 256K setup guide (English)
-│  └─ SETUP_256K.ko.md   Korean guide
+│  ├─ INSTALL_AND_USE_256K.md    install-from-scratch + OpenCode/API guide (English)
+│  ├─ INSTALL_AND_USE_256K.ko.md Korean install-from-scratch guide
+│  ├─ SETUP_256K.md              Kaggle + Colab 256K setup guide (English)
+│  └─ SETUP_256K.ko.md           Korean guide
 ├─ colab/
 │  ├─ serve_strata_colab.py / colab_launch_server.py / colab_stop_server.py
 │  ├─ colab_poll.py / colab_probe.py / colab_auth_helper.py
@@ -349,6 +353,7 @@ kaggle-strata-opencode/
 │  └─ update_opencode_provider.py  update/backup/verify OpenCode provider
 ├─ examples/
 │  ├─ opencode-provider.example.json
+│  ├─ opencode-provider-colab.example.json
 │  └─ chat-thinking-off.example.json
 ├─ .gitignore
 └─ LICENSE

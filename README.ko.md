@@ -7,6 +7,8 @@ Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서
 검증 결과(2026-12-26): **약 68 tok/s**, 첫 토큰 0.5–1.3초.
 
 > **256K 컨텍스트(Kaggle + Colab):** 커널 기본값은 `--context 256k`이며 Colab 스크립트도 포함됩니다. [docs/SETUP_256K.ko.md](docs/SETUP_256K.ko.md) 참고(메모리 계획·벤치·약관 주의 포함). 아래 Kaggle 절차는 그대로 유효하며 256K로 실행됩니다.
+>
+> **처음부터 설치:** [docs/INSTALL_AND_USE_256K.ko.md](docs/INSTALL_AND_USE_256K.ko.md)는 초기 설치, Google 무료 T4에 맞는 모델 선정, OpenCode와 API 사용법을 다룹니다.
 
 ## 0. 한눈에 보기
 
@@ -328,17 +330,28 @@ Select-String -Path out\qwen4\follow.txt -Pattern 'PUBLIC_URL|API_KEY|MODELS:|BE
 ```
 kaggle-strata-opencode/
 ├─ README.md / README.ko.md / README.ja.md / README.zh-TW.md / README.zh-CN.md
+├─ docs/
+│  ├─ INSTALL_AND_USE_256K.md    처음부터 설치 + OpenCode/API 지시서 (영문)
+│  ├─ INSTALL_AND_USE_256K.ko.md 처음부터 설치 지시서 (한국어)
+│  ├─ SETUP_256K.md              Kaggle + Colab 256K 설정 지시서 (영문)
+│  └─ SETUP_256K.ko.md           256K 설정 지시서 (한국어)
 ├─ kernels/
-│  ├─ kaggle-strata-qwen4/     Qwen4-35B-A3B (qwen4-35b-a3b / GSQ-RCO-IQ2_S) — 기본
+│  ├─ kaggle-strata-qwen4/     Qwen4-35B-A3B (qwen4-35b-a3b / GSQ-RCO-IQ2_S) — 기본, CONTEXT 256k
 │  ├─ kaggle-strata-qwen38/    Qwen3.8-Flash-Next (qwen / Q2_0)
-│  ├─ kaggle-strata-inkling/   Inkling-2-Mini (inkling-2-mini / SQ-10)
+│  ├─ kaggle-strata-inkling/   Inkling-2-Mini (inkling-2-mini / SQ-10) — CONTEXT 256k
 │  └─ kaggle-strata-glimmer/   Muse Glimmer 1.5 (glimmer / GSQ-RCO-IQ2_XS)
+├─ colab/
+│  ├─ serve_strata_colab.py / colab_launch_server.py / colab_stop_server.py
+│  ├─ colab_poll.py / colab_probe.py / colab_auth_helper.py
+│  └─ update_opencode_colab.py
 ├─ tools/
 │  ├─ watch_kernel.ps1             QUEUED→RUNNING 감시 + 로그 tail
 │  ├─ measure_stream.py            스트리밍 tok/s · TTFT · usage 측정
+│  ├─ long_context_probe.py        32K 초과 프롬프트 + 비밀 문구 회상 테스트
 │  └─ update_opencode_provider.py  OpenCode provider 갱신/백업/검증
 ├─ examples/
 │  ├─ opencode-provider.example.json
+│  ├─ opencode-provider-colab.example.json
 │  └─ chat-thinking-off.example.json
 ├─ .gitignore
 └─ LICENSE
