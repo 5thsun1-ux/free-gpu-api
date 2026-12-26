@@ -355,6 +355,9 @@ kaggle-strata-opencode/
 │  ├─ opencode-provider.example.json
 │  ├─ opencode-provider-colab.example.json
 │  └─ chat-thinking-off.example.json
+├─ local-ai/
+│  └─ LOCAL_AI_AGENT_GUIDE.* (5 languages: EN/KO/JA/zh-TW/zh-CN)
+│     hardware-first local AI agent instructions (Basalt / Strata / autonomous)
 ├─ .gitignore
 └─ LICENSE
 ```
