@@ -1,0 +1,173 @@
+"""Add/update the Google Gemini (free tier) provider in OpenCode and probe models.
+
+Usage:
+    python setup_gemini_provider.py                 # add provider only (key file expected)
+    python setup_gemini_provider.py --key <KEY>     # write ~/.config/opencode/gemini.key, add, probe
+    python setup_gemini_provider.py --probe         # probe the key file and set the default model
+
+Provider: gemini (OpenAI-compatible endpoint
+https://generativelanguage.googleapis.com/v1beta/openai), apiKey read from
+{file:~/.config/opencode/gemini.key}. Recovery order follows the LOMChat doc:
+gemini-flash-lite-latest -> gemini-2.5-flash -> gemini-3.1-flash-lite ->
+gemini-3.1-flash-lite-preview -> gemini-3.5-flash-lite. The first model that
+answers a tiny probe becomes the OpenCode default.
+"""
+
+import json
+import os
+import shutil
+import sys
+import time
+import urllib.error
+import urllib.request
+
+CONFIG = os.path.expanduser("~/.config/opencode/opencode.json")
+KEY_FILE = os.path.expanduser("~/.config/opencode/gemini.key")
+PROVIDER = "gemini"
+BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+# (alias, modelID, display name) in recovery order
+MODELS = [
+    ("flash-lite", "gemini-flash-lite-latest", "Gemini Flash Lite (free tier, default)"),
+    ("gemini-2.5-flash", "gemini-2.5-flash", "Gemini 2.5 Flash (free tier fallback)"),
+    ("gemini-3.1-flash-lite", "gemini-3.1-flash-lite", "Gemini 3.1 Flash Lite (free tier fallback)"),
+    ("gemini-3.1-flash-lite-preview", "gemini-3.1-flash-lite-preview",
+     "Gemini 3.1 Flash Lite Preview (free tier fallback)"),
+    ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite (free tier fallback)"),
+]
+
+
+def load_config():
+    with open(CONFIG, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_config(cfg):
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    backup = f"{CONFIG}.bak-gemini-{stamp}"
+    shutil.copy2(CONFIG, backup)
+    tmp = CONFIG + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, CONFIG)
+    print(f"updated {CONFIG} (backup: {backup})")
+
+
+def ensure_provider(cfg):
+    prov = cfg["providers"].setdefault(PROVIDER, {})
+    prov.setdefault("name", "Google Gemini API (free tier)")
+    prov.setdefault("package", "@opencode/ai/providers/openai-compatible")
+    prov.setdefault("settings", {})
+    prov["settings"]["baseURL"] = BASE_URL
+    prov["settings"]["apiKey"] = "{file:~/.config/opencode/gemini.key}"
+    prov.setdefault("compatibility", {})["reasoningField"] = "reasoning_content"
+    models = prov.setdefault("models", {})
+    for alias, model_id, display in MODELS:
+        m = models.setdefault(alias, {})
+        m["modelID"] = model_id
+        m["name"] = display
+        m.setdefault("capabilities", {
+            "tools": True,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {"supported": True, "effort": ["low", "medium", "high"]},
+        })
+        m["limit"] = {"context": 1048576, "input": 1048576, "output": 65536}
+    return prov
+
+
+def request(method, path, key, body=None, timeout=20):
+    url = BASE_URL + path
+    headers = {"Authorization": f"Bearer {key}"}
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.status, json.loads(r.read() or b"{}")
+
+
+def probe_model(key, model_id):
+    try:
+        status, data = request("POST", "/chat/completions", key, {
+            "model": model_id,
+            "messages": [{"role": "user", "content": "ok"}],
+            "max_tokens": 16,
+            "temperature": 0,
+            "stream": False,
+        }, timeout=20)
+        choices = data.get("choices") or []
+        ok = bool(status == 200 and choices and (choices[0].get("message") or {}).get("content"))
+        return ok, f"HTTP {status}"
+    except urllib.error.HTTPError as e:
+        return False, f"HTTP {e.code}: {e.read()[:200].decode('utf-8', 'replace')}"
+    except Exception as e:  # noqa: BLE001
+        return False, f"{type(e).__name__}: {e}"
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    key_arg = None
+    do_probe = False
+    if "--key" in args:
+        i = args.index("--key")
+        key_arg = args[i + 1] if i + 1 < len(args) else None
+        do_probe = True
+    elif "--probe" in args:
+        do_probe = True
+
+    if key_arg:
+        os.makedirs(os.path.dirname(KEY_FILE), exist_ok=True)
+        with open(KEY_FILE, "w", encoding="ascii") as f:
+            f.write(key_arg.strip())
+        print(f"wrote {KEY_FILE} ({len(key_arg.strip())} chars)")
+
+    cfg = load_config()
+    ensure_provider(cfg)
+    if not do_probe:
+        save_config(cfg)
+        print(f"provider={PROVIDER} baseURL={BASE_URL} key={{file:~/.config/opencode/gemini.key}}")
+        print("next: put your AI Studio key in ~/.config/opencode/gemini.key, then run --probe")
+        return 0
+
+    if not os.path.exists(KEY_FILE):
+        print(f"key file missing: {KEY_FILE} (add provider only, no probe)")
+        save_config(cfg)
+        return 1
+    with open(KEY_FILE, encoding="utf-8") as f:
+        key = f.read().strip()
+    if not key:
+        print("key file is empty")
+        return 1
+
+    try:
+        status, data = request("GET", "/models", key, timeout=20)
+        ids = [d["id"] for d in data.get("data") or []]
+        print(f"GET /models HTTP {status}: {len(ids)} models")
+        print("  known:", [i for i in ids if "flash-lite" in i or i == "gemini-2.5-flash"])
+    except Exception as e:  # noqa: BLE001
+        print(f"GET /models failed: {type(e).__name__}: {e}")
+
+    working = None
+    for alias, model_id, _display in MODELS:
+        ok, info = probe_model(key, model_id)
+        print(f"probe {model_id}: {'OK' if ok else 'FAIL'} ({info})")
+        if ok:
+            working = (alias, model_id)
+            break
+    save_config(cfg)
+    if working:
+        cfg = load_config()
+        ensure_provider(cfg)
+        cfg["model"] = f"{PROVIDER}/{working[0]}"
+        save_config(cfg)
+        print(f"default model set to {cfg['model']} ({working[1]})")
+        return 0
+    print("all 5 known models failed — check the key and free-tier capacity, then retry --probe")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
