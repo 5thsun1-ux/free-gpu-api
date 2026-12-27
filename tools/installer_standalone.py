@@ -348,7 +348,7 @@ class Installer(tk.Tk):
         self.log("Kaggle: kaggle.json 확인됨 — 커널 상태 확인")
         kaggle = root / ".venv-installer" / "Scripts" / "kaggle.exe"
         if kaggle.exists():
-            run([str(kaggle), "kernels", "status", "fifthsun/kaggle-strata-qwen4"], self.log, timeout=120)
+            run([str(kaggle), "kernels", "status", "your-kaggle-username/kaggle-strata-qwen4"], self.log, timeout=120)
         else:
             self.log("Kaggle: kaggle.exe 없음 — venv 단계 확인")
 

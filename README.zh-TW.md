@@ -96,7 +96,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 - `~/.kaggle/kaggle.json` 等同密碼，切勿提交或分享。
 - 在 Windows PowerShell 若出現亂碼或編碼錯誤，請先設定 `$env:PYTHONIOENCODING='utf-8'`（避免 cp949 崩潰）。
-- `kernel-metadata.json` 中的 `id`/`title` 以及指令中的 `fifthsun` 是本專案作者的 Kaggle 帳號。
+- `kernel-metadata.json` 中的 `id`/`title` 以及指令中的 `your-kaggle-username` 是本專案作者的 Kaggle 帳號。
   若使用其他帳號，請把每個 `kernels/*/kernel-metadata.json` 的 `id`/`title` 改成 `你的帳號/<slug>`。
 
 ## 3. 啟動伺服器 Kernel（Qwen4）
@@ -117,7 +117,7 @@ $env:PYTHONIOENCODING='utf-8'
 
 ```powershell
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
-.\.venv\Scripts\kaggle.exe kernels status fifthsun/kaggle-strata-qwen4
+.\.venv\Scripts\kaggle.exe kernels status your-kaggle-username/kaggle-strata-qwen4
 ```
 
 ### 3.3 等待 RUNNING 並監看日誌
@@ -127,7 +127,7 @@ $env:PYTHONIOENCODING='utf-8'
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 ```
 
 - 日誌出現 `BENCH ...` 或 `Traceback`/`RuntimeError` 時結束；可放到背景執行。
@@ -255,11 +255,11 @@ $env:PYTHONIOENCODING='utf-8'
 
 ```powershell
 # 1) 停止舊 kernel（CLI 沒有 stop 指令，delete 會結束工作階段；通道會回 HTTP 530）
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 # 2) 重新 push
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
 # 3) 監看
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 # 4) 以新的 PUBLIC_URL / API_KEY 更新 OpenCode
 .\.venv\Scripts\python.exe tools\update_opencode_provider.py <NEW_PUBLIC_URL> <NEW_API_KEY> qwen4-35b-a3b-gsq-rco-iq2_s
 ```
@@ -345,7 +345,7 @@ Copy-Item "<Downloads>\kaggle.json" "$env:USERPROFILE\.kaggle\kaggle.json"
 
 # 監看 RUNNING + BENCH（建議另開終端機）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 
 # 從日誌取得數值
 Select-String -Path out\qwen4\follow.txt -Pattern 'PUBLIC_URL|API_KEY|MODELS:|BENCH'
@@ -357,7 +357,7 @@ Select-String -Path out\qwen4\follow.txt -Pattern 'PUBLIC_URL|API_KEY|MODELS:|BE
 .\.venv\Scripts\python.exe tools\measure_stream.py <PUBLIC_URL>/v1 <API_KEY> qwen4-35b-a3b-gsq-rco-iq2_s
 
 # 停止
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 ```
 
 ## 11. 倉庫結構

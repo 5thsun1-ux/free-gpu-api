@@ -51,10 +51,10 @@ EXAONE_MODEL = ("k-exaone-2.5", "k-exaone_v2.5")
 DEEPSEEK_MODELS = [("deepseek-chat", "deepseek-chat"), ("deepseek-reasoner", "deepseek-reasoner")]
 
 KAGGLE_KERNELS = [
-    ("fifthsun/kaggle-strata-qwen4", "Qwen4-35B-A3B", "qwen4-35b-a3b", "GSQ-RCO-IQ2_S"),
-    ("fifthsun/kaggle-strata-inkling", "Inkling-2-Mini", "inkling-2-mini", "SQ-10"),
-    ("fifthsun/kaggle-strata-qwen38", "Qwen3.8-Flash-Next", "qwen", "Q2_0"),
-    ("fifthsun/kaggle-strata-glimmer", "Muse Glimmer 1.5", "glimmer", "GSQ-RCO-IQ2_XS"),
+    ("your-kaggle-username/kaggle-strata-qwen4", "Qwen4-35B-A3B", "qwen4-35b-a3b", "GSQ-RCO-IQ2_S"),
+    ("your-kaggle-username/kaggle-strata-inkling", "Inkling-2-Mini", "inkling-2-mini", "SQ-10"),
+    ("your-kaggle-username/kaggle-strata-qwen38", "Qwen3.8-Flash-Next", "qwen", "Q2_0"),
+    ("your-kaggle-username/kaggle-strata-glimmer", "Muse Glimmer 1.5", "glimmer", "GSQ-RCO-IQ2_XS"),
 ]
 
 STRATA_FAMILIES = {

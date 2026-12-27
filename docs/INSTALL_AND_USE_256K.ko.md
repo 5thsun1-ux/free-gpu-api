@@ -147,14 +147,14 @@ Set-Content -Path .\colab-auth\code.txt -Value '<authorization-code>' -Encoding 
 $env:PYTHONIOENCODING = 'utf-8'
 .\.venv\Scripts\kaggle.exe kernels list --mine --page-size 10
 # 하나씩만: 기존 GPU 커널이 있으면 먼저 삭제 (삭제 = 종료; 종료 명령 없음)
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y   # 있으면
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y   # 있으면
 
 # kernels/kaggle-strata-qwen4/serve_strata.py 기본값 CONTEXT="256k"
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
 
 # 별도 터미널/백그라운드: QUEUED -> RUNNING 감시 + 로그 따라가기
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 240
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 240
 ```
 
 - `QUEUED` 대기 시간은 쿼터에 차감되지 않지만 무료 T4 워커 대기열은 75분을 넘길 수 있습니다(2026-12-26 실측). 다시 푸시해도 순서는 앞당겨지지 않습니다.
@@ -201,7 +201,7 @@ curl.exe -s -m 30 -w "`nHTTP:%{http_code} time:%{time_total}s`n" `
 
 ```powershell
 # 재시작 (URL/키 회전): 삭제 -> 푸시 -> 감시 -> update_opencode_provider.py 재실행
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 
 # 로그아웃: CLI 인증 비활성화 (다시 로그인하려면 파일명을 kaggle.json으로 되돌리면 됨)
 Move-Item "$env:USERPROFILE\.kaggle\kaggle.json" "$env:USERPROFILE\.kaggle\kaggle.json.disabled" -Force

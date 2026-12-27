@@ -108,7 +108,7 @@ def phase_exaone(fh):
 
 def phase_kaggle(fh, wait_min):
     log("== 3 · Kaggle ==", fh)
-    kernel = "fifthsun/kaggle-strata-qwen4"
+    kernel = "your-kaggle-username/kaggle-strata-qwen4"
     rc, out = run([hub.KAGGLE_EXE, "kernels", "status", kernel], fh=fh)
     if "RUNNING" not in out and "QUEUED" not in out:
         log("Kaggle: pushing kernel...", fh)

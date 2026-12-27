@@ -152,14 +152,14 @@ Set-Content -Path .\colab-auth\code.txt -Value '<authorization-code>' -Encoding 
 $env:PYTHONIOENCODING = 'utf-8'
 .\.venv\Scripts\kaggle.exe kernels list --mine --page-size 10
 # 1 つずつ：既存の GPU カーネルがあれば先に削除（削除 = 停止；停止コマンドは無し）
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y   # あれば
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y   # あれば
 
 # kernels/kaggle-strata-qwen4/serve_strata.py は既定で CONTEXT="256k"
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
 
 # 別ターミナル／バックグラウンド：QUEUED -> RUNNING 監視 + ログ追尾
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 240
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 240
 ```
 
 - `QUEUED` の待機時間はクォータに消費されませんが、無料 T4 ワーカーのキューは
@@ -207,7 +207,7 @@ curl.exe -s -m 30 -w "`nHTTP:%{http_code} time:%{time_total}s`n" `
 
 ```powershell
 # 再起動（URL／キー回転）：削除 -> プッシュ -> 監視 -> update_opencode_provider.py を再実行
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 
 # ログアウト：CLI 認証を無効化（再ログイン時はファイル名を kaggle.json に戻す）
 Move-Item "$env:USERPROFILE\.kaggle\kaggle.json" "$env:USERPROFILE\.kaggle\kaggle.json.disabled" -Force

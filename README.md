@@ -107,7 +107,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 - `~/.kaggle/kaggle.json` is a password-equivalent secret. Never commit or share it.
 - On Windows PowerShell, set `$env:PYTHONIOENCODING='utf-8'` first to avoid cp949 encoding crashes.
-- The `id`/`title` in `kernel-metadata.json` and `fifthsun` in the commands refer to this repo's author's Kaggle account.
+- The `id`/`title` in `kernel-metadata.json` and `your-kaggle-username` in the commands refer to this repo's author's Kaggle account.
   If you use another account, change `id`/`title` in every `kernels/*/kernel-metadata.json` to `yourname/<slug>`.
 
 ## 3. Launch the Server Kernel (Qwen4)
@@ -128,7 +128,7 @@ $env:PYTHONIOENCODING='utf-8'
 
 ```powershell
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
-.\.venv\Scripts\kaggle.exe kernels status fifthsun/kaggle-strata-qwen4
+.\.venv\Scripts\kaggle.exe kernels status your-kaggle-username/kaggle-strata-qwen4
 ```
 
 ### 3.3 Wait for RUNNING and watch logs
@@ -138,7 +138,7 @@ While QUEUED, the log stream API returns 400. `tools/watch_kernel.ps1` handles b
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 ```
 
 - It exits when `BENCH ...` or `Traceback`/`RuntimeError` appears in the log. You can run it in the background.
@@ -266,11 +266,11 @@ Then pick `kaggle-qwen4/qwen4-35b-a3b` in OpenCode and chat.
 
 ```powershell
 # 1) Stop the old kernel (there is no stop command; delete ends the session; tunnel returns HTTP 530)
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 # 2) Push again
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
 # 3) Watch
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 # 4) Update OpenCode with the new PUBLIC_URL / API_KEY
 .\.venv\Scripts\python.exe tools\update_opencode_provider.py <NEW_PUBLIC_URL> <NEW_API_KEY> qwen4-35b-a3b-gsq-rco-iq2_s
 ```
@@ -356,7 +356,7 @@ Copy-Item "<Downloads>\kaggle.json" "$env:USERPROFILE\.kaggle\kaggle.json"
 
 # Watch for RUNNING + BENCH (separate terminal recommended)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 
 # Read the values from the log
 Select-String -Path out\qwen4\follow.txt -Pattern 'PUBLIC_URL|API_KEY|MODELS:|BENCH'
@@ -368,7 +368,7 @@ Select-String -Path out\qwen4\follow.txt -Pattern 'PUBLIC_URL|API_KEY|MODELS:|BE
 .\.venv\Scripts\python.exe tools\measure_stream.py <PUBLIC_URL>/v1 <API_KEY> qwen4-35b-a3b-gsq-rco-iq2_s
 
 # Stop
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 ```
 
 ## 11. Repository Layout

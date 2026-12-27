@@ -90,7 +90,7 @@ def build_kernel_dir(family, model, base_dir):
                     'CONTEXT = os.environ.get("CONTEXT", "256k")', script)
     (dst / "serve_strata.py").write_text(script, encoding="utf-8", newline="")
     (dst / "kernel-metadata.json").write_text(json.dumps({
-        "id": f"fifthsun/{slug}", "title": slug, "code_file": "serve_strata.py",
+        "id": f"your-kaggle-username/{slug}", "title": slug, "code_file": "serve_strata.py",
         "language": "python", "kernel_type": "script", "is_private": True,
         "enable_gpu": True, "enable_internet": True,
         "machine_shape": "NvidiaTeslaT4",
@@ -534,7 +534,7 @@ class Buttons(tk.Tk):
                                                "--accelerator", "NvidiaTeslaT4"], timeout=180)
         self.k_status.config(text=f"업로드 {'완료' if rc == 0 else '실패'} — {dst.name} ({out.strip().splitlines()[-1] if out.strip() else ''})",
                              foreground="#1a7f37" if rc == 0 else "#c0392b")
-        self.k_kernel.set(f"fifthsun/{dst.name}")
+        self.k_kernel.set(f"your-kaggle-username/{dst.name}")
         self.thread(self.kaggle_refresh)
 
     # -- 4. Colab -------------------------------------------------------

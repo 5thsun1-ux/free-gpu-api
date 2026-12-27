@@ -105,13 +105,13 @@ Only one benchmark at a time: delete any previous GPU kernel first (there is no 
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
 .\.venv\Scripts\kaggle.exe kernels list --mine --page-size 10
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y   # if it still exists
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y   # if it still exists
 
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
 
 # Background / second terminal: QUEUED -> RUNNING watcher + log tail
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 75
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 75
 ```
 
 - `QUEUED` waiting does not consume quota (30 h/week), but can last 30–60+ minutes. Re-pushing does not jump the queue.
@@ -148,7 +148,7 @@ In `long_context_probe.py`, `OK=True` requires `prompt_tokens > 32768` **and** t
 # -> updates provider kaggle-qwen4, sets context limit 262144, backs up opencode.json, checks /v1/models
 
 # Stop when done (ends the kernel, tunnel and key)
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 ```
 
 ---

@@ -105,13 +105,13 @@ Select-String -Path .\kernels\kaggle-strata-qwen4\serve_strata.py -Pattern 'CONT
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
 .\.venv\Scripts\kaggle.exe kernels list --mine --page-size 10
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y   # 남아 있으면
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y   # 남아 있으면
 
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
 
 # 별도 터미널/백그라운드: QUEUED -> RUNNING 감시 + 로그 따라가기
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 75
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 75
 ```
 
 - `QUEUED` 대기 시간은 쿼터(주 30시간)에 차감되지 않지만 30–60분 넘게 걸릴 수 있습니다. 다시 푸시해도 순서는 앞당겨지지 않습니다.
@@ -148,7 +148,7 @@ curl.exe -s -m 30 -w "`nHTTP:%{http_code} time:%{time_total}s`n" `
 # -> kaggle-qwen4 제공자 갱신, 컨텍스트 한도 262144, opencode.json 백업, /v1/models 검증
 
 # 끝낼 때 (커널/터널/키 종료)
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 ```
 
 ---

@@ -157,14 +157,14 @@ Set-Content -Path .\colab-auth\code.txt -Value '<authorization-code>' -Encoding 
 $env:PYTHONIOENCODING = 'utf-8'
 .\.venv\Scripts\kaggle.exe kernels list --mine --page-size 10
 # One at a time: delete a previous GPU kernel first (delete = stop; there is no stop command)
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y   # if it exists
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y   # if it exists
 
 # kernels/kaggle-strata-qwen4/serve_strata.py defaults to CONTEXT="256k"
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
 
 # Second terminal / background: QUEUED -> RUNNING watcher + log tail
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 240
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4-256k -MaxMinutes 240
 ```
 
 - `QUEUED` waiting does not consume quota, but the free T4 worker queue can exceed
@@ -213,7 +213,7 @@ Manual alternative: [`examples/opencode-provider.example.json`](../examples/open
 
 ```powershell
 # Restart (URL/key rotate): delete, push, watch, then re-run update_opencode_provider.py
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 
 # Logout: disable the CLI credential (rename back to kaggle.json to log in again)
 Move-Item "$env:USERPROFILE\.kaggle\kaggle.json" "$env:USERPROFILE\.kaggle\kaggle.json.disabled" -Force

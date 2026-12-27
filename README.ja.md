@@ -99,7 +99,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 - `~/.kaggle/kaggle.json` はパスワード同等の秘密情報です。絶対にコミット・共有しないでください。
 - PowerShell で文字化けや cp949 エラーが出る場合は、先に `$env:PYTHONIOENCODING='utf-8'` を設定してください。
-- `kernel-metadata.json` の `id`/`title` とコマンド内の `fifthsun` は本リポジトリ作者の Kaggle アカウントです。
+- `kernel-metadata.json` の `id`/`title` とコマンド内の `your-kaggle-username` は本リポジトリ作者の Kaggle アカウントです。
   別アカウントで使う場合は `kernels/*/kernel-metadata.json` の `id`/`title` を `自分のID/<slug>` に変更してください。
 
 ## 3. サーバーカーネルの起動（Qwen4）
@@ -120,7 +120,7 @@ $env:PYTHONIOENCODING='utf-8'
 
 ```powershell
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
-.\.venv\Scripts\kaggle.exe kernels status fifthsun/kaggle-strata-qwen4
+.\.venv\Scripts\kaggle.exe kernels status your-kaggle-username/kaggle-strata-qwen4
 ```
 
 ### 3.3 RUNNING 待ちとログ監視
@@ -130,7 +130,7 @@ $env:PYTHONIOENCODING='utf-8'
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 ```
 
 - ログに `BENCH ...` または `Traceback`/`RuntimeError` が出ると終了します。バックグラウンド実行も可能です。
@@ -258,11 +258,11 @@ JSON の検証：
 
 ```powershell
 # 1) 旧カーネルを停止（CLI に stop はなく、delete がセッションを終了。トンネルは HTTP 530 になる）
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 # 2) 再度 push
 .\.venv\Scripts\kaggle.exe kernels push -p kernels/kaggle-strata-qwen4 --accelerator NvidiaTeslaT4
 # 3) 監視
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 # 4) 新しい PUBLIC_URL / API_KEY で OpenCode を更新
 .\.venv\Scripts\python.exe tools\update_opencode_provider.py <新しい PUBLIC_URL> <新しい API_KEY> qwen4-35b-a3b-gsq-rco-iq2_s
 ```
@@ -348,7 +348,7 @@ Copy-Item "<Downloads>\kaggle.json" "$env:USERPROFILE\.kaggle\kaggle.json"
 
 # RUNNING + BENCH を監視（別ターミナル推奨）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\watch_kernel.ps1 `
-  -Kernel fifthsun/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
+  -Kernel your-kaggle-username/kaggle-strata-qwen4 -OutDir out\qwen4 -MaxMinutes 60
 
 # ログから値を確認
 Select-String -Path out\qwen4\follow.txt -Pattern 'PUBLIC_URL|API_KEY|MODELS:|BENCH'
@@ -360,7 +360,7 @@ Select-String -Path out\qwen4\follow.txt -Pattern 'PUBLIC_URL|API_KEY|MODELS:|BE
 .\.venv\Scripts\python.exe tools\measure_stream.py <PUBLIC_URL>/v1 <API_KEY> qwen4-35b-a3b-gsq-rco-iq2_s
 
 # 停止
-.\.venv\Scripts\kaggle.exe kernels delete fifthsun/kaggle-strata-qwen4 -y
+.\.venv\Scripts\kaggle.exe kernels delete your-kaggle-username/kaggle-strata-qwen4 -y
 ```
 
 ## 11. リポジトリ構成
