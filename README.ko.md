@@ -26,6 +26,7 @@ Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서
 8. **로컬 영상모델 세팅** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
 9. **로컬 음성모델 세팅** — [universal-guides/tts.md](universal-guides/tts.md)
 10. **로컬 음악모델 세팅** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+11. **원클릭 런처** — [docs/LAUNCHER.ko.md](docs/LAUNCHER.ko.md) · `tools/api_buttons.py` (버튼 GUI 1–6) · `tools/launch_all.py` (우선순위 1→6 한 번에)
 
 ### 🤖 에이전트에게 이 저장소를 주면
 
@@ -35,7 +36,7 @@ Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서
 > "이 저장소에는 1. 제미니(무료 API) 2. 엑사원(무료 API) 3. Kaggle(무료 임대 GPU)
 > 4. Colab(무료 임대 GPU) 5. 딥시크(채팅 API 우회) 6. 로컬 언어모델 세팅
 > 7. 로컬 그림모델 세팅 8. 로컬 영상모델 세팅 9. 로컬 음성모델 세팅
-> 10. 로컬 음악모델 세팅이 저장되어 있습니다. 무엇을 설정할까요? 번호를 고르거나
+> 10. 로컬 음악모델 세팅 11. 원클릭 런처가 저장되어 있습니다. 무엇을 설정할까요? 번호를 고르거나
 > '전체'를 선택하세요."
 
 에이전트 규칙: **한 번에 하나씩** 설정하고, 자동화 가능한 것은 자동화하고,

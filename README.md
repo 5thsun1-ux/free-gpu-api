@@ -29,6 +29,7 @@ This repository stores setup methods for the following 10 items:
 8. **Local video model setup** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
 9. **Local voice model setup** — [universal-guides/tts.md](universal-guides/tts.md)
 10. **Local music model setup** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+11. **One-click launcher** — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py` (button GUI, 1–6) · `tools/launch_all.py` (all six in priority order)
 
 ### 🤖 Give this repository to an agent
 
@@ -38,7 +39,7 @@ which item(s) to set up, or all of them**, then set up only what was chosen:
 > "이 저장소에는 1. 제미니(무료 API) 2. 엑사원(무료 API) 3. Kaggle(무료 임대 GPU)
 > 4. Colab(무료 임대 GPU) 5. 딥시크(채팅 API 우회) 6. 로컬 언어모델 세팅
 > 7. 로컬 그림모델 세팅 8. 로컬 영상모델 세팅 9. 로컬 음성모델 세팅
-> 10. 로컬 음악모델 세팅이 저장되어 있습니다. 무엇을 설정할까요? 번호를 고르거나
+> 10. 로컬 음악모델 세팅 11. 원클릭 런처가 저장되어 있습니다. 무엇을 설정할까요? 번호를 고르거나
 > '전체'를 선택하세요."
 
 Rules for the agent: set up **one at a time**; automate what is automatable;

@@ -26,6 +26,7 @@
 8. **本地影片模型設定** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
 9. **本地語音模型設定** — [universal-guides/tts.md](universal-guides/tts.md)
 10. **本地音樂模型設定** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+11. **一鍵啟動器** — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py`（按鈕 GUI 1–6） · `tools/launch_all.py`（依優先順序一次啟動全部六項）
 
 ### 🤖 將本儲存庫交給代理時
 
@@ -34,7 +35,7 @@
 > 「本儲存庫收錄了 1. Gemini（免費 API） 2. EXAONE（免費 API） 3. Kaggle（免費租用 GPU）
 > 4. Colab（免費租用 GPU） 5. DeepSeek（聊天 API 繞道） 6. 本地語言模型設定
 > 7. 本地圖像模型設定 8. 本地影片模型設定 9. 本地語音模型設定
-> 10. 本地音樂模型設定。請問要設定哪些？請選擇編號，或選擇『全部』。」
+> 10. 本地音樂模型設定 11. 一鍵啟動器。請問要設定哪些？請選擇編號，或選擇『全部』。」
 
 代理規則：**一次只設定一項**；能自動化的自動化，其餘按連結指南執行，並報告需要使用者處理的部分（API 金鑰、OAuth、帳號）。
 DeepSeek 網頁聊天 API 繞道必須使用**專用帳號**（有封鎖風險）。不要提交金鑰或令牌。
