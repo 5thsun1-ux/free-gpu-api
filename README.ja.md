@@ -4,7 +4,7 @@
 
 > ## ⬇️ インストーラー — 1ファイル、ダブルクリックで実行
 >
-> **[FreeAI-Installer.exe をダウンロード](https://github.com/your-github-username/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB、Windows、Python・venv・クローン不要)
+> **[FreeAI-Installer.exe をダウンロード](https://github.com/5thsun1-ux/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB、Windows、Python・venv・クローン不要)
 >
 > 必要なものだけ選んでインストール：**1 無料API**(Gemini / EXAONE / Kaggle / Colab / DeepSeek) · **2 ローカル言語モデル** · **3 ローカル画像モデル** · **4 ローカル動画モデル** · **5 ローカル音声モデル** · **6 ローカル音楽モデル**。自動化できる手順は自動実行し、残りは OpenCode + DeepSeek 用の作業ファイルにします。詳細: [docs/INSTALLER.md](docs/INSTALLER.md)。初回起動時に SmartScreen の警告が出る場合は **詳細情報 → 実行** をクリックしてください。
 
@@ -20,7 +20,7 @@ Kaggle の無料 T4 GPU 上で **Qwen4-35B-A3B**（MoE）を **Strata** エン�
 2. **EXAONE（無料API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
 3. **Kaggle（無料レンタルGPU）** — [この文書](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
 4. **Colab（無料レンタルGPU）** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
-5. **DeepSeek（チャットAPI迂回）** — [your-github-username/ds-free-api](https://github.com/your-github-username/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
+5. **DeepSeek（チャットAPI迂回）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
 6. **ローカル言語モデル設定** — [local-ai/LOCAL_AI_AGENT_GUIDE.ja.md](local-ai/LOCAL_AI_AGENT_GUIDE.ja.md)
 7. **ローカル画像モデル設定** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
 8. **ローカル動画モデル設定** — [universal-guides/video-studio.md](universal-guides/video-studio.md)

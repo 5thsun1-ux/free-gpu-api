@@ -5,7 +5,7 @@
 DeepSeek에는 진짜 무료 API가 없습니다. 무료는 웹 채팅, API는 유료 키입니다.
 
 > **무료 웹 채팅 API(역공학 클라이언트):**
-> [your-github-username/ds-free-api](https://github.com/your-github-username/ds-free-api) —
+> [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) —
 > `capture_cdp.py`가 로그인된 Chrome 세션을 캡처하고, `server.py`가
 > `http://127.0.0.1:18081/v1`로 OpenAI 호환 서버를 띄우며, OpenCode 제공자
 > `deepseek-web`(`deepseek-chat`, `deepseek-expert`)이 등록되어 있습니다.

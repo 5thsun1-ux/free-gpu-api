@@ -4,7 +4,7 @@
 
 > ## ⬇️ 설치 프로그램 — 파일 하나로 더블클릭 실행
 >
-> **[FreeAI-Installer.exe 다운로드](https://github.com/your-github-username/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB, Windows, Python·venv·깃 클론 불필요)
+> **[FreeAI-Installer.exe 다운로드](https://github.com/5thsun1-ux/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB, Windows, Python·venv·깃 클론 불필요)
 >
 > 원하는 것만 골라 설치: **1 무료 API**(제미나이 / 엑사원 / Kaggle / Colab / DeepSeek) · **2 로컬 언어모델** · **3 로컬 그림모델** · **4 로컬 영상모델** · **5 로컬 음성모델** · **6 로컬 음악모델**. 자동화 가능한 것은 자동으로, 나머지는 OpenCode + DeepSeek 작업 파일로 만듭니다. 상세: [docs/INSTALLER.ko.md](docs/INSTALLER.ko.md). 처음 실행 시 SmartScreen 경고가 뜨면 **추가 정보 → 실행**을 누르세요.
 
@@ -20,7 +20,7 @@ Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서
 2. **엑사원(무료 API)** — [docs/RUN_EXAONE.ko.md](docs/RUN_EXAONE.ko.md)
 3. **Kaggle(무료 임대 GPU)** — [이 문서](#2-초기-설정-한-번) · [docs/INSTALL_AND_USE_256K.ko.md](docs/INSTALL_AND_USE_256K.ko.md)
 4. **Colab(무료 임대 GPU)** — [docs/RUN_COLAB.ko.md](docs/RUN_COLAB.ko.md)
-5. **딥시크(채팅 API 우회)** — [your-github-username/ds-free-api](https://github.com/your-github-username/ds-free-api) · [docs/DEEPSEEK.ko.md](docs/DEEPSEEK.ko.md)
+5. **딥시크(채팅 API 우회)** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.ko.md](docs/DEEPSEEK.ko.md)
 6. **로컬 언어모델 세팅** — [local-ai/LOCAL_AI_AGENT_GUIDE.ko.md](local-ai/LOCAL_AI_AGENT_GUIDE.ko.md)
 7. **로컬 그림모델 세팅** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
 8. **로컬 영상모델 세팅** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
