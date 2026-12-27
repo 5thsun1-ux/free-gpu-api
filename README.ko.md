@@ -22,7 +22,6 @@ Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서
 10. **로컬 음악모델 세팅** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
 11. **원클릭 런처**
 12. **Kaggle TPU v5e-8 (무료 임대 TPU)** — [docs/KAGGLE_TPU.ko.md](docs/KAGGLE_TPU.ko.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.ko.md](docs/LAUNCHER.ko.md) · `tools/api_buttons.py` (버튼 GUI 1–6) · `tools/launch_all.py` (우선순위 1→6 한 번에)
-13. **Drama-3-Japanese v2 (DGX Spark TTS)** — [docs/DRAMA3_JAPANESE.ko.md](docs/DRAMA3_JAPANESE.ko.md) · `tools/drama3_spark.sh`
 
 ### 🤖 에이전트에게 이 저장소를 주면
 

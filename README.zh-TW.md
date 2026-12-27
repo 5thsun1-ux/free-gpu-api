@@ -22,7 +22,6 @@
 10. **本地音樂模型設定** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
 11. **一鍵啟動器**
 12. **Kaggle TPU v5e-8（免費租用 TPU）** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py`（按鈕 GUI 1–6） · `tools/launch_all.py`（依優先順序一次啟動全部六項）
-13. **Drama-3-Japanese v2 (DGX Spark TTS)** — [docs/DRAMA3_JAPANESE.md](docs/DRAMA3_JAPANESE.md) · `tools/drama3_spark.sh`
 
 ### 🤖 將本儲存庫交給代理時
 
