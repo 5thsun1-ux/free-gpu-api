@@ -110,8 +110,8 @@ class Buttons(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Free API 런처 — 버튼을 누르면 바로 연결합니다")
-        self.geometry("980x920")
-        self.minsize(880, 720)
+        self.geometry("1280x940")
+        self.minsize(1120, 800)
         self.active_key = None
         self.busy = False
         self.local_port = None
@@ -128,6 +128,7 @@ class Buttons(tk.Tk):
         ttk.Label(head, text="Free API 런처", font=("", 16, "bold")).pack(anchor="w")
         ttk.Label(head, text="버튼을 누르면 바로 로드합니다. 한 번에 하나만 — 다른 버튼은 자동으로 풀립니다.",
                   foreground="#555").pack(anchor="w")
+        self._build_scroll()
         self._gemini()
         self._exaone()
         self._kaggle()
@@ -146,23 +147,29 @@ class Buttons(tk.Tk):
         bar.pack(fill=tk.X, pady=(8, 0))
         ttk.Button(bar, text="중지", command=self.stop_all).pack(side=tk.RIGHT, padx=(6, 0))
         ttk.Button(bar, text="닫기", command=self.destroy).pack(side=tk.RIGHT)
-        ttk.Label(foot, wraplength=940, foreground="#777",
+        ttk.Label(foot, wraplength=1240, foreground="#777",
                   text="버튼 값은 측정 시점의 컨텍스트(ctx)와 프리필 / 디코드(t/s)이며 실제 환경·플랫폼·메모리 상태에 따라 달라질 수 있습니다. "
                        "무료 등급은 연결이 끊기면 다음 모델로 전환하세요. 최대 컨텍스트는 컨텍스트를 크게 쓰는 대신 가속을 끕니다. "
                        "설정이 같은 모델은 버튼 하나로 통합됩니다. 모델·설정 변경은 자동으로 서버를 재시작해 적용됩니다.").pack(anchor="w", pady=(8, 0))
 
-    def row(self, parent, widgets):
-        f = ttk.Frame(parent)
-        f.pack(fill=tk.X, pady=3)
-        for w in widgets:
-            w.pack(side=tk.LEFT, padx=(0, 6))
-        return f
+    def _build_scroll(self):
+        outer = ttk.Frame(self, padding=8)
+        outer.pack(fill=tk.BOTH, expand=True)
+        self.canvas = tk.Canvas(outer, highlightthickness=0)
+        sb = ttk.Scrollbar(outer, orient="vertical", command=self.canvas.yview)
+        self.body = ttk.Frame(self.canvas, padding=4)
+        self._body_win = self.canvas.create_window((0, 0), window=self.body, anchor="nw")
+        self.body.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
+        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._body_win, width=e.width))
+        self.canvas.configure(yscrollcommand=sb.set)
+        self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        sb.pack(side=tk.RIGHT, fill=tk.Y)
 
     def header_row(self, key, title, quick):
         """Name button (expand toggle) + quick action buttons, panel below."""
         head = ttk.Frame(self, padding=(8, 6, 8, 4))
         head.pack(fill=tk.X)
-        btn = ttk.Button(head, text=f"{title}  ▾", width=22, command=lambda: self.toggle(key))
+        btn = ttk.Button(head, text=f"{title}  ▾", width=24, command=lambda: self.toggle(key))
         btn.pack(side=tk.LEFT)
         for label, cmd in quick:
             ttk.Button(head, text=label, command=cmd).pack(side=tk.LEFT, padx=(6, 0))
@@ -181,9 +188,6 @@ class Buttons(tk.Tk):
         else:
             panel.pack(fill=tk.X, after=self.buttons[key].master)
             self.buttons[key].config(text=self.buttons[key].cget("text").replace("▸", "▾"))
-
-    def log(self, msg):
-        self.srv_label.config(text=f"서버: {msg}")
 
     def thread(self, fn, *args):
         threading.Thread(target=fn, args=args, daemon=True).start()
@@ -208,31 +212,38 @@ class Buttons(tk.Tk):
             ("연결 테스트", lambda: self.thread(self.gemini_test)),
             ("모델 연결 체크", lambda: self.thread(self.gemini_check)),
         ])
-        self.row(p, [ttk.Button(p, text=GEMINI_KEY_URL, command=lambda: webbrowser.open(GEMINI_KEY_URL))])
-        ttk.Label(p, text="아래 주소를 눌러 키 발급 창으로 이동한 뒤, 발급받은 키를 위 API Key 칸에 넣고 [연결 테스트] → [저장] 하세요.",
-                  foreground="#555").pack(anchor="w")
+        # Row 0: key URL button + note
+        ttk.Button(p, text=GEMINI_KEY_URL, command=lambda: webbrowser.open(GEMINI_KEY_URL)).grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
+        ttk.Label(p, text="아래 주소를 눌러 키 발급 창으로 이동한 뒤, 발급받은 키를 API Key 칸에 넣고 [연결 테스트] → [저장] 하세요.",
+                  wraplength=560, foreground="#555").grid(row=0, column=2, columnspan=4, sticky="w", padx=(8, 0), pady=(0, 4))
+        # Row 1: API 주소 | 모델 | 모델 목록
+        ttk.Label(p, text="API 주소:").grid(row=1, column=0, sticky="w", pady=3)
         self.g_base = ttk.Entry(p)
         self.g_base.insert(0, hub.GEMINI_BASE)
-        self.row(p, [ttk.Label(p, text="API 주소:"), self.g_base])
-        self.g_base_req = ttk.Label(p, text="", foreground="#555")
-        self.g_base_req.pack(anchor="w")
+        self.g_base.grid(row=1, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Label(p, text="모델:").grid(row=1, column=2, sticky="w", pady=3)
         self.g_model = ttk.Entry(p)
         self.g_model.insert(0, "gemini-flash-lite-latest")
-        self.row(p, [ttk.Label(p, text="모델:"), self.g_model,
-                     ttk.Button(p, text="모델 목록", command=lambda: self.thread(self.gemini_list))])
+        self.g_model.grid(row=1, column=3, sticky="ew", padx=(4, 8), pady=3)
+        ttk.Button(p, text="모델 목록", command=lambda: self.thread(self.gemini_list)).grid(row=1, column=4, sticky="w", pady=3)
+        # Row 2: API Key | 저장 | 키 불러오기
+        ttk.Label(p, text="API Key:").grid(row=2, column=0, sticky="w", pady=3)
         self.g_key = ttk.Entry(p, show="*")
-        self.row(p, [ttk.Label(p, text="API Key:"), self.g_key,
-                     ttk.Button(p, text="저장", command=self.gemini_save),
-                     ttk.Button(p, text="키 불러오기", command=lambda: self._load_into("gemini", self.g_key))])
+        self.g_key.grid(row=2, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="저장", command=self.gemini_save).grid(row=2, column=2, sticky="w", pady=3)
+        ttk.Button(p, text="키 불러오기", command=lambda: self._load_into("gemini", self.g_key)).grid(row=2, column=3, sticky="w", pady=3)
+        p.columnconfigure(1, weight=1)
+        p.columnconfigure(3, weight=1)
         ttk.Label(p, text="제미나이 무료 버전은 서버 용량이 남은 곳에 자동으로 배정하는 방식이라 연결이 안 될 때가 있습니다. "
                            "그럴 때는 [모델 연결 체크]로 지금 실제로 응답하는 모델을 확인하고 그 모델로 바꾸세요. "
                            "모델 연결 체크는 확인된 모델들을 하나씩 호출하므로 수 분 걸리고 무료 티어 호출량을 많이 씁니다. 잘 연결될 때는 누르지 마세요.",
-                  wraplength=920, foreground="#555").pack(anchor="w", pady=(6, 2))
+                  wraplength=1240, foreground="#555").grid(row=3, column=0, columnspan=5, sticky="w", pady=(6, 2))
         self.g_model_btns = {}
         grid = ttk.Frame(p)
-        grid.pack(fill=tk.X, pady=2)
+        grid.grid(row=4, column=0, columnspan=5, sticky="ew", pady=2)
         for i, (alias, mid) in enumerate(hub.GEMINI_MODELS):
-            b = tk.Button(grid, text=f"models/{mid}", width=44, height=1, relief="flat",
+            b = tk.Button(grid, text=f"models/{mid}", height=1, relief="flat",
                           bg="#f3f4f6", fg="#111", font=("", 10),
                           command=lambda m=mid: self._pick_model(self.g_model, m, "제미나이 모델 선택"))
             b.grid(row=i // 2, column=i % 2, sticky="ew", padx=3, pady=2)
@@ -240,12 +251,7 @@ class Buttons(tk.Tk):
         grid.columnconfigure(0, weight=1)
         grid.columnconfigure(1, weight=1)
         self.g_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
-        self.g_status.pack(anchor="w", pady=(4, 0))
-        self._sync_base_req()
-
-    def _sync_base_req(self):
-        base = self.g_base.get().strip().rstrip("/")
-        self.g_base_req.config(text=f"→ 실제 요청: {base}/chat/completions")
+        self.g_status.grid(row=5, column=0, columnspan=5, sticky="w", pady=(4, 0))
 
     def _pick_model(self, entry, model_id, what):
         entry.delete(0, "end")
@@ -267,7 +273,6 @@ class Buttons(tk.Tk):
             self.g_status.config(text="저장 실패 — API Key를 입력하세요", foreground="#c0392b")
             return
         hub.write_key("gemini", key)
-        # persist base/model in OpenCode provider (keep existing provider shape)
         cfg = gem.load_config()
         prov = gem.ensure_provider(cfg)
         base = self.g_base.get().strip()
@@ -330,20 +335,26 @@ class Buttons(tk.Tk):
             ("연결 테스트", lambda: self.thread(self.exaone_test)),
             ("저장", self.exaone_save),
         ])
-        self.row(p, [ttk.Button(p, text=EXAONE_DOC_URL, command=lambda: webbrowser.open(EXAONE_DOC_URL))])
+        ttk.Button(p, text=EXAONE_DOC_URL, command=lambda: webbrowser.open(EXAONE_DOC_URL)).grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
+        ttk.Label(p, text="제공 모델은 딱 하나(k-exaone_v2.5)입니다. 키는 ~/.config/opencode/exaone.key에만 저장됩니다.",
+                  wraplength=560, foreground="#555").grid(row=0, column=2, columnspan=3, sticky="w", padx=(8, 0), pady=(0, 4))
+        ttk.Label(p, text="API 주소:").grid(row=1, column=0, sticky="w", pady=3)
         self.e_base = ttk.Entry(p)
         self.e_base.insert(0, hub.EXAONE_BASE)
-        self.row(p, [ttk.Label(p, text="API 주소:"), self.e_base])
+        self.e_base.grid(row=1, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Label(p, text="모델:").grid(row=1, column=2, sticky="w", pady=3)
         self.e_model = ttk.Entry(p)
         self.e_model.insert(0, hub.EXAONE_MODEL[1])
-        self.row(p, [ttk.Label(p, text="모델:"), self.e_model])
+        self.e_model.grid(row=1, column=3, sticky="ew", padx=(4, 8), pady=3)
+        ttk.Label(p, text="API Key:").grid(row=2, column=0, sticky="w", pady=3)
         self.e_key = ttk.Entry(p, show="*")
-        self.row(p, [ttk.Label(p, text="API Key:"), self.e_key,
-                     ttk.Button(p, text="키 불러오기", command=lambda: self._load_into("exaone", self.e_key))])
-        ttk.Label(p, text="제공 모델은 딱 하나(k-exaone_v2.5)입니다. 키는 ~/.config/opencode/exaone.key에만 저장됩니다.",
-                  foreground="#555").pack(anchor="w")
+        self.e_key.grid(row=2, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="키 불러오기", command=lambda: self._load_into("exaone", self.e_key)).grid(row=2, column=2, sticky="w", pady=3)
+        p.columnconfigure(1, weight=1)
+        p.columnconfigure(3, weight=1)
         self.e_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
-        self.e_status.pack(anchor="w", pady=(4, 0))
+        self.e_status.grid(row=3, column=0, columnspan=5, sticky="w", pady=(4, 0))
 
     def exaone_save(self):
         key = self.e_key.get().strip() or hub.read_key("exaone")
@@ -373,31 +384,39 @@ class Buttons(tk.Tk):
             ("상태 새로고침", lambda: self.thread(self.kaggle_refresh)),
         ])
         self.k_quota = ttk.Label(p, text="쿼터: —", foreground="#555")
-        self.k_quota.pack(anchor="w")
-        self.k_kernel = ttk.Combobox(p, values=[k[0] for k in hub.KAGGLE_KERNELS], width=34, state="readonly")
+        self.k_quota.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text="커널:").grid(row=1, column=0, sticky="w", pady=3)
+        self.k_kernel = ttk.Combobox(p, values=[k[0] for k in hub.KAGGLE_KERNELS], width=32, state="readonly")
         self.k_kernel.set(hub.KAGGLE_KERNELS[0][0])
-        self.k_url = ttk.Entry(p, width=56)
-        self.row(p, [ttk.Label(p, text="커널:"), self.k_kernel,
-                     ttk.Button(p, text="쿼터 새로고침", command=lambda: self.thread(self.kaggle_quota))])
-        self.row(p, [ttk.Label(p, text="커널 URL:"), self.k_url,
-                     ttk.Button(p, text="URL에서 커널 추출", command=self.kaggle_from_url)])
+        self.k_kernel.grid(row=1, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="쿼터 새로고침", command=lambda: self.thread(self.kaggle_quota)).grid(row=1, column=2, sticky="w", pady=3)
+        ttk.Label(p, text="커널 URL:").grid(row=2, column=0, sticky="w", pady=3)
+        self.k_url = ttk.Entry(p)
+        self.k_url.grid(row=2, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="URL에서 커널 추출", command=self.kaggle_from_url).grid(row=2, column=2, sticky="w", pady=3)
+        ttk.Label(p, text="엔진(family):").grid(row=3, column=0, sticky="w", pady=3)
         self.k_family = ttk.Combobox(p, values=list(hub.STRATA_FAMILIES), width=20, state="readonly")
         self.k_family.set("qwen4-35b-a3b")
+        self.k_family.grid(row=3, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Label(p, text="모델:").grid(row=3, column=2, sticky="w", pady=3)
         self.k_model = ttk.Combobox(p, values=hub.STRATA_FAMILIES["qwen4-35b-a3b"], width=20, state="readonly")
         self.k_model.set("GSQ-RCO-IQ2_S")
+        self.k_model.grid(row=3, column=3, sticky="ew", padx=(4, 8), pady=3)
+        ttk.Button(p, text="엔진·모델 업로드", command=lambda: self.thread(self.kaggle_upload)).grid(row=3, column=4, sticky="w", pady=3)
         self.k_family.bind("<<ComboboxSelected>>", lambda e: self._sync_kaggle_model())
-        self.row(p, [ttk.Label(p, text="엔진(family):"), self.k_family,
-                     ttk.Label(p, text="모델:"), self.k_model,
-                     ttk.Button(p, text="엔진·모델 업로드", command=lambda: self.thread(self.kaggle_upload))])
-        self.k_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
-        self.k_status.pack(anchor="w")
-        self.k_api_url = ttk.Entry(p, width=56)
+        ttk.Label(p, text="API 주소:").grid(row=4, column=0, sticky="w", pady=3)
+        self.k_api_url = ttk.Entry(p)
+        self.k_api_url.grid(row=4, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="복사", command=lambda: self.copy(self.k_api_url.get(), "Kaggle API 주소")).grid(row=4, column=2, sticky="w", pady=3)
+        ttk.Label(p, text="API 키:").grid(row=5, column=0, sticky="w", pady=3)
         self.k_api_key = ttk.Entry(p, show="*")
-        self.row(p, [ttk.Label(p, text="API 주소:"), self.k_api_url,
-                     ttk.Button(p, text="복사", command=lambda: self.copy(self.k_api_url.get(), "Kaggle API 주소"))])
-        self.row(p, [ttk.Label(p, text="API 키:"), self.k_api_key,
-                     ttk.Button(p, text="보기/숨기기", command=lambda: self.k_api_key.config(show="" if self.k_api_key.cget("show") else "*")),
-                     ttk.Button(p, text="복사", command=lambda: self.copy(self.k_api_key.get(), "Kaggle API 키"))])
+        self.k_api_key.grid(row=5, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="보기/숨기기", command=lambda: self.k_api_key.config(show="" if self.k_api_key.cget("show") else "*")).grid(row=5, column=2, sticky="w", pady=3)
+        ttk.Button(p, text="복사", command=lambda: self.copy(self.k_api_key.get(), "Kaggle API 키")).grid(row=5, column=3, sticky="w", pady=3)
+        p.columnconfigure(1, weight=1)
+        p.columnconfigure(3, weight=1)
+        self.k_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
+        self.k_status.grid(row=6, column=0, columnspan=5, sticky="w", pady=(4, 0))
 
     def _sync_kaggle_model(self):
         self.k_model["values"] = hub.STRATA_FAMILIES.get(self.k_family.get(), [])
@@ -493,24 +512,30 @@ class Buttons(tk.Tk):
             ("상태 새로고침", lambda: self.thread(self.colab_refresh)),
         ])
         self.c_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
-        self.c_status.pack(anchor="w")
+        self.c_status.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.c_time = ttk.Label(p, text="세션 시간: —", foreground="#555")
-        self.c_time.pack(anchor="w")
+        self.c_time.grid(row=1, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text="엔진(family):").grid(row=2, column=0, sticky="w", pady=3)
         self.c_family = ttk.Combobox(p, values=list(hub.STRATA_FAMILIES), width=20, state="readonly")
         self.c_family.set("inkling-2-mini")
+        self.c_family.grid(row=2, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Label(p, text="모델:").grid(row=2, column=2, sticky="w", pady=3)
         self.c_model = ttk.Combobox(p, values=hub.STRATA_FAMILIES["inkling-2-mini"], width=20, state="readonly")
         self.c_model.set("SQ-10")
+        self.c_model.grid(row=2, column=3, sticky="ew", padx=(4, 8), pady=3)
+        ttk.Button(p, text="엔진·모델 업로드", command=lambda: self.thread(self.colab_upload)).grid(row=2, column=4, sticky="w", pady=3)
         self.c_family.bind("<<ComboboxSelected>>", lambda e: self._sync_colab_model())
-        self.row(p, [ttk.Label(p, text="엔진(family):"), self.c_family,
-                     ttk.Label(p, text="모델:"), self.c_model,
-                     ttk.Button(p, text="엔진·모델 업로드", command=lambda: self.thread(self.colab_upload))])
-        self.c_api_url = ttk.Entry(p, width=56)
+        ttk.Label(p, text="API 주소:").grid(row=3, column=0, sticky="w", pady=3)
+        self.c_api_url = ttk.Entry(p)
+        self.c_api_url.grid(row=3, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="복사", command=lambda: self.copy(self.c_api_url.get(), "Colab API 주소")).grid(row=3, column=2, sticky="w", pady=3)
+        ttk.Label(p, text="API 키:").grid(row=4, column=0, sticky="w", pady=3)
         self.c_api_key = ttk.Entry(p, show="*")
-        self.row(p, [ttk.Label(p, text="API 주소:"), self.c_api_url,
-                     ttk.Button(p, text="복사", command=lambda: self.copy(self.c_api_url.get(), "Colab API 주소"))])
-        self.row(p, [ttk.Label(p, text="API 키:"), self.c_api_key,
-                     ttk.Button(p, text="보기/숨기기", command=lambda: self.c_api_key.config(show="" if self.c_api_key.cget("show") else "*")),
-                     ttk.Button(p, text="복사", command=lambda: self.copy(self.c_api_key.get(), "Colab API 키"))])
+        self.c_api_key.grid(row=4, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="보기/숨기기", command=lambda: self.c_api_key.config(show="" if self.c_api_key.cget("show") else "*")).grid(row=4, column=2, sticky="w", pady=3)
+        ttk.Button(p, text="복사", command=lambda: self.copy(self.c_api_key.get(), "Colab API 키")).grid(row=4, column=3, sticky="w", pady=3)
+        p.columnconfigure(1, weight=1)
+        p.columnconfigure(3, weight=1)
 
     def _sync_colab_model(self):
         self.c_model["values"] = hub.STRATA_FAMILIES.get(self.c_family.get(), [])
@@ -565,9 +590,8 @@ class Buttons(tk.Tk):
 
     def colab_upload(self):
         fam, mdl = self.c_family.get(), self.c_model.get()
-        script = colab_launch_script(fam, mdl)
         local = BASE / "serve-strata-colab" / f"colab_launch_{fam}.py"
-        local.write_text(script, encoding="utf-8", newline="")
+        local.write_text(colab_launch_script(fam, mdl), encoding="utf-8", newline="")
         self.c_status.config(text=f"업로드 중 — {fam} / {mdl} (colab_launch_{fam}.py)…", foreground="#b45309")
         hub.run_cli(hub.COLAB_EXE, ["upload", "-s", "strata-t4",
                                     f"serve-strata-colab/colab_launch_{fam}.py",
@@ -583,24 +607,26 @@ class Buttons(tk.Tk):
             ("채팅 연결", lambda: webbrowser.open(hub.DEEPSEEK_WEB)),
             ("연결 테스트", lambda: self.thread(self.deepseek_test)),
         ])
+        ttk.Label(p, text="모델 선택:").grid(row=0, column=0, sticky="w", pady=3)
         self.d_model = ttk.Combobox(p, values=[a for a, _ in hub.DEEPSEEK_MODELS], width=22, state="readonly")
         self.d_model.set("deepseek-chat")
+        self.d_model.grid(row=0, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Label(p, text="API 키:").grid(row=0, column=2, sticky="w", pady=3)
         self.d_key = ttk.Entry(p, show="*")
-        self.row(p, [ttk.Label(p, text="모델 선택:"), self.d_model,
-                     ttk.Label(p, text="API 키:"), self.d_key,
-                     ttk.Button(p, text="저장", command=lambda: self._save_simple("deepseek", self.d_key, self.d_status)),
-                     ttk.Button(p, text="키 불러오기", command=lambda: self._load_into("deepseek", self.d_key))])
-        ttk.Label(p, text=f"API 주소: {hub.DEEPSEEK_BASE}  (유료 키 필요 — 무료는 웹 채팅)", foreground="#555").pack(anchor="w")
-        self.row(p, [
-            ttk.Button(p, text="API 키 출력 (복사)", command=lambda: self.copy(self.d_key.get().strip() or hub.read_key("deepseek"), "DeepSeek API 키")),
-            ttk.Button(p, text="웹 접속 확인", command=lambda: self.thread(self.deepseek_web_check)),
-        ])
+        self.d_key.grid(row=0, column=3, sticky="ew", padx=(4, 8), pady=3)
+        ttk.Button(p, text="저장", command=lambda: self._save_simple("deepseek", self.d_key, self.d_status)).grid(row=0, column=4, sticky="w", pady=3)
+        ttk.Label(p, text="API 주소:").grid(row=1, column=0, sticky="w", pady=3)
+        ttk.Label(p, text=f"{hub.DEEPSEEK_BASE}  (유료 키 필요 — 무료는 웹 채팅)", foreground="#555").grid(row=1, column=1, columnspan=2, sticky="w", padx=(4, 10), pady=3)
+        ttk.Button(p, text="API 키 출력 (복사)", command=lambda: self.copy(self.d_key.get().strip() or hub.read_key("deepseek"), "DeepSeek API 키")).grid(row=1, column=3, sticky="w", pady=3)
+        ttk.Button(p, text="웹 접속 확인", command=lambda: self.thread(self.deepseek_web_check)).grid(row=1, column=4, sticky="w", pady=3)
+        p.columnconfigure(1, weight=1)
+        p.columnconfigure(3, weight=1)
         note = tk.Text(p, height=5, wrap="word", font=("", 9))
         note.insert("1.0", hub.DEEPSEEK_NOTICE)
         note.configure(state="disabled")
-        note.pack(fill=tk.X, pady=4)
+        note.grid(row=2, column=0, columnspan=5, sticky="ew", pady=4)
         self.d_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
-        self.d_status.pack(anchor="w")
+        self.d_status.grid(row=3, column=0, columnspan=5, sticky="w", pady=(4, 0))
 
     def _save_simple(self, name, entry, status):
         v = entry.get().strip()
@@ -641,15 +667,18 @@ class Buttons(tk.Tk):
         providers, _ = hub.load_providers()
         self.l_engine = ttk.Combobox(p, values=[n for n, pp in providers.items()
                                                 if (pp.get("baseURL") or "").startswith(("http://127.0.0.1", "http://localhost"))],
-                                     width=24, state="readonly")
+                                     width=28, state="readonly")
         if self.l_engine["values"]:
             self.l_engine.set(self.l_engine["values"][0])
-        self.l_engine.bind("<<ComboboxSelected>>", lambda e: self._local_rebuild())
-        self.row(p, [ttk.Label(p, text="엔진 선택:"), self.l_engine])
+        self.l_engine.grid(row=0, column=0, sticky="ew", padx=(0, 8), pady=3)
+        ttk.Label(p, text="엔진 선택 → 모델 버튼을 누르면 로드합니다. 한 번에 하나만 — 다른 버튼은 자동으로 풀립니다.",
+                  wraplength=760, foreground="#555").grid(row=0, column=1, columnspan=2, sticky="w", pady=3)
+        p.columnconfigure(0, weight=1)
         self.l_grid_frame = ttk.Frame(p)
-        self.l_grid_frame.pack(fill=tk.X, pady=2)
-        self.l_status = ttk.Label(p, text="모델 버튼을 누르면 로드합니다. 한 번에 하나만 — 다른 버튼은 자동으로 풀립니다.", foreground="#555")
-        self.l_status.pack(anchor="w")
+        self.l_grid_frame.grid(row=1, column=0, columnspan=3, sticky="ew", pady=2)
+        self.l_status = ttk.Label(p, text="모델 버튼을 누르면 로드합니다.", foreground="#555")
+        self.l_status.grid(row=2, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        self.l_engine.bind("<<ComboboxSelected>>", lambda e: self._local_rebuild())
         self._local_rebuild()
 
     def _local_rebuild(self):
@@ -666,7 +695,7 @@ class Buttons(tk.Tk):
             specs = [(f, m) for f in hub.STRATA_FAMILIES for m in hub.STRATA_FAMILIES[f]]
         for i, (alias, mid) in enumerate(specs[:12]):
             btn = tk.Button(self.l_grid_frame, text=f"{alias}\n{mid} · ctx 262,144",
-                            width=46, height=3, anchor="w", justify="left",
+                            height=3, anchor="w", justify="left",
                             relief="flat", bg="#f3f4f6", fg="#111", font=("", 10),
                             command=lambda a=alias, m=mid: self.thread(self.local_load, a, m))
             btn.grid(row=i // 2, column=i % 2, sticky="ew", padx=4, pady=3)
