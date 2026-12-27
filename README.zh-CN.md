@@ -20,7 +20,8 @@
 8. **本地视频模型设置** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
 9. **本地语音模型设置** — [universal-guides/tts.md](universal-guides/tts.md)
 10. **本地音乐模型设置** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
-11. **一键启动器** — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py`（按钮 GUI 1–6） · `tools/launch_all.py`（按优先级一次启动全部六项）
+11. **一键启动器**
+12. **Kaggle TPU v5e-8（免费租用 TPU）** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py`（按钮 GUI 1–6） · `tools/launch_all.py`（按优先级一次启动全部六项）
 
 ### 🤖 将本仓库交给代理时
 

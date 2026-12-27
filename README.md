@@ -23,7 +23,8 @@ This repository stores setup methods for the following 10 items:
 8. **Local video model setup** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
 9. **Local voice model setup** — [universal-guides/tts.md](universal-guides/tts.md)
 10. **Local music model setup** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
-11. **One-click launcher** — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py` (button GUI, 1–6) · `tools/launch_all.py` (all six in priority order)
+11. **One-click launcher**
+12. **Kaggle TPU v5e-8 (free rented TPU)** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py` (button GUI, 1–6) · `tools/launch_all.py` (all six in priority order)
 
 ### 🤖 Give this repository to an agent
 

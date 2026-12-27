@@ -20,7 +20,8 @@ Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서
 8. **로컬 영상모델 세팅** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
 9. **로컬 음성모델 세팅** — [universal-guides/tts.md](universal-guides/tts.md)
 10. **로컬 음악모델 세팅** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
-11. **원클릭 런처** — [docs/LAUNCHER.ko.md](docs/LAUNCHER.ko.md) · `tools/api_buttons.py` (버튼 GUI 1–6) · `tools/launch_all.py` (우선순위 1→6 한 번에)
+11. **원클릭 런처**
+12. **Kaggle TPU v5e-8 (무료 임대 TPU)** — [docs/KAGGLE_TPU.ko.md](docs/KAGGLE_TPU.ko.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.ko.md](docs/LAUNCHER.ko.md) · `tools/api_buttons.py` (버튼 GUI 1–6) · `tools/launch_all.py` (우선순위 1→6 한 번에)
 
 ### 🤖 에이전트에게 이 저장소를 주면
 
