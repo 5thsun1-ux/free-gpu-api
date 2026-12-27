@@ -10,6 +10,8 @@ Verified result (2026-12-26): **~68 tok/s**, first token 0.5–1.3 s.
 > **256K context (Kaggle + Colab):** the kernels now default to `--context 256k` and Colab scripts are included. See [`docs/SETUP_256K.md`](docs/SETUP_256K.md) for the complete 256K runbook (Qwen4 on Kaggle, Inkling-2-Mini on Colab, memory plan, benchmarks, ToS caveats). The Kaggle steps below remain valid; they now run at 256K.
 >
 > **Start from scratch:** [`docs/INSTALL_AND_USE_256K.md`](docs/INSTALL_AND_USE_256K.md) covers initial installation, model selection for Google's free T4, OpenCode, and API usage.
+>
+> **Button launcher (1–6):** [`docs/LAUNCHER.md`](docs/LAUNCHER.md) — `tools/api_buttons.py` connects Gemini / EXAONE / Kaggle / Colab / DeepSeek / Local AI from buttons, one at a time, with a desktop icon.
 
 ## 0. At a Glance
 

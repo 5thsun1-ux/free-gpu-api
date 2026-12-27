@@ -56,9 +56,26 @@ def free_ram_gb():
         return None
 
 
+def kernel_src_dir():
+    """serve_strata.py source: local work tree first, then the GitHub layout."""
+    for cand in (BASE / "serve-strata", BASE.parent / "kernels" / "kaggle-strata-qwen4",
+                 BASE / "kernels" / "kaggle-strata-qwen4"):
+        if (cand / "serve_strata.py").exists():
+            return cand
+    return BASE / "serve-strata"
+
+
+def colab_dir():
+    """Colab runner dir: local work tree first, then the GitHub layout (colab/)."""
+    for cand in (BASE / "serve-strata-colab", BASE.parent / "colab", BASE / "colab"):
+        if (cand / "serve_strata_colab.py").exists():
+            return cand
+    return BASE / "serve-strata-colab"
+
+
 def build_kernel_dir(family, model, base_dir):
     """Copy serve-strata into a temp kernel dir with family/model defaults set."""
-    src = BASE / "serve-strata"
+    src = kernel_src_dir()
     slug = f"kaggle-strata-{family}"
     dst = Path(base_dir) / slug
     if dst.exists():
@@ -482,7 +499,7 @@ class Buttons(tk.Tk):
         out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "status", kernel], timeout=60)
         if "RUNNING" not in out and "QUEUED" not in out:
             self.k_status.config(text="연결 신청 중 — 커널 푸시…", foreground="#b45309")
-            hub.run_cli(hub.KAGGLE_EXE, ["kernels", "push", "-p", "serve-strata",
+            hub.run_cli(hub.KAGGLE_EXE, ["kernels", "push", "-p", str(kernel_src_dir()),
                                          "--accelerator", "NvidiaTeslaT4"], timeout=180)
         end = time.time() + 60 * 60
         while time.time() < end:
@@ -579,22 +596,22 @@ class Buttons(tk.Tk):
             self.c_status.config(text="T4 세션 생성 중…", foreground="#b45309")
             hub.run_cli(hub.COLAB_EXE, ["new", "-s", "strata-t4", "--gpu", "T4"], timeout=180)
         hub.run_cli(hub.COLAB_EXE, ["upload", "-s", "strata-t4",
-                                    "serve-strata-colab/serve_strata_colab.py",
+                                    str(colab_dir() / "serve_strata_colab.py"),
                                     "/content/serve_strata_colab.py"], timeout=120)
         hub.run_cli(hub.COLAB_EXE, ["exec", "-s", "strata-t4", "-f",
-                                    "serve-strata-colab/colab_launch_server.py"], timeout=120)
+                                    str(colab_dir() / "colab_launch_server.py")], timeout=120)
         self.c_status.config(text="서버 시작 중… (최대 15분)", foreground="#b45309")
         end = time.time() + 15 * 60
         while time.time() < end:
             out = hub.run_cli(hub.COLAB_EXE, ["exec", "-s", "strata-t4", "-f",
-                                              "serve-strata-colab/colab_poll.py"], timeout=120)
+                                              str(colab_dir() / "colab_poll.py")], timeout=120)
             m_url = re.search(r"PUBLIC_URL=(https://\S+)", out)
             m_key = re.search(r"API_KEY=(sk-strata-\S+)", out)
             if m_url and m_key:
                 self.c_api_url.delete(0, "end"); self.c_api_url.insert(0, m_url.group(1) + "/v1")
                 self.c_api_key.delete(0, "end"); self.c_api_key.insert(0, m_key.group(1))
                 subprocess.run([str(BASE / ".venv" / "Scripts" / "python.exe"),
-                                "serve-strata-colab/update_opencode_colab.py", m_url.group(1),
+                                str(colab_dir() / "update_opencode_colab.py"), m_url.group(1),
                                 m_key.group(1), "inkling-2-mini-sq-10"],
                                cwd=str(BASE), capture_output=True, timeout=120)
                 self.set_active("colab", f"Colab {self.c_family.get()} {self.c_model.get()}")
@@ -605,14 +622,14 @@ class Buttons(tk.Tk):
 
     def colab_upload(self):
         fam, mdl = self.c_family.get(), self.c_model.get()
-        local = BASE / "serve-strata-colab" / f"colab_launch_{fam}.py"
+        local = colab_dir() / f"colab_launch_{fam}.py"
         local.write_text(colab_launch_script(fam, mdl), encoding="utf-8", newline="")
         self.c_status.config(text=f"업로드 중 — {fam} / {mdl} (colab_launch_{fam}.py)…", foreground="#b45309")
         hub.run_cli(hub.COLAB_EXE, ["upload", "-s", "strata-t4",
-                                    f"serve-strata-colab/colab_launch_{fam}.py",
+                                    str(local),
                                     f"/content/colab_launch_{fam}.py"], timeout=120)
         out = hub.run_cli(hub.COLAB_EXE, ["exec", "-s", "strata-t4", "-f",
-                                          f"serve-strata-colab/colab_launch_{fam}.py"], timeout=120)
+                                          str(local)], timeout=120)
         self.c_status.config(text=f"업로드 {'완료' if 'launched pid' in out else '확인 필요'} — {fam} / {mdl} ({out.strip().splitlines()[-1] if out.strip() else ''})",
                              foreground="#1a7f37" if "launched pid" in out else "#b45309")
 
