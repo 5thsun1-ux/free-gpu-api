@@ -22,6 +22,7 @@ Kaggle の無料 T4 GPU 上で **Qwen4-35B-A3B**（MoE）を **Strata** エン�
 10. **ローカル音楽モデル設定** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
 11. **ワンクリック・ランチャー**
 12. **Kaggle TPU v5e-8（無料レンタルTPU）** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py`（ボタンGUI 1–6） · `tools/launch_all.py`（優先順位で6つ一括）
+13. **Drama-3-Japanese v2 (DGX Spark TTS)** — [docs/DRAMA3_JAPANESE.md](docs/DRAMA3_JAPANESE.md) · `tools/drama3_spark.sh`
 
 ### 🤖 エージェントにこのリポジトリを渡す場合
 
