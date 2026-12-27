@@ -7,7 +7,7 @@ only). This kernel uses the TPU-native stack instead:
     -> Cloudflare quick tunnel -> PUBLIC_URL / API_KEY -> heartbeat
 
 Environment variables (defaults shown):
-    TPU_MODEL     Qwen/Qwen3-32B   (bf16, TP=8; see docs/KAGGLE_TPU.md)
+    TPU_MODEL     meta-models/Muse-Glimmer-1.5-30B  (29.6B Dense+Vision, bf16 ~59 GB, TP=8; see docs/KAGGLE_TPU.md)
     TPU_PORT      8080
     TPU_API_KEY   sk-tpu-...        (sent as Bearer; vLLM --api-key)
     MAX_MODEL_LEN 262144            (long context; XLA compile takes minutes)
@@ -25,7 +25,7 @@ import time
 import urllib.request
 
 WORK = os.environ.get("WORK_DIR", "/kaggle/working")
-MODEL = os.environ.get("TPU_MODEL", "Qwen/Qwen3-32B")
+MODEL = os.environ.get("TPU_MODEL", "meta-models/Muse-Glimmer-1.5-30B")
 PORT = os.environ.get("TPU_PORT", "8080")
 API_KEY = os.environ.get("TPU_API_KEY", "sk-tpu-kaggle-v5e8")
 MAX_MODEL_LEN = os.environ.get("MAX_MODEL_LEN", "262144")

@@ -36,8 +36,11 @@ FlashAttention. Use JAX / TorchTPU / vLLM-TPU / SGLang-TPU instead.
 
 | Family | Examples | Fit |
 |---|---|---|
+| **Muse Glimmer 1.5** | **meta-models/Muse-Glimmer-1.5-30B** (29.6B Dense + Vision) | **Best pick: bf16 ~59 GB, half the HBM; room for 1M-token KV. This kernel's default.** |
+| Qwen4 | Qwen/Qwen4-35B-A3B (57B total: 35B MoE + 20B N-gram + 2B MTP) | bf16 ≈ 114 GB — too tight. Use **INT8 (~57 GB)** or confirm vLLM-TPU `qwen4_moe` N-gram sharding first. |
 | Gemma 4 / 3 | Gemma 4 31B, Gemma 4 26B-A4B (MoE), Gemma 3 27B | bf16 full load (~54–62 GB) |
 | Qwen 3 / 3.5 / 3.8 | Qwen3-30B-A3B, Qwen3-32B, Qwen3.8-27B | bf16 full load; Qwen3.8-27B ~130 tok/s reported (kaggle-tpu-lab) |
+| Not suitable | NemoChonk-Nano-95B-A7B (MXFP4 + CUDA/Triton sparse-MQA fork), GLM-5.4 (754B) | CUDA-kernel-bound / 8-bit still > 750 GB |
 | Llama 3.1 / 3.3 | 8B (TP=2), 70B (int8/fp8 W8A8 only) | 70B bf16 is 140 GB — exceeds 128 GB |
 | Experimental MoE | GLM-5.3-Flash (320B), DeepSeek-R1, Kimi-K2.6, gpt-oss-120b | Needs 3–4-bit + int8 mixed quantization, custom JAX kernels |
 
@@ -55,10 +58,11 @@ $env:PYTHONIOENCODING = 'utf-8'
 ```
 
 `kernels/kaggle-tpu-v5e8/serve_tpu.py` probes `jax.devices()`, installs
-`tpu-inference`, serves `Qwen/Qwen3-32B` (override with `TPU_MODEL`) on
-port 8080 behind a Cloudflare quick tunnel, and prints
-`PUBLIC_URL` / `API_KEY`. **Untested on a live TPU session** — the first
-run is a probe + install check. Stop with `kaggle kernels delete`.
+`tpu-inference`, serves `meta-models/Muse-Glimmer-1.5-30B` (bf16,
+override with `TPU_MODEL`, e.g. an INT8 Qwen4 build) on port 8080 behind
+a Cloudflare quick tunnel, and prints `PUBLIC_URL` / `API_KEY`.
+**Untested on a live TPU session** — the first run is a probe + install
+check. Stop with `kaggle kernels delete`.
 
 ## When to pick TPU vs T4 ×2
 

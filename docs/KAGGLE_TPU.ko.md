@@ -35,8 +35,11 @@ vLLM-TPU / SGLang-TPU를 씁니다.
 
 | 패밀리 | 예시 | 적재 |
 |---|---|---|
+| **Muse Glimmer 1.5** | **meta-models/Muse-Glimmer-1.5-30B** (29.6B Dense + Vision) | **1순위: bf16 약 59 GB로 HBM의 절반도 안 씀, 1M 컨텍스트 KV 여유. 이 커널의 기본값.** |
+| Qwen4 | Qwen/Qwen4-35B-A3B (총 57B: 35B MoE + 20B N-gram + 2B MTP) | bf16 약 114 GB로 빠듯. **INT8(약 57 GB)** 사용 또는 vLLM-TPU의 `qwen4_moe` N-gram 샤딩 확인 먼저. |
 | Gemma 4 / 3 | Gemma 4 31B, Gemma 4 26B-A4B (MoE), Gemma 3 27B | bf16 풀로드(약 54–62 GB) |
 | Qwen 3 / 3.5 / 3.8 | Qwen3-30B-A3B, Qwen3-32B, Qwen3.8-27B | bf16 풀로드; Qwen3.8-27B 약 130 tok/s 기록(kaggle-tpu-lab) |
+| 비추천 | NemoChonk-Nano-95B-A7B (MXFP4 + CUDA/Triton 스파스-MQA 포크), GLM-5.4 (754B) | CUDA 커널 의존 / 8비트도 750 GB 초과 |
 | Llama 3.1 / 3.3 | 8B(TP=2), 70B(int8/fp8 W8A8만) | 70B bf16은 140 GB로 128 GB 초과 |
 | 초대형 MoE(실험) | GLM-5.3-Flash(320B), DeepSeek-R1, Kimi-K2.6, gpt-oss-120b | 3–4비트 + int8 혼합 양자화, 커스텀 JAX 커널 필요 |
 
@@ -53,10 +56,11 @@ $env:PYTHONIOENCODING = 'utf-8'
 ```
 
 `kernels/kaggle-tpu-v5e8/serve_tpu.py`가 `jax.devices()`를 프로브하고
-`tpu-inference`를 설치한 뒤 `Qwen/Qwen3-32B`(`TPU_MODEL`로 변경 가능)를
-8080 포트에서 Cloudflare 터널 뒤로 서빙하고 `PUBLIC_URL` / `API_KEY`를
-출력합니다. **실제 TPU 세션에서 미검증** — 첫 실행은 프로브 + 설치 확인용입니다.
-종료는 `kaggle kernels delete`.
+`tpu-inference`를 설치한 뒤 `meta-models/Muse-Glimmer-1.5-30B`(bf16,
+`TPU_MODEL`로 변경 가능 — 예: INT8 Qwen4 빌드)를 8080 포트에서 Cloudflare
+터널 뒤로 서빙하고 `PUBLIC_URL` / `API_KEY`를 출력합니다. **실제 TPU
+세션에서 미검증** — 첫 실행은 프로브 + 설치 확인용입니다. 종료는
+`kaggle kernels delete`.
 
 ## TPU vs T4 ×2 고르는 기준
 
