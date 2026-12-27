@@ -5,6 +5,14 @@
 DeepSeek has no genuinely free API. The free option is the web chat;
 the API needs a paid key.
 
+> **Free web-chat API (reverse-engineered client):** see
+> [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) —
+> `capture_cdp.py` captures a logged-in Chrome session, `server.py` exposes
+> it as an OpenAI-compatible server at `http://127.0.0.1:18081/v1`, and
+> OpenCode provider `deepseek-web` (`deepseek-chat`, `deepseek-expert`)
+> is registered. Unofficial — ToS risk, account limits, internal API
+> changes can break it. Use a dedicated account only.
+
 ## Web chat
 
 | | |
