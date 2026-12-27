@@ -13,6 +13,35 @@ Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서
 내장 Cloudflare 터널을 지나 **OpenCode**에 OpenAI 호환 API로 연결하는 전체 지시서입니다.
 검증 결과(2026-12-26): **약 68 tok/s**, 첫 토큰 0.5–1.3초.
 
+
+## 📋 이 저장소에는 아래의 설정방법이 저장 되어 있다
+
+1. **제미니(무료 API)** — [docs/RUN_GEMINI.ko.md](docs/RUN_GEMINI.ko.md)
+2. **엑사원(무료 API)** — [docs/RUN_EXAONE.ko.md](docs/RUN_EXAONE.ko.md)
+3. **Kaggle(무료 임대 GPU)** — [이 문서](#2-초기-설정-한-번) · [docs/INSTALL_AND_USE_256K.ko.md](docs/INSTALL_AND_USE_256K.ko.md)
+4. **Colab(무료 임대 GPU)** — [docs/RUN_COLAB.ko.md](docs/RUN_COLAB.ko.md)
+5. **딥시크(채팅 API 우회)** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.ko.md](docs/DEEPSEEK.ko.md)
+6. **로컬 언어모델 세팅** — [local-ai/LOCAL_AI_AGENT_GUIDE.ko.md](local-ai/LOCAL_AI_AGENT_GUIDE.ko.md)
+7. **로컬 그림모델 세팅** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
+8. **로컬 영상모델 세팅** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
+9. **로컬 음성모델 세팅** — [universal-guides/tts.md](universal-guides/tts.md)
+10. **로컬 음악모델 세팅** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+
+### 🤖 에이전트에게 이 저장소를 주면
+
+에이전트(OpenCode 등)가 이 저장소를 받으면, **먼저 무엇을 설정할지 고르게 하거나
+전체를 선택할 수 있게** 물어보고, 고른 것만 설정합니다:
+
+> "이 저장소에는 1. 제미니(무료 API) 2. 엑사원(무료 API) 3. Kaggle(무료 임대 GPU)
+> 4. Colab(무료 임대 GPU) 5. 딥시크(채팅 API 우회) 6. 로컬 언어모델 세팅
+> 7. 로컬 그림모델 세팅 8. 로컬 영상모델 세팅 9. 로컬 음성모델 세팅
+> 10. 로컬 음악모델 세팅이 저장되어 있습니다. 무엇을 설정할까요? 번호를 고르거나
+> '전체'를 선택하세요."
+
+에이전트 규칙: **한 번에 하나씩** 설정하고, 자동화 가능한 것은 자동화하고,
+나머지는 링크된 가이드를 따라 사용자 몫(API 키·OAuth·계정)을 보고합니다.
+딥시크 웹 채팅 API 우회는 **전용 계정만** 사용합니다(차단 위험). 키·토큰은 커밋하지 않습니다.
+
 > **256K 컨텍스트(Kaggle + Colab):** 커널 기본값은 `--context 256k`이며 Colab 스크립트도 포함됩니다. [docs/SETUP_256K.ko.md](docs/SETUP_256K.ko.md) 참고(메모리 계획·벤치·약관 주의 포함). 아래 Kaggle 절차는 그대로 유효하며 256K로 실행됩니다.
 >
 > **처음부터 설치:** [docs/INSTALL_AND_USE_256K.ko.md](docs/INSTALL_AND_USE_256K.ko.md)는 초기 설치, Google 무료 T4에 맞는 모델 선정, OpenCode와 API 사용법을 다룹니다.

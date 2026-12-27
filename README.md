@@ -14,6 +14,38 @@ A complete runbook for serving **Qwen4-35B-A3B** (MoE) on Kaggle's free T4 GPU w
 connecting it to **OpenCode** as an OpenAI-compatible provider.
 Verified result (2026-12-26): **~68 tok/s**, first token 0.5–1.3 s.
 
+
+## 📋 What this repository contains
+
+This repository stores setup methods for the following 10 items:
+
+1. **Gemini (free API)** — [docs/RUN_GEMINI.md](docs/RUN_GEMINI.md)
+2. **EXAONE (free API)** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
+3. **Kaggle (free rented GPU)** — [README (this file)](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
+4. **Colab (free rented GPU)** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
+5. **DeepSeek (web-chat API bypass)** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
+6. **Local language model setup** — [local-ai/LOCAL_AI_AGENT_GUIDE.md](local-ai/LOCAL_AI_AGENT_GUIDE.md)
+7. **Local image model setup** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
+8. **Local video model setup** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
+9. **Local voice model setup** — [universal-guides/tts.md](universal-guides/tts.md)
+10. **Local music model setup** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+
+### 🤖 Give this repository to an agent
+
+When an agent (e.g. OpenCode) is given this repository, it should **first ask
+which item(s) to set up, or all of them**, then set up only what was chosen:
+
+> "이 저장소에는 1. 제미니(무료 API) 2. 엑사원(무료 API) 3. Kaggle(무료 임대 GPU)
+> 4. Colab(무료 임대 GPU) 5. 딥시크(채팅 API 우회) 6. 로컬 언어모델 세팅
+> 7. 로컬 그림모델 세팅 8. 로컬 영상모델 세팅 9. 로컬 음성모델 세팅
+> 10. 로컬 음악모델 세팅이 저장되어 있습니다. 무엇을 설정할까요? 번호를 고르거나
+> '전체'를 선택하세요."
+
+Rules for the agent: set up **one at a time**; automate what is automatable;
+for the rest, follow the linked guide and report what needs the user (API
+key, OAuth, account). DeepSeek web-chat bypass must use a **dedicated
+account only** (blocking risk). Do not commit keys or tokens.
+
 > **256K context (Kaggle + Colab):** the kernels now default to `--context 256k` and Colab scripts are included. See [`docs/SETUP_256K.md`](docs/SETUP_256K.md) for the complete 256K runbook (Qwen4 on Kaggle, Inkling-2-Mini on Colab, memory plan, benchmarks, ToS caveats). The Kaggle steps below remain valid; they now run at 256K.
 >
 > **Start from scratch:** [`docs/INSTALL_AND_USE_256K.md`](docs/INSTALL_AND_USE_256K.md) covers initial installation, model selection for Google's free T4, OpenCode, and API usage.

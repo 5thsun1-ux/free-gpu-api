@@ -13,6 +13,35 @@ Kaggle の無料 T4 GPU 上で **Qwen4-35B-A3B**（MoE）を **Strata** エン�
 内蔵の Cloudflare クイックトンネル経由で **OpenCode** に OpenAI 互換 API として接続する
 ための完全手順書です。検証結果（2026-12-26）：**約 68 tok/s**、初回トークン 0.5–1.3 秒。
 
+
+## 📋 このリポジトリに収録されている設定方法
+
+1. **Gemini（無料API）** — [docs/RUN_GEMINI.md](docs/RUN_GEMINI.md)
+2. **EXAONE（無料API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
+3. **Kaggle（無料レンタルGPU）** — [この文書](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
+4. **Colab（無料レンタルGPU）** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
+5. **DeepSeek（チャットAPI迂回）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
+6. **ローカル言語モデル設定** — [local-ai/LOCAL_AI_AGENT_GUIDE.ja.md](local-ai/LOCAL_AI_AGENT_GUIDE.ja.md)
+7. **ローカル画像モデル設定** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
+8. **ローカル動画モデル設定** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
+9. **ローカル音声モデル設定** — [universal-guides/tts.md](universal-guides/tts.md)
+10. **ローカル音楽モデル設定** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+
+### 🤖 エージェントにこのリポジトリを渡す場合
+
+エージェント（例：OpenCode）がこのリポジトリを受け取ったら、**まず何を設定するか
+選ばせ、または全部を選べるように**尋ねてから、選ばれたものだけ設定します：
+
+> 「このリポジトリには 1. Gemini（無料API） 2. EXAONE（無料API） 3. Kaggle（無料レンタルGPU）
+> 4. Colab（無料レンタルGPU） 5. DeepSeek（チャットAPI迂回） 6. ローカル言語モデル設定
+> 7. ローカル画像モデル設定 8. ローカル動画モデル設定 9. ローカル音声モデル設定
+> 10. ローカル音楽モデル設定 が収録されています。何を設定しますか？番号を選ぶか、'全部'を選んでください。」
+
+エージェントの規則：**一度に1つずつ**設定し、自動化できるものは自動化し、残りは
+リンク先のガイドに従ってユーザー 몫（APIキー・OAuth・アカウント）を報告します。
+DeepSeekのウェブチャットAPI迂回は**専用アカウントのみ**使用します（ブロックの危険性あり）。
+キー・トークンはコミットしません。
+
 > **256K コンテキスト（Kaggle + Colab）:** カーネルの既定値は --context 256k で、Colab スクリプトも同梱しています。完全版は [docs/SETUP_256K.md](docs/SETUP_256K.md) を参照してください（メモリ計画・ベンチ・利用規約の注意点を含む）。下記の Kaggle 手順はそのまま使え、256K で実行されます。
 
 > **最初からインストール：** [docs/INSTALL_AND_USE_256K.ja.md](docs/INSTALL_AND_USE_256K.ja.md) は初期インストール、Google の無料 T4 に合ったモデル選定、OpenCode と API の使い方を扱います。

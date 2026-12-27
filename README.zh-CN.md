@@ -13,6 +13,32 @@
 通过 Strata 内置的 Cloudflare 快速隧道对外提供服务，并以 OpenAI 兼容 API 接入 **OpenCode**
 的完整操作手册。实测结果（2026-12-26）：**约 68 tok/s**，首个 token 0.5–1.3 秒。
 
+
+## 📋 本仓库收录以下设置方法
+
+1. **Gemini（免费 API）** — [docs/RUN_GEMINI.md](docs/RUN_GEMINI.md)
+2. **EXAONE（免费 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
+3. **Kaggle（免费租用 GPU）** — [本文档](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
+4. **Colab（免费租用 GPU）** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
+5. **DeepSeek（聊天 API 绕道）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
+6. **本地语言模型设置** — [local-ai/LOCAL_AI_AGENT_GUIDE.zh-CN.md](local-ai/LOCAL_AI_AGENT_GUIDE.zh-CN.md)
+7. **本地图像模型设置** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
+8. **本地视频模型设置** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
+9. **本地语音模型设置** — [universal-guides/tts.md](universal-guides/tts.md)
+10. **本地音乐模型设置** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+
+### 🤖 将本仓库交给代理时
+
+代理（如 OpenCode）收到本仓库时，应**先询问要设置哪些，或选择全部**，再只设置选中的项目：
+
+> 「本仓库收录了 1. Gemini（免费 API） 2. EXAONE（免费 API） 3. Kaggle（免费租用 GPU）
+> 4. Colab（免费租用 GPU） 5. DeepSeek（聊天 API 绕道） 6. 本地语言模型设置
+> 7. 本地图像模型设置 8. 本地视频模型设置 9. 本地语音模型设置
+> 10. 本地音乐模型设置。请问要设置哪些？请选择编号，或选择『全部』。」
+
+代理规则：**一次只设置一项**；能自动化的自动执行，其余按链接指南执行，并报告需要用户处理的部分（API 密钥、OAuth、账号）。
+DeepSeek 网页聊天 API 绕道必须使用**专用账号**（有封锁风险）。不要提交密钥或令牌。
+
 > **256K 上下文（Kaggle + Colab）：** 内核默认 --context 256k，并附 Colab 脚本。完整指南见 [docs/SETUP_256K.md](docs/SETUP_256K.md)（含内存规划、基准与使用条款注意事项）。下方 Kaggle 步骤仍然适用，现以 256K 运行。
 
 > **从头安装：** [docs/INSTALL_AND_USE_256K.zh-CN.md](docs/INSTALL_AND_USE_256K.zh-CN.md) 涵盖初次安装、Google 免费 T4 的模型选定、OpenCode 与 API 使用。
