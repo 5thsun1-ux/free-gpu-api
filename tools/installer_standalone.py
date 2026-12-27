@@ -51,6 +51,7 @@ CATEGORIES = [
     ("local_video", "4 · 로컬 영상모델", "ComfyUI — Wan2.1-T2V-1.3B"),
     ("local_tts", "5 · 로컬 음성모델", "Qwen3-TTS 1.7B CustomVoice"),
     ("local_music", "6 · 로컬 음악모델", "ACE Music V1 Flash"),
+    ("launcher", "7 · 원클릭 런처", "버튼 GUI (api_buttons) + 1→6 전체 실행 아이콘"),
 ]
 
 
@@ -244,6 +245,8 @@ class Installer(tk.Tk):
                 self._tts(root)
             if "local_music" in chosen:
                 self._music(root)
+            if "launcher" in chosen:
+                self._launcher(root)
             self.write_deepseek_runner()
             self.log("=== 설치 단계 완료. install-tasks\\ 작업 파일로 OpenCode + DeepSeek에게 나머지를 시키세요. ===")
         finally:
@@ -409,6 +412,32 @@ class Installer(tk.Tk):
             self.task("09-tts", "TTS 모델 다운로드·검증",
                       "`universal-guides/tts.md`를 따라 Qwen3-TTS 1.7B CustomVoice 모델을 다운로드하고 "
                       "음성 1개를 생성해 검증하세요.")
+
+    def _launcher(self, root):
+        """One-click launcher: desktop icons for the button GUI and 1->6 run-all."""
+        api = BASE / "api_buttons.py"
+        launch_all = BASE / "launch_all.py"
+        pyw = find_python()
+        if api.exists() and pyw:
+            ps1 = root / "launch-all.ps1"
+            ps1.write_text(
+                "# Launch all six sources in priority order (Gemini -> EXAONE -> Kaggle -> Colab -> DeepSeek -> Local)\n"
+                f'& "{pyw}" "{launch_all if launch_all.exists() else api}"\n'
+                "Read-Host \"Done. Press any key to close...\"\n", encoding="utf-8", newline="\r\n")
+            try:
+                import subprocess as _sp
+                _sp.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+                         f"$s=New-Object -ComObject WScript.Shell; $l=$s.CreateShortcut('$env:USERPROFILE\\Desktop\\launch-all.lnk'); "
+                         f"$l.TargetPath='powershell.exe'; $l.Arguments='-NoProfile -ExecutionPolicy Bypass -File \"{ps1}\"'; "
+                         f"$l.WorkingDirectory='{root}'; $l.Save()"], capture_output=True, timeout=60)
+                self.log(f"원클릭 런처: 바탕화면 launch-all.lnk 생성 ({ps1})")
+            except Exception as e:  # noqa: BLE001
+                self.log(f"원클릭 런처 아이콘 실패: {e}")
+        else:
+            self.task("11-launcher", "원클릭 런처 설치",
+                      "저장소에서 `tools/api_buttons.py`(버튼 GUI)와 `tools/launch_all.py`(1→6 전체 실행)를 "
+                      "설치 루트에 복사하고, `tools/make_api_buttons_icon.ps1`로 바탕화면 아이콘을 만드세요. "
+                      "버튼을 누르면 해당 방식으로 연결되고 한 번에 하나만 활성화됩니다.")
 
     def _music(self, root):
         (root / "ace-music").mkdir(exist_ok=True)
