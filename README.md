@@ -12,6 +12,8 @@ Verified result (2026-12-26): **~68 tok/s**, first token 0.5–1.3 s.
 > **Start from scratch:** [`docs/INSTALL_AND_USE_256K.md`](docs/INSTALL_AND_USE_256K.md) covers initial installation, model selection for Google's free T4, OpenCode, and API usage.
 >
 > **Button launcher (1–6):** [`docs/LAUNCHER.md`](docs/LAUNCHER.md) — `tools/api_buttons.py` connects Gemini / EXAONE / Kaggle / Colab / DeepSeek / Local AI from buttons, one at a time, with a desktop icon.
+>
+> **Universal (PC-independent) local-AI guides:** [`universal-guides/`](universal-guides/README.md) — image (ComfyUI), video (Wan2.1-T2V-1.3B), TTS (Qwen3-TTS), and ACE Music, written with path variables (`$AI`, `$Comfy`, `$Out`) instead of one PC's layout.
 
 ## 0. At a Glance
 
