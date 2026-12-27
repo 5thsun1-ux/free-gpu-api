@@ -376,7 +376,17 @@ class Hub(tk.Tk):
         f2 = ttk.Frame(self, padding=(8, 4, 8, 0))
         f2.pack(fill=tk.X)
         ttk.Button(f2, text="전체 점검 (Failover)", command=self.failover).pack(side=tk.LEFT, padx=(0, 6))
+        ttk.Button(f2, text="1~6 전체 실행 (launch_all.py)", command=self.launch_all).pack(side=tk.LEFT, padx=(0, 6))
         ttk.Checkbutton(f2, text="자동 새로고침 (60초, Kaggle/Colab)", variable=self.auto_refresh).pack(side=tk.LEFT)
+
+    def launch_all(self):
+        script = BASE / "launch_all.py"
+        if not script.exists():
+            self.log(f"launch_all.py 없음: {script}")
+            return
+        subprocess.Popen([str(BASE / ".venv" / "Scripts" / "python.exe"), str(script)],
+                         cwd=str(BASE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.log("launch_all.py 실행됨 (1 Gemini → 2 EXAONE → 3 Kaggle → 4 Colab → 5 DeepSeek → 6 Local)")
 
     # -- 1. Gemini ------------------------------------------------------
     def _build_gemini(self):
