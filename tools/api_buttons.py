@@ -166,14 +166,18 @@ class Buttons(tk.Tk):
         sb.pack(side=tk.RIGHT, fill=tk.Y)
 
     def header_row(self, key, title, quick):
-        """Name button (expand toggle) + quick action buttons, panel below."""
-        head = ttk.Frame(self, padding=(8, 6, 8, 4))
+        """Name button (expand toggle) + quick action buttons, panel below.
+
+        Both live inside the scrollable body so sections stack at the top,
+        under the fixed title header, instead of being pushed to the bottom.
+        """
+        head = ttk.Frame(self.body, padding=(8, 6, 8, 4))
         head.pack(fill=tk.X)
-        btn = ttk.Button(head, text=f"{title}  ▾", width=24, command=lambda: self.toggle(key))
+        btn = ttk.Button(head, text=f"{title}  ▸", width=24, command=lambda: self.toggle(key))
         btn.pack(side=tk.LEFT)
         for label, cmd in quick:
             ttk.Button(head, text=label, command=cmd).pack(side=tk.LEFT, padx=(6, 0))
-        panel = ttk.Frame(self, padding=(14, 2, 14, 10))
+        panel = ttk.Frame(self.body, padding=(14, 2, 14, 10))
         panel.pack(fill=tk.X)
         panel.pack_forget()
         self.panels[key] = panel
@@ -188,6 +192,17 @@ class Buttons(tk.Tk):
         else:
             panel.pack(fill=tk.X, after=self.buttons[key].master)
             self.buttons[key].config(text=self.buttons[key].cget("text").replace("▸", "▾"))
+            self.after(10, lambda: self._scroll_to(panel))
+
+    def _scroll_to(self, widget):
+        """Scroll the canvas so the expanded panel is near the top."""
+        try:
+            widget.update_idletasks()
+            body_h = max(self.body.winfo_height(), 1)
+            frac = widget.winfo_y() / body_h
+            self.canvas.yview_moveto(min(1.0, max(0.0, frac - 0.03)))
+        except Exception:
+            pass
 
     def thread(self, fn, *args):
         threading.Thread(target=fn, args=args, daemon=True).start()
