@@ -48,6 +48,22 @@ Rule of thumb: bf16 ≤ ~32B, int8/fp8 ≤ ~70B is the stable zone.
 First run: XLA compile takes 10–20 min (package install + compile);
 cache it with `JAX_COMPILATION_CACHE_DIR`.
 
+## Persona identity verification (TPU only)
+
+TPU access requires one-time identity verification through the **Persona**
+platform (Kaggle staff announcement, Jan 2026). It is separate from phone
+verification (which GPUs need) and from the login.
+
+1. Open <https://www.kaggle.com/settings?show-verification-modal=1> in a
+   logged-in browser.
+2. Follow Persona: it may ask for an **ID document** and/or a **live face
+   check** (selfie). Do this yourself — the status is private, visible
+   only in your account settings.
+3. If you already verified for a prize competition, no action is needed.
+
+If TPU stays QUEUED / greyed out, verify first, then re-select
+Settings → Accelerator → TPU v5e-8. Login alone is not enough.
+
 ## Run this repo's TPU kernel
 
 ```powershell

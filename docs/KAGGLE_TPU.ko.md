@@ -46,6 +46,18 @@ vLLM-TPU / SGLang-TPU를 씁니다.
 대략 규칙: bf16 약 32B 이하, int8/fp8 약 70B 이하가 안정권. 첫 실행은
 패키지 설치 + XLA 컴파일에 10~20분; `JAX_COMPILATION_CACHE_DIR`로 캐시 재사용.
 
+## Persona 신분증 인증 (TPU 전용)
+
+TPU 접근에는 **Persona** 플랫폼을 통한 일회성 신분증 인증이 필요합니다
+(Kaggle 스태프 발표, 2026년 1월). 로그인·휴대폰 인증과 별개입니다.
+
+1. 로그인한 브라우저에서 <https://www.kaggle.com/settings?show-verification-modal=1> 열기.
+2. Persona 안내대로 **신분증 문서**와/또는 **실시간 얼굴 확인(셀피)** 하기 — 본인이 직접, 상태는 계정 설정에서만 보이는 비공개 항목입니다.
+3. 상금 대회용으로 이미 인증했으면 다시 할 필요 없습니다.
+
+TPU가 QUEUED로만 머물거나 회색이면 먼저 인증한 뒤 Settings → Accelerator →
+TPU v5e-8를 다시 고르세요. 로그인만으로는 안 됩니다.
+
 ## 이 저장소 TPU 커널 실행
 
 ```powershell
