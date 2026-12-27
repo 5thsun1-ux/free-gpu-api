@@ -4,7 +4,7 @@
 
 > ## ⬇️ 安裝程式 — 單一檔案，雙擊即執行
 >
-> **[下載 FreeAI-Installer.exe](https://github.com/5thsun1-ux/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB，Windows，無需 Python・venv・克隆)
+> **[下載 FreeAI-Installer.exe](https://github.com/your-github-username/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB，Windows，無需 Python・venv・克隆)
 >
 > 依需求選擇安裝：**1 免費 API**(Gemini / EXAONE / Kaggle / Colab / DeepSeek) · **2 本地語言模型** · **3 本地圖像模型** · **4 本地影片模型** · **5 本地語音模型** · **6 本地音樂模型**。可自動化的步驟自動執行，其餘生成 OpenCode + DeepSeek 任務檔案。詳見：[docs/INSTALLER.md](docs/INSTALLER.md)。首次啟動若出現 SmartScreen 警告，請按 **顯示詳細資訊 → 執行**。
 
@@ -20,7 +20,7 @@
 2. **EXAONE（免費 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
 3. **Kaggle（免費租用 GPU）** — [本文檔](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
 4. **Colab（免費租用 GPU）** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
-5. **DeepSeek（聊天 API 繞道）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
+5. **DeepSeek（聊天 API 繞道）** — [your-github-username/ds-free-api](https://github.com/your-github-username/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
 6. **本地語言模型設定** — [local-ai/LOCAL_AI_AGENT_GUIDE.zh-TW.md](local-ai/LOCAL_AI_AGENT_GUIDE.zh-TW.md)
 7. **本地圖像模型設定** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
 8. **本地影片模型設定** — [universal-guides/video-studio.md](universal-guides/video-studio.md)

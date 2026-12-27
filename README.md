@@ -4,7 +4,7 @@
 
 > ## ⬇️ Installer — one file, double-click to run
 >
-> **[Download FreeAI-Installer.exe](https://github.com/5thsun1-ux/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB, Windows, no Python / venv / clone needed)
+> **[Download FreeAI-Installer.exe](https://github.com/your-github-username/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB, Windows, no Python / venv / clone needed)
 >
 > Pick what to install: **1 Free API** (Gemini / EXAONE / Kaggle / Colab / DeepSeek) · **2 Local LLM** · **3 Local image** · **4 Local video** · **5 Local TTS** · **6 Local music**. Automatable steps run automatically; the rest become OpenCode + DeepSeek task files. Details: [docs/INSTALLER.md](docs/INSTALLER.md). First launch may show a SmartScreen prompt — click **More info → Run anyway**.
 
@@ -23,7 +23,7 @@ This repository stores setup methods for the following 10 items:
 2. **EXAONE (free API)** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
 3. **Kaggle (free rented GPU)** — [README (this file)](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
 4. **Colab (free rented GPU)** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
-5. **DeepSeek (web-chat API bypass)** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
+5. **DeepSeek (web-chat API bypass)** — [your-github-username/ds-free-api](https://github.com/your-github-username/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
 6. **Local language model setup** — [local-ai/LOCAL_AI_AGENT_GUIDE.md](local-ai/LOCAL_AI_AGENT_GUIDE.md)
 7. **Local image model setup** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
 8. **Local video model setup** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
