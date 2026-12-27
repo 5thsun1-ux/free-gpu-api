@@ -2,12 +2,6 @@
 
 [English](README.md) | [한국어](README.ko.md) | **日本語** | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
 
-> ## ⬇️ インストーラー — 1ファイル、ダブルクリックで実行
->
-> **[FreeAI-Installer.exe をダウンロード](https://github.com/5thsun1-ux/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB、Windows、Python・venv・クローン不要)
->
-> 必要なものだけ選んでインストール：**1 無料API**(Gemini / EXAONE / Kaggle / Colab / DeepSeek) · **2 ローカル言語モデル** · **3 ローカル画像モデル** · **4 ローカル動画モデル** · **5 ローカル音声モデル** · **6 ローカル音楽モデル**。自動化できる手順は自動実行し、残りは OpenCode + DeepSeek 用の作業ファイルにします。詳細: [docs/INSTALLER.md](docs/INSTALLER.md)。初回起動時に SmartScreen の警告が出る場合は **詳細情報 → 実行** をクリックしてください。
-
 
 Kaggle の無料 T4 GPU 上で **Qwen4-35B-A3B**（MoE）を **Strata** エンジンで動かし、
 内蔵の Cloudflare クイックトンネル経由で **OpenCode** に OpenAI 互換 API として接続する
