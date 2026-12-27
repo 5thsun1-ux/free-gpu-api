@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """Button-style launcher for the free API sources (priority 1-6).
 
-One button per method. Clicking a button connects that way (probe / push /
-launch), and only one stays active — the previous one is released
-automatically. Local engines are stopped by port PID; Kaggle/Colab sessions
-keep running but the ACTIVE indicator moves (delete/stop them from their
-sections in free_api_hub.py).
+Each source is a name row with action buttons; clicking the name expands a
+detail panel (connection info, key, model selection, tests, save) below it,
+like the Gemini panel in the reference screenshots. Clicking a model / connect
+button activates that way; only one stays active.
 
 Run:  .\\.venv\\Scripts\\python.exe api_buttons.py   (or api-buttons.lnk on the Desktop)
 """
 
 import json
+import re
+import shutil
 import subprocess
 import threading
 import time
 import urllib.parse
+import urllib.request
 import webbrowser
 from pathlib import Path
 import tkinter as tk
@@ -25,8 +27,9 @@ import setup_gemini_provider as gem
 
 BASE = Path(__file__).resolve().parent
 
-# (section, [(key, label, sublabel, kind, payload), ...])
-# kind: gemini | exaone | kaggle | colab | deepseek-web | deepseek-api | local
+GEMINI_KEY_URL = "https://aistudio.google.com/app/api-keys"
+EXAONE_DOC_URL = "https://docs.exaone.ai/ko/docs/overview"
+
 COLAB_MODELS = [
     ("inkling-2-mini", "SQ-10"),
     ("inkling-2-mini", "SQ-15"),
@@ -53,16 +56,68 @@ def free_ram_gb():
         return None
 
 
+def build_kernel_dir(family, model, base_dir):
+    """Copy serve-strata into a temp kernel dir with family/model defaults set."""
+    src = BASE / "serve-strata"
+    slug = f"kaggle-strata-{family}"
+    dst = Path(base_dir) / slug
+    if dst.exists():
+        shutil.rmtree(dst)
+    dst.mkdir(parents=True)
+    script = (src / "serve_strata.py").read_text(encoding="utf-8")
+    script = re.sub(r'FAMILY = os\.environ\.get\("STRATA_FAMILY", "[^"]+"\)',
+                    f'FAMILY = os.environ.get("STRATA_FAMILY", "{family}")', script)
+    script = re.sub(r'MODEL = os\.environ\.get\("STRATA_MODEL", "[^"]+"\)',
+                    f'MODEL = os.environ.get("STRATA_MODEL", "{model}")', script)
+    script = re.sub(r'CONTEXT = os\.environ\.get\("CONTEXT", "[^"]+"\)',
+                    'CONTEXT = os.environ.get("CONTEXT", "256k")', script)
+    (dst / "serve_strata.py").write_text(script, encoding="utf-8", newline="")
+    (dst / "kernel-metadata.json").write_text(json.dumps({
+        "id": f"fifthsun/{slug}", "title": slug, "code_file": "serve_strata.py",
+        "language": "python", "kernel_type": "script", "is_private": True,
+        "enable_gpu": True, "enable_internet": True,
+        "machine_shape": "NvidiaTeslaT4",
+        "dataset_sources": [], "kernel_sources": [], "competition_sources": [],
+        "model_sources": [],
+    }, indent=2), encoding="utf-8")
+    return dst
+
+
+def colab_launch_script(family, model, port="8081"):
+    """Variant of colab_launch_server.py with family/model baked in."""
+    return f'''import os, subprocess, sys
+
+log = "/content/strata-colab.log"
+env = dict(os.environ)
+env["PYTHONUNBUFFERED"] = "1"
+env["WORK_DIR"] = "/content/strata-work"
+env["STRATA_FAMILY"] = "{family}"
+env["STRATA_MODEL"] = "{model}"
+env["PORT"] = "{port}"
+env["CONTEXT"] = "256k"
+
+out = open(log, "w")
+proc = subprocess.Popen(
+    [sys.executable, "/content/serve_strata_colab.py"],
+    stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+    start_new_session=True, env=env, cwd="/content",
+)
+print("launched pid", proc.pid, "log", log)
+'''
+
+
 class Buttons(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Free API 런처 — 버튼을 누르면 바로 연결합니다")
-        self.geometry("980x900")
+        self.geometry("980x920")
         self.minsize(880, 720)
         self.active_key = None
         self.busy = False
         self.local_port = None
-        self.buttons = {}  # key -> tk.Button
+        self.colab_first_seen = None
+        self.buttons = {}
+        self.panels = {}
         self._build()
         self.refresh_ram()
 
@@ -73,22 +128,12 @@ class Buttons(tk.Tk):
         ttk.Label(head, text="Free API 런처", font=("", 16, "bold")).pack(anchor="w")
         ttk.Label(head, text="버튼을 누르면 바로 로드합니다. 한 번에 하나만 — 다른 버튼은 자동으로 풀립니다.",
                   foreground="#555").pack(anchor="w")
-        self._section("1 · Gemini (무료)", [(f"g-{a}", f"{a} · {mid}", "ctx 1,048,576", "gemini", (a, mid))
-                                           for a, mid in hub.GEMINI_MODELS])
-        self._section("2 · EXAONE (무료)",
-                      [("e-k-exaone", "k-exaone_v2.5 · EXAONE", "ctx 524,288", "exaone", hub.EXAONE_MODEL)])
-        self._section("3 · Kaggle (무료 GPU)",
-                      [(f"k-{slug.split('/')[-1]}", f"{label} · {fam}", f"{mdl} · ctx 262,144", "kaggle", (slug, fam, mdl))
-                       for slug, label, fam, mdl in hub.KAGGLE_KERNELS])
-        self._section("4 · Colab (무료 GPU)",
-                      [(f"c-{fam}-{mdl}", f"{fam} · {mdl}", "ctx 262,144 · T4", "colab", (fam, mdl))
-                       for fam, mdl in COLAB_MODELS])
-        self._section("5 · DeepSeek",
-                      [("d-web", "웹 채팅 열기", "chat.deepseek.com", "deepseek-web", None),
-                       ("d-chat", "deepseek-chat · API", "ctx 131,072", "deepseek-api", "deepseek-chat"),
-                       ("d-reasoner", "deepseek-reasoner · API", "ctx 131,072", "deepseek-api", "deepseek-reasoner")])
-        self._section("6 · 로컬 AI", self._local_specs())
-        # footer (screenshot style)
+        self._gemini()
+        self._exaone()
+        self._kaggle()
+        self._colab()
+        self._deepseek()
+        self._local()
         foot = ttk.Frame(self, padding=(10, 6, 10, 10))
         foot.pack(fill=tk.X)
         self.sel_label = ttk.Label(foot, text="선택: 없음", font=("", 10, "bold"))
@@ -106,199 +151,546 @@ class Buttons(tk.Tk):
                        "무료 등급은 연결이 끊기면 다음 모델로 전환하세요. 최대 컨텍스트는 컨텍스트를 크게 쓰는 대신 가속을 끕니다. "
                        "설정이 같은 모델은 버튼 하나로 통합됩니다. 모델·설정 변경은 자동으로 서버를 재시작해 적용됩니다.").pack(anchor="w", pady=(8, 0))
 
-    def _local_specs(self):
-        providers, _ = hub.load_providers()
-        specs = []
-        for name, p in providers.items():
-            base = p.get("baseURL") or ""
-            if not base.startswith(("http://127.0.0.1", "http://localhost")):
-                continue
-            alias = next(iter(p.get("models") or {}), name)
-            specs.append((f"l-{name}", f"{name} · {alias}", base, "local", (name, p)))
-        return specs
+    def row(self, parent, widgets):
+        f = ttk.Frame(parent)
+        f.pack(fill=tk.X, pady=3)
+        for w in widgets:
+            w.pack(side=tk.LEFT, padx=(0, 6))
+        return f
 
-    def _section(self, title, specs):
-        frame = ttk.LabelFrame(self, text=title, padding=6)
-        frame.pack(fill=tk.X, padx=10, pady=4)
-        for i, (key, label, sub, kind, payload) in enumerate(specs):
-            btn = tk.Button(
-                frame, text=f"{label}\n{sub}",
-                width=46, height=3, anchor="w", justify="left",
-                relief="flat", bg="#f3f4f6", fg="#111",
-                font=("", 10),
-                command=lambda k=key, kk=kind, pp=payload: self.on_click(k, kk, pp),
-            )
-            btn.grid(row=i // 2, column=i % 2, sticky="ew", padx=4, pady=3)
-            self.buttons[key] = btn
-        frame.columnconfigure(0, weight=1)
-        frame.columnconfigure(1, weight=1)
+    def header_row(self, key, title, quick):
+        """Name button (expand toggle) + quick action buttons, panel below."""
+        head = ttk.Frame(self, padding=(8, 6, 8, 4))
+        head.pack(fill=tk.X)
+        btn = ttk.Button(head, text=f"{title}  ▾", width=22, command=lambda: self.toggle(key))
+        btn.pack(side=tk.LEFT)
+        for label, cmd in quick:
+            ttk.Button(head, text=label, command=cmd).pack(side=tk.LEFT, padx=(6, 0))
+        panel = ttk.Frame(self, padding=(14, 2, 14, 10))
+        panel.pack(fill=tk.X)
+        panel.pack_forget()
+        self.panels[key] = panel
+        self.buttons[key] = btn
+        return panel
+
+    def toggle(self, key):
+        panel = self.panels[key]
+        if panel.winfo_manager():
+            panel.pack_forget()
+            self.buttons[key].config(text=self.buttons[key].cget("text").replace("▾", "▸"))
+        else:
+            panel.pack(fill=tk.X, after=self.buttons[key].master)
+            self.buttons[key].config(text=self.buttons[key].cget("text").replace("▸", "▾"))
+
+    def log(self, msg):
+        self.srv_label.config(text=f"서버: {msg}")
+
+    def thread(self, fn, *args):
+        threading.Thread(target=fn, args=args, daemon=True).start()
+
+    def copy(self, text, what="복사됨"):
+        self.clipboard_clear()
+        self.clipboard_append(text)
+        self.srv_label.config(text=f"서버: {what} — {text[:60]}...")
+
+    def set_active(self, key, text):
+        self.active_key = key
+        self.sel_label.config(text=f"선택: {text}")
 
     def refresh_ram(self):
         v = free_ram_gb()
         self.ram_label.config(text=f"여유 RAM: {v:.1f} GB" if v is not None else "여유 RAM: 미확인")
         self.after(30000, self.refresh_ram)
 
-    # -- activation -----------------------------------------------------
-    def set_active(self, key, text):
-        for k, b in self.buttons.items():
-            b.configure(bg="#1f2937" if k == key else "#f3f4f6",
-                        fg="#ffffff" if k == key else "#111")
-        self.active_key = key
-        self.sel_label.config(text=f"선택: {text}")
+    # -- 1. Gemini ------------------------------------------------------
+    def _gemini(self):
+        p = self.header_row("gemini", "1 · 제미나이 (무료)", [
+            ("연결 테스트", lambda: self.thread(self.gemini_test)),
+            ("모델 연결 체크", lambda: self.thread(self.gemini_check)),
+        ])
+        self.row(p, [ttk.Button(p, text=GEMINI_KEY_URL, command=lambda: webbrowser.open(GEMINI_KEY_URL))])
+        ttk.Label(p, text="아래 주소를 눌러 키 발급 창으로 이동한 뒤, 발급받은 키를 위 API Key 칸에 넣고 [연결 테스트] → [저장] 하세요.",
+                  foreground="#555").pack(anchor="w")
+        self.g_base = ttk.Entry(p)
+        self.g_base.insert(0, hub.GEMINI_BASE)
+        self.row(p, [ttk.Label(p, text="API 주소:"), self.g_base])
+        self.g_base_req = ttk.Label(p, text="", foreground="#555")
+        self.g_base_req.pack(anchor="w")
+        self.g_model = ttk.Entry(p)
+        self.g_model.insert(0, "gemini-flash-lite-latest")
+        self.row(p, [ttk.Label(p, text="모델:"), self.g_model,
+                     ttk.Button(p, text="모델 목록", command=lambda: self.thread(self.gemini_list))])
+        self.g_key = ttk.Entry(p, show="*")
+        self.row(p, [ttk.Label(p, text="API Key:"), self.g_key,
+                     ttk.Button(p, text="저장", command=self.gemini_save),
+                     ttk.Button(p, text="키 불러오기", command=lambda: self._load_into("gemini", self.g_key))])
+        ttk.Label(p, text="제미나이 무료 버전은 서버 용량이 남은 곳에 자동으로 배정하는 방식이라 연결이 안 될 때가 있습니다. "
+                           "그럴 때는 [모델 연결 체크]로 지금 실제로 응답하는 모델을 확인하고 그 모델로 바꾸세요. "
+                           "모델 연결 체크는 확인된 모델들을 하나씩 호출하므로 수 분 걸리고 무료 티어 호출량을 많이 씁니다. 잘 연결될 때는 누르지 마세요.",
+                  wraplength=920, foreground="#555").pack(anchor="w", pady=(6, 2))
+        self.g_model_btns = {}
+        grid = ttk.Frame(p)
+        grid.pack(fill=tk.X, pady=2)
+        for i, (alias, mid) in enumerate(hub.GEMINI_MODELS):
+            b = tk.Button(grid, text=f"models/{mid}", width=44, height=1, relief="flat",
+                          bg="#f3f4f6", fg="#111", font=("", 10),
+                          command=lambda m=mid: self._pick_model(self.g_model, m, "제미나이 모델 선택"))
+            b.grid(row=i // 2, column=i % 2, sticky="ew", padx=3, pady=2)
+            self.g_model_btns[mid] = b
+        grid.columnconfigure(0, weight=1)
+        grid.columnconfigure(1, weight=1)
+        self.g_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
+        self.g_status.pack(anchor="w", pady=(4, 0))
+        self._sync_base_req()
 
-    def set_button_text(self, key, line1, line2):
-        if key in self.buttons:
-            self.buttons[key].config(text=f"{line1}\n{line2}")
+    def _sync_base_req(self):
+        base = self.g_base.get().strip().rstrip("/")
+        self.g_base_req.config(text=f"→ 실제 요청: {base}/chat/completions")
 
-    def on_click(self, key, kind, payload):
-        if self.busy:
+    def _pick_model(self, entry, model_id, what):
+        entry.delete(0, "end")
+        entry.insert(0, model_id)
+        self.srv_label.config(text=f"서버: {what} — {model_id}")
+
+    def _load_into(self, name, entry):
+        v = hub.read_key(name)
+        if not v:
+            self.srv_label.config(text=f"서버: {name} 저장된 키가 없습니다.")
             return
-        self.busy = True
-        threading.Thread(target=self._run, args=(key, kind, payload), daemon=True).start()
+        entry.delete(0, "end")
+        entry.insert(0, v)
+        self.srv_label.config(text=f"서버: {name} 키 불러옴 ({len(v)} chars)")
 
-    def _run(self, key, kind, payload):
-        try:
-            if kind == "gemini":
-                self._do_gemini(key, payload)
-            elif kind == "exaone":
-                self._do_exaone(key)
-            elif kind == "kaggle":
-                self._do_kaggle(key, payload)
-            elif kind == "colab":
-                self._do_colab(key, payload)
-            elif kind == "deepseek-web":
-                webbrowser.open(hub.DEEPSEEK_WEB)
-                self.set_active(key, "DeepSeek 웹 채팅")
-                self.srv_label.config(text=f"서버: 웹 채팅 열림 — {hub.DEEPSEEK_WEB}")
-            elif kind == "deepseek-api":
-                self._do_deepseek_api(key, payload)
-            elif kind == "local":
-                self._do_local(key, payload)
-        finally:
-            self.busy = False
+    def gemini_save(self):
+        key = self.g_key.get().strip() or hub.read_key("gemini")
+        if not key:
+            self.g_status.config(text="저장 실패 — API Key를 입력하세요", foreground="#c0392b")
+            return
+        hub.write_key("gemini", key)
+        # persist base/model in OpenCode provider (keep existing provider shape)
+        cfg = gem.load_config()
+        prov = gem.ensure_provider(cfg)
+        base = self.g_base.get().strip()
+        if base:
+            prov["settings"]["baseURL"] = base.rstrip("/")
+        mid = self.g_model.get().strip()
+        if mid:
+            prov.setdefault("models", {}).setdefault("flash-lite", {})["modelID"] = mid
+        gem.save_config(cfg)
+        self.g_status.config(text=f"저장 완료 — 키 파일 + OpenCode 제공자 (model={mid or '?'})", foreground="#1a7f37")
+        self.srv_label.config(text=f"서버: 제미나이 키 저장됨 ({len(key)} chars)")
 
-    def _do_gemini(self, key, payload):
-        alias, model_id = payload
-        ok, info = hub.probe_chat(hub.GEMINI_BASE, hub.read_key("gemini"), model_id)
+    def gemini_test(self):
+        key = self.g_key.get().strip() or hub.read_key("gemini")
+        mid = self.g_model.get().strip() or "gemini-flash-lite-latest"
+        if not key:
+            self.g_status.config(text="연결 실패 — API Key가 없습니다", foreground="#c0392b")
+            return
+        ok, info = hub.probe_chat(self.g_base.get().strip() or hub.GEMINI_BASE, key, mid)
+        self.g_status.config(text=f"연결 {'성공' if ok else '실패'} — {mid} ({info})",
+                             foreground="#1a7f37" if ok else "#c0392b")
         if ok:
-            cfg = gem.load_config()
-            gem.ensure_provider(cfg)
-            cfg["model"] = f"gemini/{alias}"
-            gem.save_config(cfg)
-            self.set_active(key, f"Gemini {model_id}")
-            self.srv_label.config(text=f"서버: Gemini 연결됨 — {model_id} ({info})")
-            self.set_button_text(key, f"{alias} · {model_id}", f"ctx 1,048,576 · OK ({info})")
-        else:
-            self.set_button_text(key, f"{alias} · {model_id}", f"ctx 1,048,576 · FAIL ({info})")
-            self.srv_label.config(text=f"서버: Gemini 실패 — {info} (다음 모델 버튼을 누르세요)")
+            self.set_active("gemini", f"Gemini {mid}")
+            self.srv_label.config(text=f"서버: 제미나이 연결됨 — {mid} ({info})")
 
-    def _do_exaone(self, key):
-        alias, model_id = hub.EXAONE_MODEL
-        ok, info = hub.probe_chat(hub.EXAONE_BASE, hub.read_key("exaone"), model_id)
+    def gemini_check(self):
+        key = self.g_key.get().strip() or hub.read_key("gemini")
+        if not key:
+            self.g_status.config(text="모델 연결 체크 실패 — API Key가 없습니다", foreground="#c0392b")
+            return
+        self.g_status.config(text="모델 연결 체크 중…", foreground="#b45309")
+        for alias, mid in hub.GEMINI_MODELS:
+            ok, info = hub.probe_chat(hub.GEMINI_BASE, key, mid)
+            b = self.g_model_btns.get(mid)
+            if b:
+                b.configure(bg="#d9ecd9" if ok else "#f6d9d9")
+            if ok:
+                self._pick_model(self.g_model, mid, "제미나이 모델 연결 체크")
+                self.g_status.config(text=f"연결 성공 — {mid} ({info})", foreground="#1a7f37")
+                self.set_active("gemini", f"Gemini {mid}")
+                return
+        self.g_status.config(text="연결 실패 — 확인된 모델 전부가 응답하지 않습니다", foreground="#c0392b")
+
+    def gemini_list(self):
+        key = self.g_key.get().strip() or hub.read_key("gemini")
+        if not key:
+            self.g_status.config(text="모델 목록 실패 — API Key가 없습니다", foreground="#c0392b")
+            return
+        status, data = hub.http_json("GET", (self.g_base.get().strip() or hub.GEMINI_BASE).rstrip("/") + "/models", key)
+        ids = [d.get("id") for d in data.get("data") or []]
+        if status == 200:
+            self.g_status.config(text=f"모델 목록: HTTP {status} — 전체 {len(ids)}개 (확인된 5개만 체크 대상)",
+                                 foreground="#1a7f37")
+        else:
+            self.g_status.config(text=f"모델 목록 실패: HTTP {status} {json.dumps(data)[:120]}", foreground="#c0392b")
+
+    # -- 2. EXAONE ------------------------------------------------------
+    def _exaone(self):
+        p = self.header_row("exaone", "2 · 엑사원 (무료)", [
+            ("연결 테스트", lambda: self.thread(self.exaone_test)),
+            ("저장", self.exaone_save),
+        ])
+        self.row(p, [ttk.Button(p, text=EXAONE_DOC_URL, command=lambda: webbrowser.open(EXAONE_DOC_URL))])
+        self.e_base = ttk.Entry(p)
+        self.e_base.insert(0, hub.EXAONE_BASE)
+        self.row(p, [ttk.Label(p, text="API 주소:"), self.e_base])
+        self.e_model = ttk.Entry(p)
+        self.e_model.insert(0, hub.EXAONE_MODEL[1])
+        self.row(p, [ttk.Label(p, text="모델:"), self.e_model])
+        self.e_key = ttk.Entry(p, show="*")
+        self.row(p, [ttk.Label(p, text="API Key:"), self.e_key,
+                     ttk.Button(p, text="키 불러오기", command=lambda: self._load_into("exaone", self.e_key))])
+        ttk.Label(p, text="제공 모델은 딱 하나(k-exaone_v2.5)입니다. 키는 ~/.config/opencode/exaone.key에만 저장됩니다.",
+                  foreground="#555").pack(anchor="w")
+        self.e_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
+        self.e_status.pack(anchor="w", pady=(4, 0))
+
+    def exaone_save(self):
+        key = self.e_key.get().strip() or hub.read_key("exaone")
+        if not key:
+            self.e_status.config(text="저장 실패 — API Key를 입력하세요", foreground="#c0392b")
+            return
+        hub.write_key("exaone", key)
+        self.e_status.config(text=f"저장 완료 — ~/.config/opencode/exaone.key ({len(key)} chars)", foreground="#1a7f37")
+
+    def exaone_test(self):
+        key = self.e_key.get().strip() or hub.read_key("exaone")
+        mid = self.e_model.get().strip() or hub.EXAONE_MODEL[1]
+        if not key:
+            self.e_status.config(text="연결 실패 — API Key가 없습니다", foreground="#c0392b")
+            return
+        ok, info = hub.probe_chat(self.e_base.get().strip() or hub.EXAONE_BASE, key, mid)
+        self.e_status.config(text=f"연결 {'성공' if ok else '실패'} — {mid} ({info})",
+                             foreground="#1a7f37" if ok else "#c0392b")
         if ok:
-            self.set_active(key, f"EXAONE {model_id}")
-            self.srv_label.config(text=f"서버: EXAONE 연결됨 — {model_id} ({info})")
-            self.set_button_text(key, f"{model_id} · EXAONE", f"ctx 524,288 · OK ({info})")
-        else:
-            self.set_button_text(key, f"{model_id} · EXAONE", f"ctx 524,288 · FAIL ({info})")
-            self.srv_label.config(text=f"서버: EXAONE 실패 — {info} (키를 확인하세요)")
+            self.set_active("exaone", f"EXAONE {mid}")
+            self.srv_label.config(text=f"서버: EXAONE 연결됨 — {mid} ({info})")
 
-    def _do_kaggle(self, key, payload):
-        slug, label, fam, mdl = payload
-        self.set_button_text(key, f"{label} · {fam}", "상태 확인 중…")
-        out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "status", slug], timeout=60)
+    # -- 3. Kaggle ------------------------------------------------------
+    def _kaggle(self):
+        p = self.header_row("kaggle", "3 · Kaggle (무료 GPU)", [
+            ("연결 신청", lambda: self.thread(self.kaggle_apply)),
+            ("상태 새로고침", lambda: self.thread(self.kaggle_refresh)),
+        ])
+        self.k_quota = ttk.Label(p, text="쿼터: —", foreground="#555")
+        self.k_quota.pack(anchor="w")
+        self.k_kernel = ttk.Combobox(p, values=[k[0] for k in hub.KAGGLE_KERNELS], width=34, state="readonly")
+        self.k_kernel.set(hub.KAGGLE_KERNELS[0][0])
+        self.k_url = ttk.Entry(p, width=56)
+        self.row(p, [ttk.Label(p, text="커널:"), self.k_kernel,
+                     ttk.Button(p, text="쿼터 새로고침", command=lambda: self.thread(self.kaggle_quota))])
+        self.row(p, [ttk.Label(p, text="커널 URL:"), self.k_url,
+                     ttk.Button(p, text="URL에서 커널 추출", command=self.kaggle_from_url)])
+        self.k_family = ttk.Combobox(p, values=list(hub.STRATA_FAMILIES), width=20, state="readonly")
+        self.k_family.set("qwen4-35b-a3b")
+        self.k_model = ttk.Combobox(p, values=hub.STRATA_FAMILIES["qwen4-35b-a3b"], width=20, state="readonly")
+        self.k_model.set("GSQ-RCO-IQ2_S")
+        self.k_family.bind("<<ComboboxSelected>>", lambda e: self._sync_kaggle_model())
+        self.row(p, [ttk.Label(p, text="엔진(family):"), self.k_family,
+                     ttk.Label(p, text="모델:"), self.k_model,
+                     ttk.Button(p, text="엔진·모델 업로드", command=lambda: self.thread(self.kaggle_upload))])
+        self.k_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
+        self.k_status.pack(anchor="w")
+        self.k_api_url = ttk.Entry(p, width=56)
+        self.k_api_key = ttk.Entry(p, show="*")
+        self.row(p, [ttk.Label(p, text="API 주소:"), self.k_api_url,
+                     ttk.Button(p, text="복사", command=lambda: self.copy(self.k_api_url.get(), "Kaggle API 주소"))])
+        self.row(p, [ttk.Label(p, text="API 키:"), self.k_api_key,
+                     ttk.Button(p, text="보기/숨기기", command=lambda: self.k_api_key.config(show="" if self.k_api_key.cget("show") else "*")),
+                     ttk.Button(p, text="복사", command=lambda: self.copy(self.k_api_key.get(), "Kaggle API 키"))])
+
+    def _sync_kaggle_model(self):
+        self.k_model["values"] = hub.STRATA_FAMILIES.get(self.k_family.get(), [])
+        if self.k_model["values"]:
+            self.k_model.set(self.k_model["values"][0])
+
+    def kaggle_from_url(self):
+        slug = hub.parse_kernel_url(self.k_url.get().strip())
+        if slug:
+            self.k_kernel.set(slug)
+            self.srv_label.config(text=f"서버: Kaggle 커널 선택 — {slug}")
+            self.thread(self.kaggle_refresh)
+        else:
+            self.srv_label.config(text="서버: Kaggle URL에서 커널을 찾지 못했습니다.")
+
+    def kaggle_quota(self):
+        out = hub.run_cli(hub.KAGGLE_EXE, ["quota"], timeout=60)
+        m = re.search(r"GPU\s+([\d.]+h)\s+([\d.]+h)\s+([\d.]+h)\s+(\S+)", out)
+        self.k_quota.config(text=(f"쿼터: GPU 사용 {m.group(1)} / 잔여 {m.group(2)} / 전체 {m.group(3)} (초기화: {m.group(4)})"
+                                  if m else f"쿼터: {out.strip().splitlines()[-1] if out.strip() else '확인 실패'}"))
+
+    def kaggle_refresh(self):
+        kernel = self.k_kernel.get().strip()
+        out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "status", kernel], timeout=60)
+        first = next((ln for ln in out.splitlines() if "KernelWorkerStatus" in ln),
+                     out.strip().splitlines()[0] if out.strip() else "")
+        if "QUEUED" in first:
+            self.k_status.config(text=f"⏳ 대기 중 — {first} (쿼터 소모 없음)", foreground="#b45309")
+        elif "RUNNING" in first:
+            self.k_status.config(text=f"✅ 접속됨 — {first}", foreground="#1a7f37")
+            self.thread(self._kaggle_read_api)
+        elif "COMPLETE" in first or "ERROR" in first:
+            self.k_status.config(text=f"종료됨 — {first}", foreground="#c0392b")
+        else:
+            self.k_status.config(text=first or "상태 확인 실패", foreground="#b45309")
+
+    def _kaggle_read_api(self):
+        kernel = self.k_kernel.get().strip()
+        out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "logs", kernel], timeout=90)
+        m_url = re.search(r"PUBLIC_URL=(https://\S+)", out)
+        m_key = re.search(r"API_KEY=(sk-strata-\S+)", out)
+        if m_url and m_key:
+            self.k_api_url.delete(0, "end"); self.k_api_url.insert(0, m_url.group(1) + "/v1")
+            self.k_api_key.delete(0, "end"); self.k_api_key.insert(0, m_key.group(1))
+
+    def kaggle_apply(self):
+        kernel = self.k_kernel.get().strip()
+        out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "status", kernel], timeout=60)
         if "RUNNING" not in out and "QUEUED" not in out:
-            self.set_button_text(key, f"{label} · {fam}", "푸시 중…")
+            self.k_status.config(text="연결 신청 중 — 커널 푸시…", foreground="#b45309")
             hub.run_cli(hub.KAGGLE_EXE, ["kernels", "push", "-p", "serve-strata",
                                          "--accelerator", "NvidiaTeslaT4"], timeout=180)
-        # wait RUNNING (up to 60 min)
         end = time.time() + 60 * 60
         while time.time() < end:
-            out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "status", slug], timeout=60)
+            out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "status", kernel], timeout=60)
             if "QUEUED" in out:
-                self.set_button_text(key, f"{label} · {fam}", "⏳ 대기 중 (QUEUED) — 쿼터 소모 없음")
+                self.k_status.config(text="⏳ 대기 중 (QUEUED) — 쿼터 소모 없음", foreground="#b45309")
             elif "RUNNING" in out:
                 break
             time.sleep(15)
         else:
-            self.set_button_text(key, f"{label} · {fam}", "⏳ 아직 QUEUED — 나중에 다시 누르세요")
-            self.srv_label.config(text="서버: Kaggle 대기 중 (QUEUED)")
+            self.k_status.config(text="아직 QUEUED — 나중에 상태 새로고침으로 확인하세요", foreground="#b45309")
             return
-        self.set_button_text(key, f"{label} · {fam}", "RUNNING — URL/키 확인 중…")
         end = time.time() + 30 * 60
         while time.time() < end:
-            out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "logs", slug], timeout=90)
-            m_url = __import__("re").search(r"PUBLIC_URL=(https://\S+)", out)
-            m_key = __import__("re").search(r"API_KEY=(sk-strata-\S+)", out)
-            if m_url and m_key:
+            self._kaggle_read_api()
+            if self.k_api_key.get():
                 subprocess.run([str(BASE / ".venv" / "Scripts" / "python.exe"),
-                                "update_opencode_provider.py", m_url.group(1), m_key.group(1),
-                                "qwen4-35b-a3b-gsq-rco-iq2_s"],
+                                "update_opencode_provider.py", self.k_api_url.get(),
+                                self.k_api_key.get(), "qwen4-35b-a3b-gsq-rco-iq2_s"],
                                cwd=str(BASE), capture_output=True, timeout=120)
-                self.set_active(key, f"Kaggle {label}")
-                self.srv_label.config(text=f"서버: Kaggle 연결됨 — {m_url.group(1)}")
-                self.set_button_text(key, f"{label} · {fam}", f"{mdl} · ctx 262,144 · ✅ 접속됨")
+                self.set_active("kaggle", f"Kaggle {kernel}")
+                self.k_status.config(text=f"✅ 접속됨 — {self.k_api_url.get()}", foreground="#1a7f37")
                 return
             time.sleep(20)
-        self.set_button_text(key, f"{label} · {fam}", "RUNNING — 로그에서 URL/키 미확인")
-        self.srv_label.config(text="서버: Kaggle RUNNING (URL/키 대기)")
+        self.k_status.config(text="RUNNING — 로그에서 URL/키 미확인", foreground="#b45309")
 
-    def _do_colab(self, key, payload):
-        fam, mdl = payload
-        self.set_button_text(key, f"{fam} · {mdl}", "세션 확인 중…")
+    def kaggle_upload(self):
+        fam, mdl = self.k_family.get(), self.k_model.get()
+        dst = build_kernel_dir(fam, mdl, BASE / "kernel-push")
+        self.k_status.config(text=f"업로드 중 — {dst.name} (family={fam}, model={mdl})…", foreground="#b45309")
+        rc, out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "push", "-p", str(dst),
+                                               "--accelerator", "NvidiaTeslaT4"], timeout=180)
+        self.k_status.config(text=f"업로드 {'완료' if rc == 0 else '실패'} — {dst.name} ({out.strip().splitlines()[-1] if out.strip() else ''})",
+                             foreground="#1a7f37" if rc == 0 else "#c0392b")
+        self.k_kernel.set(f"fifthsun/{dst.name}")
+        self.thread(self.kaggle_refresh)
+
+    # -- 4. Colab -------------------------------------------------------
+    def _colab(self):
+        p = self.header_row("colab", "4 · Colab (무료 GPU)", [
+            ("연결 신청", lambda: self.thread(self.colab_apply)),
+            ("상태 새로고침", lambda: self.thread(self.colab_refresh)),
+        ])
+        self.c_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
+        self.c_status.pack(anchor="w")
+        self.c_time = ttk.Label(p, text="세션 시간: —", foreground="#555")
+        self.c_time.pack(anchor="w")
+        self.c_family = ttk.Combobox(p, values=list(hub.STRATA_FAMILIES), width=20, state="readonly")
+        self.c_family.set("inkling-2-mini")
+        self.c_model = ttk.Combobox(p, values=hub.STRATA_FAMILIES["inkling-2-mini"], width=20, state="readonly")
+        self.c_model.set("SQ-10")
+        self.c_family.bind("<<ComboboxSelected>>", lambda e: self._sync_colab_model())
+        self.row(p, [ttk.Label(p, text="엔진(family):"), self.c_family,
+                     ttk.Label(p, text="모델:"), self.c_model,
+                     ttk.Button(p, text="엔진·모델 업로드", command=lambda: self.thread(self.colab_upload))])
+        self.c_api_url = ttk.Entry(p, width=56)
+        self.c_api_key = ttk.Entry(p, show="*")
+        self.row(p, [ttk.Label(p, text="API 주소:"), self.c_api_url,
+                     ttk.Button(p, text="복사", command=lambda: self.copy(self.c_api_url.get(), "Colab API 주소"))])
+        self.row(p, [ttk.Label(p, text="API 키:"), self.c_api_key,
+                     ttk.Button(p, text="보기/숨기기", command=lambda: self.c_api_key.config(show="" if self.c_api_key.cget("show") else "*")),
+                     ttk.Button(p, text="복사", command=lambda: self.copy(self.c_api_key.get(), "Colab API 키"))])
+
+    def _sync_colab_model(self):
+        self.c_model["values"] = hub.STRATA_FAMILIES.get(self.c_family.get(), [])
+        if self.c_model["values"]:
+            self.c_model.set(self.c_model["values"][0])
+
+    def colab_refresh(self):
+        out = hub.run_cli(hub.COLAB_EXE, ["sessions"], timeout=60)
+        if "strata-t4" in out:
+            now = time.time()
+            if self.colab_first_seen is None:
+                self.colab_first_seen = now
+            elapsed = now - self.colab_first_seen
+            remaining = max(0, 12 * 3600 - elapsed)
+            self.c_status.config(text="✅ 접속됨 — Colab 세션 strata-t4", foreground="#1a7f37")
+            self.c_time.config(text=f"세션 시간: 경과 {elapsed/3600:.2f}h / 남은 시간(로컬 추정, 최대 12h): {remaining/3600:.2f}h")
+        else:
+            self.colab_first_seen = None
+            self.c_status.config(text="⏳ 대기 중 — 활성 세션 없음", foreground="#b45309")
+            self.c_time.config(text="세션 시간: — (연결 신청으로 시작)")
+
+    def colab_apply(self):
+        self.c_status.config(text="연결 신청 중 — 세션 확인…", foreground="#b45309")
         out = hub.run_cli(hub.COLAB_EXE, ["sessions"], timeout=60)
         if "strata-t4" not in out:
-            self.set_button_text(key, f"{fam} · {mdl}", "T4 세션 생성 중…")
+            self.c_status.config(text="T4 세션 생성 중…", foreground="#b45309")
             hub.run_cli(hub.COLAB_EXE, ["new", "-s", "strata-t4", "--gpu", "T4"], timeout=180)
         hub.run_cli(hub.COLAB_EXE, ["upload", "-s", "strata-t4",
                                     "serve-strata-colab/serve_strata_colab.py",
                                     "/content/serve_strata_colab.py"], timeout=120)
         hub.run_cli(hub.COLAB_EXE, ["exec", "-s", "strata-t4", "-f",
                                     "serve-strata-colab/colab_launch_server.py"], timeout=120)
-        self.set_button_text(key, f"{fam} · {mdl}", "서버 시작 중… (최대 15분)")
+        self.c_status.config(text="서버 시작 중… (최대 15분)", foreground="#b45309")
         end = time.time() + 15 * 60
         while time.time() < end:
             out = hub.run_cli(hub.COLAB_EXE, ["exec", "-s", "strata-t4", "-f",
                                               "serve-strata-colab/colab_poll.py"], timeout=120)
-            m_url = __import__("re").search(r"PUBLIC_URL=(https://\S+)", out)
-            m_key = __import__("re").search(r"API_KEY=(sk-strata-\S+)", out)
+            m_url = re.search(r"PUBLIC_URL=(https://\S+)", out)
+            m_key = re.search(r"API_KEY=(sk-strata-\S+)", out)
             if m_url and m_key:
+                self.c_api_url.delete(0, "end"); self.c_api_url.insert(0, m_url.group(1) + "/v1")
+                self.c_api_key.delete(0, "end"); self.c_api_key.insert(0, m_key.group(1))
                 subprocess.run([str(BASE / ".venv" / "Scripts" / "python.exe"),
                                 "serve-strata-colab/update_opencode_colab.py", m_url.group(1),
                                 m_key.group(1), "inkling-2-mini-sq-10"],
                                cwd=str(BASE), capture_output=True, timeout=120)
-                self.set_active(key, f"Colab {fam} {mdl}")
-                self.srv_label.config(text=f"서버: Colab 연결됨 — {m_url.group(1)}")
-                self.set_button_text(key, f"{fam} · {mdl}", f"ctx 262,144 · ✅ 접속됨")
+                self.set_active("colab", f"Colab {self.c_family.get()} {self.c_model.get()}")
+                self.c_status.config(text=f"✅ 접속됨 — {m_url.group(1)}", foreground="#1a7f37")
                 return
             time.sleep(15)
-        self.set_button_text(key, f"{fam} · {mdl}", "서버 시작 중… (타임아웃)")
-        self.srv_label.config(text="서버: Colab 시작 타임아웃 — 다시 누르세요")
+        self.c_status.config(text="서버 시작 타임아웃 — 상태 새로고침으로 확인하세요", foreground="#c0392b")
 
-    def _do_deepseek_api(self, key, model_id):
-        ok, info = hub.probe_chat(hub.DEEPSEEK_BASE, hub.read_key("deepseek"), model_id)
+    def colab_upload(self):
+        fam, mdl = self.c_family.get(), self.c_model.get()
+        script = colab_launch_script(fam, mdl)
+        local = BASE / "serve-strata-colab" / f"colab_launch_{fam}.py"
+        local.write_text(script, encoding="utf-8", newline="")
+        self.c_status.config(text=f"업로드 중 — {fam} / {mdl} (colab_launch_{fam}.py)…", foreground="#b45309")
+        hub.run_cli(hub.COLAB_EXE, ["upload", "-s", "strata-t4",
+                                    f"serve-strata-colab/colab_launch_{fam}.py",
+                                    f"/content/colab_launch_{fam}.py"], timeout=120)
+        out = hub.run_cli(hub.COLAB_EXE, ["exec", "-s", "strata-t4", "-f",
+                                          f"serve-strata-colab/colab_launch_{fam}.py"], timeout=120)
+        self.c_status.config(text=f"업로드 {'완료' if 'launched pid' in out else '확인 필요'} — {fam} / {mdl} ({out.strip().splitlines()[-1] if out.strip() else ''})",
+                             foreground="#1a7f37" if "launched pid" in out else "#b45309")
+
+    # -- 5. DeepSeek ----------------------------------------------------
+    def _deepseek(self):
+        p = self.header_row("deepseek", "5 · DeepSeek", [
+            ("채팅 연결", lambda: webbrowser.open(hub.DEEPSEEK_WEB)),
+            ("연결 테스트", lambda: self.thread(self.deepseek_test)),
+        ])
+        self.d_model = ttk.Combobox(p, values=[a for a, _ in hub.DEEPSEEK_MODELS], width=22, state="readonly")
+        self.d_model.set("deepseek-chat")
+        self.d_key = ttk.Entry(p, show="*")
+        self.row(p, [ttk.Label(p, text="모델 선택:"), self.d_model,
+                     ttk.Label(p, text="API 키:"), self.d_key,
+                     ttk.Button(p, text="저장", command=lambda: self._save_simple("deepseek", self.d_key, self.d_status)),
+                     ttk.Button(p, text="키 불러오기", command=lambda: self._load_into("deepseek", self.d_key))])
+        ttk.Label(p, text=f"API 주소: {hub.DEEPSEEK_BASE}  (유료 키 필요 — 무료는 웹 채팅)", foreground="#555").pack(anchor="w")
+        self.row(p, [
+            ttk.Button(p, text="API 키 출력 (복사)", command=lambda: self.copy(self.d_key.get().strip() or hub.read_key("deepseek"), "DeepSeek API 키")),
+            ttk.Button(p, text="웹 접속 확인", command=lambda: self.thread(self.deepseek_web_check)),
+        ])
+        note = tk.Text(p, height=5, wrap="word", font=("", 9))
+        note.insert("1.0", hub.DEEPSEEK_NOTICE)
+        note.configure(state="disabled")
+        note.pack(fill=tk.X, pady=4)
+        self.d_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
+        self.d_status.pack(anchor="w")
+
+    def _save_simple(self, name, entry, status):
+        v = entry.get().strip()
+        if not v:
+            status.config(text="저장 실패 — API Key를 입력하세요", foreground="#c0392b")
+            return
+        hub.write_key(name, v)
+        status.config(text=f"저장 완료 — ~/.config/opencode/{name}.key ({len(v)} chars)", foreground="#1a7f37")
+
+    def deepseek_test(self):
+        mid = dict(hub.DEEPSEEK_MODELS).get(self.d_model.get(), self.d_model.get())
+        key = self.d_key.get().strip() or hub.read_key("deepseek")
+        if not key:
+            self.d_status.config(text="연결 실패 — API 키가 없습니다", foreground="#c0392b")
+            return
+        ok, info = hub.probe_chat(hub.DEEPSEEK_BASE, key, mid)
+        self.d_status.config(text=f"연결 {'성공' if ok else '실패'} — {mid} ({info})",
+                             foreground="#1a7f37" if ok else "#c0392b")
         if ok:
-            self.set_active(key, f"DeepSeek API {model_id}")
-            self.srv_label.config(text=f"서버: DeepSeek API 연결됨 — {model_id} ({info})")
-            self.set_button_text(key, f"{model_id} · API", f"ctx 131,072 · OK ({info})")
-        else:
-            self.set_button_text(key, f"{model_id} · API", f"ctx 131,072 · FAIL ({info})")
-            self.srv_label.config(text=f"서버: DeepSeek API 실패 — {info} (키 확인)")
+            self.set_active("deepseek", f"DeepSeek API {mid}")
 
-    def _do_local(self, key, payload):
-        name, p = payload
+    def deepseek_web_check(self):
+        try:
+            req = urllib.request.Request(hub.DEEPSEEK_WEB, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                ok, info = r.status in (200, 301, 302, 303, 307), f"HTTP {r.status}"
+        except Exception as e:  # noqa: BLE001
+            ok, info = False, f"{type(e).__name__}: {e} (차단/네트워크 의심 — 안내문 참고)"
+        self.d_status.config(text=f"웹 채팅 {hub.DEEPSEEK_WEB} — {'접속 가능' if ok else '접속 실패'} ({info})",
+                             foreground="#1a7f37" if ok else "#c0392b")
+
+    # -- 6. Local AI ----------------------------------------------------
+    def _local(self):
+        p = self.header_row("local", "6 · 로컬 AI (엔진 선택 · 모델 선택)", [
+            ("중지", self.stop_local),
+            ("상태 확인", lambda: self.thread(self.local_status)),
+        ])
+        providers, _ = hub.load_providers()
+        self.l_engine = ttk.Combobox(p, values=[n for n, pp in providers.items()
+                                                if (pp.get("baseURL") or "").startswith(("http://127.0.0.1", "http://localhost"))],
+                                     width=24, state="readonly")
+        if self.l_engine["values"]:
+            self.l_engine.set(self.l_engine["values"][0])
+        self.l_engine.bind("<<ComboboxSelected>>", lambda e: self._local_rebuild())
+        self.row(p, [ttk.Label(p, text="엔진 선택:"), self.l_engine])
+        self.l_grid_frame = ttk.Frame(p)
+        self.l_grid_frame.pack(fill=tk.X, pady=2)
+        self.l_status = ttk.Label(p, text="모델 버튼을 누르면 로드합니다. 한 번에 하나만 — 다른 버튼은 자동으로 풀립니다.", foreground="#555")
+        self.l_status.pack(anchor="w")
+        self._local_rebuild()
+
+    def _local_rebuild(self):
+        for w in self.l_grid_frame.winfo_children():
+            w.destroy()
+        name = self.l_engine.get()
+        providers, _ = hub.load_providers()
+        p = providers.get(name)
+        specs = []
+        if p:
+            for alias, mid in (p.get("models") or {}).items():
+                specs.append((alias, mid))
+        if not specs:
+            specs = [(f, m) for f in hub.STRATA_FAMILIES for m in hub.STRATA_FAMILIES[f]]
+        for i, (alias, mid) in enumerate(specs[:12]):
+            btn = tk.Button(self.l_grid_frame, text=f"{alias}\n{mid} · ctx 262,144",
+                            width=46, height=3, anchor="w", justify="left",
+                            relief="flat", bg="#f3f4f6", fg="#111", font=("", 10),
+                            command=lambda a=alias, m=mid: self.thread(self.local_load, a, m))
+            btn.grid(row=i // 2, column=i % 2, sticky="ew", padx=4, pady=3)
+            self.buttons[f"local-{name}-{alias}"] = btn
+        self.l_grid_frame.columnconfigure(0, weight=1)
+        self.l_grid_frame.columnconfigure(1, weight=1)
+
+    def local_load(self, alias, mid):
+        name = self.l_engine.get()
+        providers, _ = hub.load_providers()
+        p = providers.get(name)
+        if not p:
+            self.l_status.config(text=f"로컬 엔진 없음: {name}", foreground="#c0392b")
+            return
         try:
             port = urllib.parse.urlparse(p["baseURL"]).port or 8080
         except Exception:
             port = 8080
-        # release the previous local engine on its port first
         if self.local_port and self.local_port != port:
             hub.run_cli("powershell.exe", ["-NoProfile", "-Command",
                                            f"Get-NetTCPConnection -LocalPort {self.local_port} -State Listen -ErrorAction SilentlyContinue | ForEach-Object {{ Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }}"],
                         timeout=30)
-        alias = next(iter(p.get("models") or {}), name)
         family = alias if alias in hub.STRATA_FAMILIES else "qwen4-35b-a3b"
-        model = hub.STRATA_FAMILIES[family][0]
+        model = mid if mid in hub.STRATA_FAMILIES.get(family, []) else hub.STRATA_FAMILIES[family][0]
         engine = name.replace(" ", "-").replace("(", "").replace(")", "")
         d = BASE / "launchers"
         d.mkdir(parents=True, exist_ok=True)
@@ -308,28 +700,40 @@ class Buttons(tk.Tk):
         subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1)],
                          cwd=str(d), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.local_port = port
-        self.set_button_text(key, f"{name} · {alias}", "서버 시작 중…")
-        base, keyv = p["baseURL"], hub.resolve_key(p.get("apiKey", ""))
+        self.l_status.config(text=f"서버 시작 중 — {name} / {alias} ({port})…", foreground="#b45309")
+        base, key = p["baseURL"], hub.resolve_key(p.get("apiKey", ""))
         for _ in range(30):
             time.sleep(4)
-            ok, info = hub.probe_models(base, keyv)
+            ok, info = hub.probe_models(base, key)
             if ok:
-                self.set_active(key, f"Local {name}")
-                self.srv_label.config(text=f"서버: 로컬 엔진 연결됨 — {name} ({base})")
-                self.set_button_text(key, f"{name} · {alias}", f"{base} · ✅ 접속됨")
+                self.set_active(f"local-{name}-{alias}", f"Local {name} / {alias}")
+                self.l_status.config(text=f"서버: 로컬 엔진 연결됨 — {name} / {alias} ({base})", foreground="#1a7f37")
                 return
-        self.set_button_text(key, f"{name} · {alias}", f"{base} · 시작 타임아웃")
-        self.srv_label.config(text=f"서버: 로컬 엔진 시작 타임아웃 — {base}")
+        self.l_status.config(text=f"서버 시작 타임아웃 — {base} (launchers\\logs 확인)", foreground="#c0392b")
 
-    def stop_all(self):
+    def local_status(self):
+        name = self.l_engine.get()
+        providers, _ = hub.load_providers()
+        p = providers.get(name)
+        if not p:
+            self.l_status.config(text=f"로컬 엔진 없음: {name}", foreground="#c0392b")
+            return
+        ok, info = hub.probe_models(p["baseURL"], hub.resolve_key(p.get("apiKey", "")))
+        self.l_status.config(text=f"{name} {p['baseURL']} — {'✅ 응답' if ok else '❌ 응답 없음'} ({info})",
+                             foreground="#1a7f37" if ok else "#c0392b")
+
+    def stop_local(self):
         if self.local_port:
             hub.run_cli("powershell.exe", ["-NoProfile", "-Command",
                                            f"Get-NetTCPConnection -LocalPort {self.local_port} -State Listen -ErrorAction SilentlyContinue | ForEach-Object {{ Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }}"],
                         timeout=30)
         self.local_port = None
+        self.l_status.config(text="서버: 중지됨 — 버튼을 누르면 해당 모델이 로드됩니다", foreground="#b45309")
+
+    # -- stop all -------------------------------------------------------
+    def stop_all(self):
+        self.stop_local()
         self.active_key = None
-        for b in self.buttons.values():
-            b.configure(bg="#f3f4f6", fg="#111")
         self.sel_label.config(text="선택: 없음")
         self.srv_label.config(text="서버: 중지됨 — 버튼을 누르면 해당 방식으로 연결됩니다")
 
