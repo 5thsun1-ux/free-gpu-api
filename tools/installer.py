@@ -72,6 +72,36 @@ def have(cmd):
     return shutil.which(cmd) is not None
 
 
+def find_python():
+    """A real Python interpreter (NOT sys.executable when frozen as .exe)."""
+    for cmd in ("python", "python3", "py"):
+        p = shutil.which(cmd)
+        if p:
+            try:
+                r = subprocess.run([p, "-c", "import sys; print(sys.executable)"],
+                                   capture_output=True, text=True, timeout=20)
+                if r.returncode == 0 and r.stdout.strip():
+                    return r.stdout.strip()
+            except Exception:
+                pass
+    return ""
+
+
+def make_venv(root, name):
+    """Create root/<name> venv with a real interpreter; return its python or ''."""
+    py = find_python()
+    if not py:
+        return ""
+    venv = root / name
+    exe = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not exe.exists():
+        r = subprocess.run([py, "-m", "venv", str(venv)], capture_output=True,
+                           text=True, timeout=300)
+        if r.returncode != 0:
+            return ""
+    return str(exe)
+
+
 class Installer(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -151,9 +181,18 @@ class Installer(tk.Tk):
 
     # -- task files for OpenCode / DeepSeek ------------------------------
     def tasks_dir(self):
-        d = BASE / "install-tasks"
-        d.mkdir(parents=True, exist_ok=True)
-        return d
+        # Next to the .py when possible; fall back to ~/Documents (exe in Downloads/Program Files may be read-only)
+        for cand in (BASE / "install-tasks",
+                     Path.home() / "Documents" / "free-ai-install-tasks"):
+            try:
+                cand.mkdir(parents=True, exist_ok=True)
+                probe = cand / ".probe"
+                probe.write_text("ok", encoding="utf-8")
+                probe.unlink()
+                return cand
+            except Exception:
+                continue
+        return BASE / "install-tasks"
 
     def task(self, slug, title, prompt):
         p = self.tasks_dir() / f"{slug}.md"
@@ -189,6 +228,11 @@ class Installer(tk.Tk):
             root = Path(self.root_var.get().strip() or (Path.home() / "AI"))
             root.mkdir(parents=True, exist_ok=True)
             self.log(f"설치 루트: {root}")
+            if not find_python():
+                self.log("Python이 없습니다 — 자동 단계 불가. 작업 파일만 생성합니다.")
+                self.task("00-python", "Python 설치",
+                          "Python 3.11+를 https://www.python.org/downloads/ 에서 설치하고 "
+                          "'Add python.exe to PATH'를 체크하세요. 그 뒤 설치 프로그램을 다시 실행하세요.")
             self._opencode()
             if "free_api" in chosen:
                 self._free_api(root)
@@ -227,45 +271,59 @@ class Installer(tk.Tk):
         if not sel:
             self.log("무료 API: 하위 항목이 선택되지 않음 — 전부 자동 연결은 하지 않음")
             return
-        self._venv_kaggle()
+        self._venv_kaggle(root)
         if "gemini" in sel:
             self._gemini()
         if "exaone" in sel:
             self.task("02-exaone", "EXAONE 키 발급·연결",
                       "EXAONE 무료 API 키를 발급받아 `~/.config/opencode/exaone.key`에 저장하고, "
-                      "OpenCode 제공자 exaone의 `k-exaone_v2.5`를 `https://api.lg.ai/v1`로 연결·검증하세요. "
+                      "OpenCode 제공자 exaone의 `k-exaone_v2.5`를 `https://api.exaone.ai/v1`로 연결·검증하세요. "
                       "키 발급은 https://docs.exaone.ai 에서 사용자 본인이 직접 해야 합니다.")
         if "kaggle" in sel:
             self._kaggle()
         if "colab" in sel:
-            self._colab()
+            self._colab(root)
         if "deepseek" in sel:
             self.task("06-deepseek", "DeepSeek 연결 (전용 계정 주의)",
                       DEEPSEEK_WARNING + "\n\nDeepSeek 공식 API 키가 있으면 `~/.config/opencode/deepseek.key`에 저장하고 "
                       "`deepseek-chat`/`deepseek-reasoner`를 검증하세요. 웹 채팅 우회는 전용 계정으로만, "
                       "차단되면 즉시 중단하고 보고하세요.")
 
-    def _venv_kaggle(self):
-        venv = BASE / ".venv"
-        if not (venv / "Scripts" / "python.exe").exists():
-            ok, _ = run([sys.executable, "-m", "venv", str(venv)], self.log, timeout=300)
-            if not ok:
-                self.log("venv 생성 실패 — 이후 자동 단계는 건너뜀")
-                return
-        py = str(venv / "Scripts" / "python.exe")
+    def _venv_kaggle(self, root):
+        py = make_venv(root, ".venv-installer")
+        if not py:
+            self.log("venv 생성 실패 — Python이 있는지 확인하세요")
+            return ""
         ok, _ = run([py, "-m", "pip", "install", "--upgrade", "pip", "kaggle"], self.log, timeout=600)
         self.log("kaggle CLI: 설치 완료" if ok else "kaggle CLI: 설치 실패")
+        return py
+
+    def _gemini_connect(self, key_file):
+        """Wire the gemini provider into opencode.json (backup first). No helper script needed."""
+        cfg_path = Path.home() / ".config" / "opencode" / "opencode.json"
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
+            if cfg_path.exists():
+                bak = cfg_path.with_suffix(cfg_path.suffix + ".bak-installer-" + time.strftime("%Y%m%d-%H%M%S"))
+                bak.write_bytes(cfg_path.read_bytes())
+            prov = cfg.setdefault("providers", {}).setdefault("gemini", {})
+            prov.setdefault("name", "Google Gemini (free, OpenAI-compatible)")
+            prov.setdefault("package", "@opencode/ai/providers/openai-compatible")
+            prov.setdefault("settings", {})["baseURL"] = "https://generativelanguage.googleapis.com/v1beta/openai"
+            prov["settings"]["apiKey"] = "{file:" + str(key_file).replace(chr(92), "/") + "}"
+            prov.setdefault("models", {}).setdefault("flash-lite", {})["modelID"] = "gemini-flash-lite-latest"
+            cfg["model"] = "gemini/flash-lite"
+            cfg_path.parent.mkdir(parents=True, exist_ok=True)
+            cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+            self.log(f"Gemini: OpenCode 제공자 연결 완료 ({cfg_path})")
+        except Exception as e:  # noqa: BLE001
+            self.log(f"Gemini: 연결 실패 ({type(e).__name__}: {e}) — 작업 파일 생성")
+            self._gemini_task()
 
     def _gemini(self):
         key = Path.home() / ".config" / "opencode" / "gemini.key"
         if key.exists() and key.read_text(encoding="utf-8").strip():
-            script = BASE / "setup_gemini_provider.py"
-            if script.exists():
-                ok, _ = run([str(BASE / ".venv" / "Scripts" / "python.exe"), str(script)], self.log, timeout=300)
-                self.log("Gemini: 제공자 연결 완료" if ok else "Gemini: 연결 실패")
-            else:
-                self.log("Gemini: setup_gemini_provider.py 없음 — 작업 파일 생성")
-                self._gemini_task()
+            self._gemini_connect(key)
         else:
             self._gemini_task()
 
@@ -285,11 +343,18 @@ class Installer(tk.Tk):
                       "토큰 다운로드는 사용자 본인이 직접 해야 합니다.")
             return
         self.log("Kaggle: kaggle.json 확인됨 — 커널 상태 확인")
-        run([str(BASE / ".venv" / "Scripts" / "kaggle.exe"), "kernels", "status",
-             "fifthsun/kaggle-strata-qwen4"], self.log, timeout=120)
+        kaggle = root / ".venv-installer" / "Scripts" / "kaggle.exe"
+        if kaggle.exists():
+            run([str(kaggle), "kernels", "status", "fifthsun/kaggle-strata-qwen4"], self.log, timeout=120)
+        else:
+            self.log("Kaggle: kaggle.exe 없음 — venv 단계 확인")
 
-    def _colab(self):
-        colab = BASE / ".venv-colab" / "Scripts" / "colab.exe"
+    def _colab(self, root):
+        py = make_venv(root, ".venv-colab")
+        if py:
+            ok, _ = run([py, "-m", "pip", "install", "--upgrade", "pip", "google-colab-cli"], self.log, timeout=900)
+            self.log("Colab CLI: 설치 완료" if ok else "Colab CLI: 설치 실패")
+        colab = root / ".venv-colab" / "Scripts" / "colab.exe"
         if not colab.exists():
             self.task("04-colab", "Colab CLI OAuth·세션",
                       "google-colab-cli를 설치하고 `colab login` OAuth(원격 복사 붙여넣기)를 완료한 뒤, "
@@ -332,14 +397,11 @@ class Installer(tk.Tk):
                       f"다운로드하고 `{root}\\ComfyUI`에서 3초 영상 1개를 생성해 검증하세요.")
 
     def _tts(self, root):
-        venv = root / "tts-venv"
-        py = venv / "Scripts" / "python.exe"
-        if not py.exists():
-            ok, _ = run([sys.executable, "-m", "venv", str(venv)], self.log, timeout=300)
-            if not ok:
-                self.task("09-tts", "TTS 설치", "`universal-guides/tts.md`를 따라 Qwen3-TTS 1.7B CustomVoice를 설치하고 음성 1개를 생성해 검증하세요.")
-                return
-        ok, _ = run([str(py), "-m", "pip", "install", "--upgrade", "pip", "qwen-tts"], self.log, timeout=900)
+        py = make_venv(root, "tts-venv")
+        if not py:
+            self.task("09-tts", "TTS 설치", "`universal-guides/tts.md`를 따라 Qwen3-TTS 1.7B CustomVoice를 설치하고 음성 1개를 생성해 검증하세요.")
+            return
+        ok, _ = run([py, "-m", "pip", "install", "--upgrade", "pip", "qwen-tts"], self.log, timeout=900)
         self.log("TTS: qwen-tts 설치 완료" if ok else "TTS: qwen-tts 설치 실패 — 작업 파일 생성")
         if not ok:
             self.task("09-tts", "TTS 설치", "`universal-guides/tts.md`를 따라 Qwen3-TTS 1.7B CustomVoice를 설치하고 음성 1개를 생성해 검증하세요.")
