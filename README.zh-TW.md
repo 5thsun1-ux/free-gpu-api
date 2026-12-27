@@ -2,6 +2,13 @@
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | **繁體中文** | [简体中文](README.zh-CN.md)
 
+> ## ⬇️ 安裝程式 — 單一檔案，雙擊即執行
+>
+> **[下載 FreeAI-Installer.exe](https://github.com/5thsun1-ux/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB，Windows，無需 Python・venv・克隆)
+>
+> 依需求選擇安裝：**1 免費 API**(Gemini / EXAONE / Kaggle / Colab / DeepSeek) · **2 本地語言模型** · **3 本地圖像模型** · **4 本地影片模型** · **5 本地語音模型** · **6 本地音樂模型**。可自動化的步驟自動執行，其餘生成 OpenCode + DeepSeek 任務檔案。詳見：[docs/INSTALLER.md](docs/INSTALLER.md)。首次啟動若出現 SmartScreen 警告，請按 **顯示詳細資訊 → 執行**。
+
+
 在 Kaggle 免費 T4 GPU 上以 **Strata** 引擎服務 **Qwen4-35B-A3B**（MoE），
 透過 Strata 內建的 Cloudflare 快速通道對外開放，並以 OpenAI 相容 API 連接到 **OpenCode**
 的完整操作手冊。實測結果（2026-12-26）：**約 68 tok/s**，首個 token 0.5–1.3 秒。

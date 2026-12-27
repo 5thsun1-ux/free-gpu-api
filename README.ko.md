@@ -2,6 +2,13 @@
 
 [English](README.md) | **한국어** | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
 
+> ## ⬇️ 설치 프로그램 — 파일 하나로 더블클릭 실행
+>
+> **[FreeAI-Installer.exe 다운로드](https://github.com/5thsun1-ux/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB, Windows, Python·venv·깃 클론 불필요)
+>
+> 원하는 것만 골라 설치: **1 무료 API**(제미나이 / 엑사원 / Kaggle / Colab / DeepSeek) · **2 로컬 언어모델** · **3 로컬 그림모델** · **4 로컬 영상모델** · **5 로컬 음성모델** · **6 로컬 음악모델**. 자동화 가능한 것은 자동으로, 나머지는 OpenCode + DeepSeek 작업 파일로 만듭니다. 상세: [docs/INSTALLER.ko.md](docs/INSTALLER.ko.md). 처음 실행 시 SmartScreen 경고가 뜨면 **추가 정보 → 실행**을 누르세요.
+
+
 Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서빙하고,
 내장 Cloudflare 터널을 지나 **OpenCode**에 OpenAI 호환 API로 연결하는 전체 지시서입니다.
 검증 결과(2026-12-26): **약 68 tok/s**, 첫 토큰 0.5–1.3초.

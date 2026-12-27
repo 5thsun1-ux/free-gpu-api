@@ -2,6 +2,13 @@
 
 **English** | [한국어](README.ko.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
 
+> ## ⬇️ Installer — one file, double-click to run
+>
+> **[Download FreeAI-Installer.exe](https://github.com/5thsun1-ux/free-gpu-api/raw/main/dist/FreeAI-Installer.exe)** (11.5 MB, Windows, no Python / venv / clone needed)
+>
+> Pick what to install: **1 Free API** (Gemini / EXAONE / Kaggle / Colab / DeepSeek) · **2 Local LLM** · **3 Local image** · **4 Local video** · **5 Local TTS** · **6 Local music**. Automatable steps run automatically; the rest become OpenCode + DeepSeek task files. Details: [docs/INSTALLER.md](docs/INSTALLER.md). First launch may show a SmartScreen prompt — click **More info → Run anyway**.
+
+
 A complete runbook for serving **Qwen4-35B-A3B** (MoE) on Kaggle's free T4 GPU with the
 **Strata** engine, exposing it through Strata's built-in Cloudflare quick tunnel, and
 connecting it to **OpenCode** as an OpenAI-compatible provider.
