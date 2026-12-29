@@ -41,3 +41,10 @@ GUI's **모델 연결 체크** — it probes the five recovery models in order
 (`gemini-flash-lite-latest` → `gemini-2.5-flash` →
 `gemini-3.1-flash-lite` → `gemini-3.1-flash-lite-preview` →
 `gemini-3.5-flash-lite`) and picks the first live one.
+
+## 5. Quota (429)
+
+Free tier is **250,000 input tokens/min for `gemini-3.5-flash-lite`**
+(per model). On 429, wait the API's `Please retry in <s>s` and retry;
+keep prompts under the per-minute budget and switch models on failure.
+Monitor: <https://aistudio.google.com/rate-limit>.

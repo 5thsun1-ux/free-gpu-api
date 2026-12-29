@@ -15,6 +15,7 @@ answers a tiny probe becomes the OpenCode default.
 
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -25,6 +26,34 @@ CONFIG = os.path.expanduser("~/.config/opencode/opencode.json")
 KEY_FILE = os.path.expanduser("~/.config/opencode/gemini.key")
 PROVIDER = "gemini"
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+# Free-tier input-token quota (tokens/min, per model) as reported by the API.
+# gemini-3.5-flash-lite: 250,000 input tokens/min
+# (generate_content_free_tier_input_token_count). A single prompt over the
+# limit 429s immediately; on 429 the API says "Please retry in <s>s".
+# Probe with spacing + 429 retry below, and never fire all 5 probes at once.
+FREE_TIER_INPUT_TOKENS_PER_MIN = {
+    "gemini-3.5-flash-lite": 250000,
+}
+PROBE_SPACING_S = 3.0
+
+
+def _retry_delay_s(exc):
+    """Honour 'Please retry in <n>s' / Retry-After, default 5 s, cap 60 s."""
+    try:
+        body = exc.read().decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        body = ""
+    m = re.search(r"Please retry in\s*([\d.]+)\s*s", body)
+    if m:
+        return min(60.0, float(m.group(1)) + 1.0)
+    if getattr(exc, "headers", None) and exc.headers.get("Retry-After"):
+        try:
+            return min(60.0, float(exc.headers["Retry-After"]) + 1.0)
+        except ValueError:
+            pass
+    return 5.0
+
 
 # (alias, modelID, display name) in recovery order
 MODELS = [
@@ -89,22 +118,32 @@ def request(method, path, key, body=None, timeout=20):
         return r.status, json.loads(r.read() or b"{}")
 
 
-def probe_model(key, model_id):
-    try:
-        status, data = request("POST", "/chat/completions", key, {
-            "model": model_id,
-            "messages": [{"role": "user", "content": "ok"}],
-            "max_tokens": 16,
-            "temperature": 0,
-            "stream": False,
-        }, timeout=20)
-        choices = data.get("choices") or []
-        ok = bool(status == 200 and choices and (choices[0].get("message") or {}).get("content"))
-        return ok, f"HTTP {status}"
-    except urllib.error.HTTPError as e:
-        return False, f"HTTP {e.code}: {e.read()[:200].decode('utf-8', 'replace')}"
-    except Exception as e:  # noqa: BLE001
-        return False, f"{type(e).__name__}: {e}"
+def probe_model(key, model_id, attempts=3):
+    """Tiny probe; on 429 wait the API's 'Please retry in <s>s' and retry."""
+    last = ""
+    for attempt in range(attempts):
+        try:
+            status, data = request("POST", "/chat/completions", key, {
+                "model": model_id,
+                "messages": [{"role": "user", "content": "ok"}],
+                "max_tokens": 16,
+                "temperature": 0,
+                "stream": False,
+            }, timeout=20)
+            choices = data.get("choices") or []
+            ok = bool(status == 200 and choices and (choices[0].get("message") or {}).get("content"))
+            return ok, f"HTTP {status}"
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+            if e.code == 429 and attempt + 1 < attempts:
+                delay = _retry_delay_s(e)
+                print(f"  429 on {model_id} (attempt {attempt + 1}/{attempts}) — retrying in {delay:.1f}s")
+                time.sleep(delay)
+                continue
+            return False, f"{last}: {e.read()[:200].decode('utf-8', 'replace')}"
+        except Exception as e:  # noqa: BLE001
+            return False, f"{type(e).__name__}: {e}"
+    return False, f"{last} after {attempts} attempts"
 
 
 def main() -> int:
@@ -151,7 +190,9 @@ def main() -> int:
         print(f"GET /models failed: {type(e).__name__}: {e}")
 
     working = None
-    for alias, model_id, _display in MODELS:
+    for i, (alias, model_id, _display) in enumerate(MODELS):
+        if i:
+            time.sleep(PROBE_SPACING_S)  # stay under the free-tier RPM/token quota
         ok, info = probe_model(key, model_id)
         print(f"probe {model_id}: {'OK' if ok else 'FAIL'} ({info})")
         if ok:
