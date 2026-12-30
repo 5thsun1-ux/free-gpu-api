@@ -15,13 +15,14 @@ key, and save it (one line, no quotes) to:
 
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
-.\.venv\Scripts\python.exe tools\setup_gemini_provider.py
+.\.venv\Scripts\python.exe tools\setup_gemini_provider.py --probe
 ```
 
 This writes the `gemini` provider (`baseURL`
 `https://generativelanguage.googleapis.com/v1beta/openai`, key via
-`{file:~/.config/opencode/gemini.key}`), sets the default model to
-`gemini/flash-lite` (`gemini-flash-lite-latest`), and probes it.
+`{file:~/.config/opencode/gemini.key}`) with the **10 free-tier models**,
+sets the default model to `gemini/gemini-3.5-flash-lite`, and probes the
+chat models one at a time (3 s spacing, 429 retry).
 
 Or GUI: `tools/api_buttons.py` → 1 · 제미나이 → **연결 테스트** → **저장**.
 
@@ -32,19 +33,32 @@ $key = Get-Content "$env:USERPROFILE\.config\opencode\gemini.key" -Raw
 curl.exe -s -m 30 "https://generativelanguage.googleapis.com/v1beta/openai/models" -H "Authorization: Bearer $($key.Trim())"
 ```
 
-Expect HTTP 200 with a model list.
+Expect HTTP 200 with a model list containing all 10 names.
 
 ## 4. Use in OpenCode
 
-Restart OpenCode and pick `gemini/flash-lite`. If it fails, use the
-GUI's **모델 연결 체크** — it probes the five recovery models in order
-(`gemini-flash-lite-latest` → `gemini-2.5-flash` →
-`gemini-3.1-flash-lite` → `gemini-3.1-flash-lite-preview` →
-`gemini-3.5-flash-lite`) and picks the first live one.
+Restart OpenCode, then pick any of the 10 models under the `gemini`
+provider (e.g. `gemini/gemini-3.5-flash-lite`, `gemini/gemma-4-26b-a4b-it`,
+`gemini/gemini-decision-2`, `gemini/gemini-transcribe-1`). If the default
+429s, use the GUI's **모델 연결 체크** — it probes the chat models in
+order and picks the first live one.
+
+| Model | RPM | TPM | RPD |
+|---|---|---|---|
+| `gemma-4-26b-a4b-it` | 30 | 16,000 | 14,400 |
+| `gemini-3.5-flash-lite` | 15 | account-linked | 500 |
+| `gemini-3.1-flash-lite` | 15 | account-linked | 500 |
+| `gemini-3.8-flash` | 5 | 250,000 | 20 |
+| `gemini-3.6-flash` | 5 | 250,000 | 20 |
+| `gemini-helium` | 5 | 250,000 | 20 |
+| `gemini-4-hydrogen` | 5 | 250,000 | 20 |
+| `gemini-decision-2` | 200 | 50,000 | 10,000 |
+| `gemini-decision-1` | 200 | 50,000 | 10,000 |
+| `gemini-transcribe-1` | 30 | 100,000 | 300 |
 
 ## 5. Quota (429)
 
-Free tier is **250,000 input tokens/min for `gemini-3.5-flash-lite`**
-(per model). On 429, wait the API's `Please retry in <s>s` and retry;
-keep prompts under the per-minute budget and switch models on failure.
-Monitor: <https://aistudio.google.com/rate-limit>.
+Free tier limits are **per model, per minute and per day**. On 429, wait
+the API's `Please retry in <s>s` and retry; keep prompts under the
+per-minute budget and switch models on failure. Monitor:
+<https://aistudio.google.com/rate-limit>.
