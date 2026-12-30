@@ -27,7 +27,7 @@ PROVIDER = "gemini"
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 
 # Free-tier limits per model (per-minute / per-day), as supplied for the
-# 10-model free tier. Probe with spacing + 429 retry honoring Retry-After.
+# 10-model free tier table. Probe with spacing + 429 retry honoring Retry-After.
 FREE_TIER_LIMITS = {
     "gemma-4-26b-a4b-it": {"rpm": 30, "tpm": 16000, "rpd": 14400},
     "gemini-3.5-flash-lite": {"rpm": 15, "tpm": 0, "rpd": 500},
@@ -60,20 +60,35 @@ def _retry_delay_s(exc):
     return 5.0
 
 
-# (alias, modelID, display name, kind) — 10 free-tier models.
+# (alias, modelID, display name, kind) — 16 models.
+# Order = probe/recovery priority: models confirmed live (2026-12-31 probe,
+# tiny "ok" request) first, then the earlier 10-model set (some temporarily
+# 503/429/timeout), then decision/transcribe.
 # kind: chat = text/image chat, decision = fast classifier/probability,
 #       audio = speech-to-text (audio input).
 MODELS = [
-    ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite",
-     "Gemini 3.5 Flash Lite (free tier, default)", "chat"),
+    ("gemini-flash-lite-latest", "gemini-flash-lite-latest",
+     "Gemini Flash Lite Latest (free tier, default)", "chat"),
+    ("gemini-3-flash-preview", "gemini-3-flash-preview",
+     "Gemini 3 Flash Preview (free tier, fast)", "chat"),
     ("gemini-3.1-flash-lite", "gemini-3.1-flash-lite",
-     "Gemini 3.1 Flash Lite (free tier)", "chat"),
+     "Gemini 3.1 Flash Lite (free tier, fast)", "chat"),
+    ("gemini-3.1-flash-lite-preview", "gemini-3.1-flash-lite-preview",
+     "Gemini 3.1 Flash Lite Preview (free tier)", "chat"),
+    ("gemini-2.5-flash", "gemini-2.5-flash",
+     "Gemini 2.5 Flash (free tier)", "chat"),
+    ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite",
+     "Gemini 3.5 Flash Lite (free tier)", "chat"),
+    ("gemini-3.5-flash", "gemini-3.5-flash",
+     "Gemini 3.5 Flash (free tier, slow/intermittent)", "chat"),
+    ("gemma-4-31b-it", "gemma-4-31b-it",
+     "Gemma 4 31B IT (open weights, free tier)", "chat"),
+    ("gemini-3.6-flash", "gemini-3.6-flash",
+     "Gemini 3.6 Flash (free tier, 5 RPM)", "chat"),
     ("gemma-4-26b-a4b-it", "gemma-4-26b-a4b-it",
      "Gemma 4 26B A4B IT (open weights, free tier)", "chat"),
     ("gemini-3.8-flash", "gemini-3.8-flash",
      "Gemini 3.8 Flash (free tier, 5 RPM)", "chat"),
-    ("gemini-3.6-flash", "gemini-3.6-flash",
-     "Gemini 3.6 Flash (free tier, 5 RPM)", "chat"),
     ("gemini-helium", "gemini-helium",
      "Gemini Helium (experimental, free tier, 5 RPM)", "chat"),
     ("gemini-4-hydrogen", "gemini-4-hydrogen",
