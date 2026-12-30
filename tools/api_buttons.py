@@ -312,7 +312,7 @@ class Buttons(tk.Tk):
             prov["settings"]["baseURL"] = base.rstrip("/")
         mid = self.g_model.get().strip()
         if mid:
-            prov.setdefault("models", {}).setdefault("flash-lite", {})["modelID"] = mid
+            prov.setdefault("models", {}).setdefault("gemini-flash-lite-latest", {})["modelID"] = mid
         gem.save_config(cfg)
         self.g_status.config(text=f"저장 완료 — 키 파일 + OpenCode 제공자 (model={mid or '?'})", foreground="#1a7f37")
         self.srv_label.config(text=f"서버: 제미나이 키 저장됨 ({len(key)} chars)")
@@ -335,8 +335,13 @@ class Buttons(tk.Tk):
         if not key:
             self.g_status.config(text="모델 연결 체크 실패 — API Key가 없습니다", foreground="#c0392b")
             return
-        self.g_status.config(text="모델 연결 체크 중…", foreground="#b45309")
+        self.g_status.config(text="모델 연결 체크 중… (모델별 RPM 한도에 맞춰 간격을 두고 호출)", foreground="#b45309")
+        prev = None
         for alias, mid in hub.GEMINI_MODELS:
+            if prev:
+                rpm = (hub.GEMINI_LIMITS.get(prev) or (15, 0, 0))[0]
+                time.sleep(60.0 / rpm * 1.1)  # stay under the previous model's RPM
+            prev = mid
             ok, info = hub.probe_chat(hub.GEMINI_BASE, key, mid)
             b = self.g_model_btns.get(mid)
             if b:
@@ -356,7 +361,7 @@ class Buttons(tk.Tk):
         status, data = hub.http_json("GET", (self.g_base.get().strip() or hub.GEMINI_BASE).rstrip("/") + "/models", key)
         ids = [d.get("id") for d in data.get("data") or []]
         if status == 200:
-            self.g_status.config(text=f"모델 목록: HTTP {status} — 전체 {len(ids)}개 (확인된 5개만 체크 대상)",
+            self.g_status.config(text=f"모델 목록: HTTP {status} — 전체 {len(ids)}개 (응답 확인된 {len(hub.GEMINI_MODELS)}개만 체크 대상)",
                                  foreground="#1a7f37")
         else:
             self.g_status.config(text=f"모델 목록 실패: HTTP {status} {json.dumps(data)[:120]}", foreground="#c0392b")

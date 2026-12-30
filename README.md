@@ -40,7 +40,9 @@ which item(s) to set up, or all of them**, then set up only what was chosen:
 Rules for the agent: set up **one at a time**; automate what is automatable;
 for the rest, follow the linked guide and report what needs the user (API
 key, OAuth, account). DeepSeek web-chat bypass must use a **dedicated
-account only** (blocking risk). Do not commit keys or tokens.
+account only** (blocking risk). Do not commit keys or tokens. For free APIs
+(Gemini etc.), call each model only within its own RPM / TPM / RPD spec, and on
+429 wait the stated retry delay before switching models.
 
 > **256K context (Kaggle + Colab):** the kernels now default to `--context 256k` and Colab scripts are included. See [`docs/SETUP_256K.md`](docs/SETUP_256K.md) for the complete 256K runbook (Qwen4 on Kaggle, Inkling-2-Mini on Colab, memory plan, benchmarks, ToS caveats). The Kaggle steps below remain valid; they now run at 256K.
 >

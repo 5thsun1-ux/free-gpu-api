@@ -40,13 +40,27 @@ EXAONE_BASE = "https://api.exaone.ai/v1"
 DEEPSEEK_BASE = "https://api.deepseek.com/v1"
 DEEPSEEK_WEB = "https://chat.deepseek.com/"
 
-GEMINI_MODELS = [  # recovery order (LOMChat doc)
-    ("flash-lite", "gemini-flash-lite-latest"),
-    ("gemini-2.5-flash", "gemini-2.5-flash"),
+GEMINI_MODELS = [  # recovery order (confirmed answering 2026-12-31 probe)
+    ("gemini-flash-lite-latest", "gemini-flash-lite-latest"),
+    ("gemini-3-flash-preview", "gemini-3-flash-preview"),
     ("gemini-3.1-flash-lite", "gemini-3.1-flash-lite"),
     ("gemini-3.1-flash-lite-preview", "gemini-3.1-flash-lite-preview"),
+    ("gemini-2.5-flash", "gemini-2.5-flash"),
     ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite"),
+    ("gemini-3.5-flash", "gemini-3.5-flash"),
+    ("gemma-4-31b-it", "gemma-4-31b-it"),
 ]
+# Free-tier spec (RPM, TPM input tokens/min, RPD) per model — stay inside these.
+GEMINI_LIMITS = {
+    "gemini-flash-lite-latest": (15, 250000, 500),
+    "gemini-3-flash-preview": (5, 250000, 20),
+    "gemini-3.1-flash-lite": (15, 250000, 500),
+    "gemini-3.1-flash-lite-preview": (15, 250000, 500),
+    "gemini-2.5-flash": (5, 250000, 20),
+    "gemini-3.5-flash-lite": (15, 250000, 500),
+    "gemini-3.5-flash": (5, 250000, 20),
+    "gemma-4-31b-it": (30, 16000, 14400),
+}
 EXAONE_MODEL = ("k-exaone-2.5", "k-exaone_v2.5")
 DEEPSEEK_MODELS = [("deepseek-chat", "deepseek-chat"), ("deepseek-reasoner", "deepseek-reasoner")]
 
@@ -154,20 +168,29 @@ def http_json(method, url, key, body=None, timeout=20):
 
 
 def probe_chat(base_url, key, model_id, timeout=20):
-    status, data = http_json("POST", base_url.rstrip("/") + "/chat/completions", key, {
+    body = {
         "model": model_id,
         "messages": [{"role": "user", "content": "ok"}],
         "max_tokens": 16,
         "temperature": 0,
         "stream": False,
-    }, timeout=timeout)
-    choices = data.get("choices") or []
-    ok = bool(status == 200 and choices and (choices[0].get("message") or {}).get("content"))
-    if ok:
-        return True, f"HTTP {status}"
-    if status == 0:
-        return False, str(data.get("error", "network error"))
-    return False, f"HTTP {status}: {json.dumps(data)[:160]}"
+    }
+    url = base_url.rstrip("/") + "/chat/completions"
+    for attempt in range(2):
+        status, data = http_json("POST", url, key, body, timeout=timeout)
+        choices = data.get("choices") or []
+        ok = bool(status == 200 and choices and (choices[0].get("message") or {}).get("content"))
+        if ok:
+            return True, f"HTTP {status}"
+        if status == 0:
+            return False, str(data.get("error", "network error"))
+        if status == 429 and attempt == 0:
+            # Wait the API's "Please retry in <s>s" before one retry.
+            m = re.search(r"retry in\s*([\d.]+)\s*s", json.dumps(data))
+            time.sleep(min(35.0, (float(m.group(1)) + 1.0) if m else 5.0))
+            continue
+        return False, f"HTTP {status}: {json.dumps(data)[:160]}"
+    return False, "HTTP 429"
 
 
 def probe_models(base_url, key, timeout=20):
@@ -905,8 +928,13 @@ class Hub(tk.Tk):
         def work():
             self.log("전체 점검 시작: Gemini → EXAONE → Kaggle → Colab → DeepSeek")
             steps = []
-            # 1 Gemini (all models in recovery order)
+            # 1 Gemini (all models in recovery order; paced by each model's RPM)
+            prev = None
             for alias, model_id in GEMINI_MODELS:
+                if prev:
+                    rpm = (GEMINI_LIMITS.get(prev) or (15, 0, 0))[0]
+                    time.sleep(60.0 / rpm * 1.1)
+                prev = model_id
                 ok, info = probe_chat(GEMINI_BASE, self.g_key.get().strip() or read_key("gemini"), model_id)
                 self.log(f"1 Gemini {model_id}: {'OK' if ok else 'FAIL'} ({info})")
                 if ok:

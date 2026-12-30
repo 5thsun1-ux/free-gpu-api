@@ -95,6 +95,15 @@ def probe(key, model, timeout, attempts=2):
             "seconds": round(time.time() - t0, 2), "error": last}
 
 
+def _spec_gap(model):
+    """Wait at least 60/RPM for the model we just probed (free-tier spec)."""
+    try:
+        import setup_gemini_provider as gem
+        return gem.free_tier_interval_s(model)
+    except Exception:  # noqa: BLE001
+        return 60.0 / 15 * 1.1
+
+
 def main():
     timeout = 45.0
     spacing = 2.0
@@ -105,9 +114,12 @@ def main():
         spacing = float(a[a.index("--spacing") + 1])
     key = open(KEY_FILE).read().strip()
     results = []
+    prev = None
     for i, model in enumerate(CANDIDATES):
-        if i:
-            time.sleep(spacing)
+        if i and prev:
+            # Respect the previous model's RPM: spacing is only a floor.
+            time.sleep(max(spacing, _spec_gap(prev)))
+        prev = model
         r = probe(key, model, timeout)
         results.append(r)
         flag = "OK  " if r["ok"] else "FAIL"
