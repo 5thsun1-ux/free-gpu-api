@@ -7,10 +7,9 @@ Usage:
 
 Provider: gemini (OpenAI-compatible endpoint
 https://generativelanguage.googleapis.com/v1beta/openai), apiKey read from
-{file:~/.config/opencode/gemini.key}. Recovery order follows the LOMChat doc:
-gemini-flash-lite-latest -> gemini-2.5-flash -> gemini-3.1-flash-lite ->
-gemini-3.1-flash-lite-preview -> gemini-3.5-flash-lite. The first model that
-answers a tiny probe becomes the OpenCode default.
+{file:~/.config/opencode/gemini.key}. Registers the 10 free-tier models
+(chat, decision, transcribe); the first chat model that answers a tiny probe
+(default: gemini-3.5-flash-lite) becomes the OpenCode default.
 """
 
 import json
@@ -27,13 +26,19 @@ KEY_FILE = os.path.expanduser("~/.config/opencode/gemini.key")
 PROVIDER = "gemini"
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 
-# Free-tier input-token quota (tokens/min, per model) as reported by the API.
-# gemini-3.5-flash-lite: 250,000 input tokens/min
-# (generate_content_free_tier_input_token_count). A single prompt over the
-# limit 429s immediately; on 429 the API says "Please retry in <s>s".
-# Probe with spacing + 429 retry below, and never fire all 5 probes at once.
-FREE_TIER_INPUT_TOKENS_PER_MIN = {
-    "gemini-3.5-flash-lite": 250000,
+# Free-tier limits per model (per-minute / per-day), as supplied for the
+# 10-model free tier. Probe with spacing + 429 retry honoring Retry-After.
+FREE_TIER_LIMITS = {
+    "gemma-4-26b-a4b-it": {"rpm": 30, "tpm": 16000, "rpd": 14400},
+    "gemini-3.5-flash-lite": {"rpm": 15, "tpm": 0, "rpd": 500},
+    "gemini-3.1-flash-lite": {"rpm": 15, "tpm": 0, "rpd": 500},
+    "gemini-3.8-flash": {"rpm": 5, "tpm": 250000, "rpd": 20},
+    "gemini-3.6-flash": {"rpm": 5, "tpm": 250000, "rpd": 20},
+    "gemini-helium": {"rpm": 5, "tpm": 250000, "rpd": 20},
+    "gemini-4-hydrogen": {"rpm": 5, "tpm": 250000, "rpd": 20},
+    "gemini-decision-2": {"rpm": 200, "tpm": 50000, "rpd": 10000},
+    "gemini-decision-1": {"rpm": 200, "tpm": 50000, "rpd": 10000},
+    "gemini-transcribe-1": {"rpm": 30, "tpm": 100000, "rpd": 300},
 }
 PROBE_SPACING_S = 3.0
 
@@ -55,15 +60,63 @@ def _retry_delay_s(exc):
     return 5.0
 
 
-# (alias, modelID, display name) in recovery order
+# (alias, modelID, display name, kind) — 10 free-tier models.
+# kind: chat = text/image chat, decision = fast classifier/probability,
+#       audio = speech-to-text (audio input).
 MODELS = [
-    ("flash-lite", "gemini-flash-lite-latest", "Gemini Flash Lite (free tier, default)"),
-    ("gemini-2.5-flash", "gemini-2.5-flash", "Gemini 2.5 Flash (free tier fallback)"),
-    ("gemini-3.1-flash-lite", "gemini-3.1-flash-lite", "Gemini 3.1 Flash Lite (free tier fallback)"),
-    ("gemini-3.1-flash-lite-preview", "gemini-3.1-flash-lite-preview",
-     "Gemini 3.1 Flash Lite Preview (free tier fallback)"),
-    ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite (free tier fallback)"),
+    ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite",
+     "Gemini 3.5 Flash Lite (free tier, default)", "chat"),
+    ("gemini-3.1-flash-lite", "gemini-3.1-flash-lite",
+     "Gemini 3.1 Flash Lite (free tier)", "chat"),
+    ("gemma-4-26b-a4b-it", "gemma-4-26b-a4b-it",
+     "Gemma 4 26B A4B IT (open weights, free tier)", "chat"),
+    ("gemini-3.8-flash", "gemini-3.8-flash",
+     "Gemini 3.8 Flash (free tier, 5 RPM)", "chat"),
+    ("gemini-3.6-flash", "gemini-3.6-flash",
+     "Gemini 3.6 Flash (free tier, 5 RPM)", "chat"),
+    ("gemini-helium", "gemini-helium",
+     "Gemini Helium (experimental, free tier, 5 RPM)", "chat"),
+    ("gemini-4-hydrogen", "gemini-4-hydrogen",
+     "Gemini 4 Hydrogen (next-gen lite, free tier, 5 RPM)", "chat"),
+    ("gemini-decision-2", "gemini-decision-2",
+     "Gemini Decision 2 (classifier/probability, free tier)", "decision"),
+    ("gemini-decision-1", "gemini-decision-1",
+     "Gemini Decision 1 (classifier/probability, free tier)", "decision"),
+    ("gemini-transcribe-1", "gemini-transcribe-1",
+     "Gemini Transcribe 1 (speech-to-text, free tier)", "audio"),
 ]
+
+
+def _model_shape(kind):
+    if kind == "audio":
+        return {
+            "capabilities": {
+                "tools": False,
+                "input": ["audio"],
+                "output": ["text"],
+                "reasoning": {"supported": False},
+            },
+            "limit": {"context": 1048576, "input": 1048576, "output": 65536},
+        }
+    if kind == "decision":
+        return {
+            "capabilities": {
+                "tools": False,
+                "input": ["text"],
+                "output": ["text"],
+                "reasoning": {"supported": False},
+            },
+            "limit": {"context": 1048576, "input": 1048576, "output": 8192},
+        }
+    return {
+        "capabilities": {
+            "tools": True,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {"supported": True, "effort": ["low", "medium", "high"]},
+        },
+        "limit": {"context": 1048576, "input": 1048576, "output": 65536},
+    }
 
 
 def load_config():
@@ -91,18 +144,12 @@ def ensure_provider(cfg):
     prov["settings"]["baseURL"] = BASE_URL
     prov["settings"]["apiKey"] = "{file:~/.config/opencode/gemini.key}"
     prov.setdefault("compatibility", {})["reasoningField"] = "reasoning_content"
-    models = prov.setdefault("models", {})
-    for alias, model_id, display in MODELS:
-        m = models.setdefault(alias, {})
-        m["modelID"] = model_id
-        m["name"] = display
-        m.setdefault("capabilities", {
-            "tools": True,
-            "input": ["text", "image"],
-            "output": ["text"],
-            "reasoning": {"supported": True, "effort": ["low", "medium", "high"]},
-        })
-        m["limit"] = {"context": 1048576, "input": 1048576, "output": 65536}
+    new_models = {}
+    for alias, model_id, display, kind in MODELS:
+        m = {"modelID": model_id, "name": display}
+        m.update(_model_shape(kind))
+        new_models[alias] = m
+    prov["models"] = new_models
     return prov
 
 
@@ -185,14 +232,20 @@ def main() -> int:
         status, data = request("GET", "/models", key, timeout=20)
         ids = [d["id"] for d in data.get("data") or []]
         print(f"GET /models HTTP {status}: {len(ids)} models")
-        print("  known:", [i for i in ids if "flash-lite" in i or i == "gemini-2.5-flash"])
+        wanted = {model_id for _a, model_id, _d, _k in MODELS}
+        print("  present:", sorted(i.split("/", 1)[-1] for i in ids if i.split("/", 1)[-1] in wanted))
+        print("  missing:", sorted(w for w in wanted if "models/" + w not in ids and w not in ids))
     except Exception as e:  # noqa: BLE001
         print(f"GET /models failed: {type(e).__name__}: {e}")
 
     working = None
-    for i, (alias, model_id, _display) in enumerate(MODELS):
-        if i:
+    first = True
+    for alias, model_id, _display, kind in MODELS:
+        if kind != "chat":  # decision/audio endpoints are not chat models
+            continue
+        if not first:
             time.sleep(PROBE_SPACING_S)  # stay under the free-tier RPM/token quota
+        first = False
         ok, info = probe_model(key, model_id)
         print(f"probe {model_id}: {'OK' if ok else 'FAIL'} ({info})")
         if ok:
@@ -206,7 +259,7 @@ def main() -> int:
         save_config(cfg)
         print(f"default model set to {cfg['model']} ({working[1]})")
         return 0
-    print("all 5 known models failed — check the key and free-tier capacity, then retry --probe")
+    print("all chat models failed — check the key and free-tier capacity, then retry --probe")
     return 1
 
 
