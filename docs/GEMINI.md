@@ -19,18 +19,23 @@ probe of `gemini-3.5-flash-lite` HTTP 200.
 
 Aliases in `opencode.json` equal the model IDs: `gemini/<model name>`.
 
-| Model | RPM | TPM (input) | RPD | Kind / use |
-|---|---|---|---|---|
-| `gemma-4-26b-a4b-it` | 30 | 16,000 | 14,400 | open-weights text/image chat (good for automation) |
-| `gemini-3.5-flash-lite` | 15 | account-linked | 500 | fast light flash (default) |
-| `gemini-3.1-flash-lite` | 15 | account-linked | 500 | previous-gen light flash |
-| `gemini-3.8-flash` | 5 | 250,000 | 20 | latest high-performance flash (testing) |
-| `gemini-3.6-flash` | 5 | 250,000 | 20 | high-performance flash (testing) |
-| `gemini-helium` | 5 | 250,000 | 20 | experimental light flash |
-| `gemini-4-hydrogen` | 5 | 250,000 | 20 | next-gen light flash |
-| `gemini-decision-2` | 200 | 50,000 | 10,000 | fast classifier / probability (Decisions API) |
-| `gemini-decision-1` | 200 | 50,000 | 10,000 | previous-gen classifier / probability |
-| `gemini-transcribe-1` | 30 | 100,000 | 300 | speech-to-text (audio input only) |
+| Model | Input | Output | RPM | TPM (input) | RPD | Kind / use |
+|---|---|---|---|---|---|---|
+| `gemma-4-26b-a4b-it` | text, image | text | 30 | 16,000 | 14,400 | open-weights chat (good for automation) |
+| `gemini-3.5-flash-lite` | text, image | text | 15 | account-linked | 500 | fast light flash (default) |
+| `gemini-3.1-flash-lite` | text, image | text | 15 | account-linked | 500 | previous-gen light flash |
+| `gemini-3.8-flash` | text, image | text | 5 | 250,000 | 20 | latest high-performance flash (testing) |
+| `gemini-3.6-flash` | text, image | text | 5 | 250,000 | 20 | high-performance flash (testing) |
+| `gemini-helium` | text, image | text | 5 | 250,000 | 20 | experimental light flash |
+| `gemini-4-hydrogen` | text, image | text | 5 | 250,000 | 20 | next-gen light flash |
+| `gemini-decision-2` | text | text (verdict/probability) | 200 | 50,000 | 10,000 | fast classifier / probability (Decisions API) |
+| `gemini-decision-1` | text | text (verdict/probability) | 200 | 50,000 | 10,000 | previous-gen classifier / probability |
+| `gemini-transcribe-1` | audio | text (transcript) | 30 | 100,000 | 300 | speech-to-text (STT) |
+
+**Input summary:** 7 chat models take **text + image** (send an image as
+an `image_url` data URI in the chat message); the 2 decision models take
+**text only** (no tools, no reasoning); `gemini-transcribe-1` takes
+**audio only** (wav/mp3/ogg upload) and returns text. All output is text.
 
 The per-minute/per-day numbers are free-tier defaults; actual values can
 vary by account/project/region. Exact live limits: AI Studio → Rate Limit

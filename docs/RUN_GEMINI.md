@@ -43,18 +43,21 @@ provider (e.g. `gemini/gemini-3.5-flash-lite`, `gemini/gemma-4-26b-a4b-it`,
 429s, use the GUI's **모델 연결 체크** — it probes the chat models in
 order and picks the first live one.
 
-| Model | RPM | TPM | RPD |
-|---|---|---|---|
-| `gemma-4-26b-a4b-it` | 30 | 16,000 | 14,400 |
-| `gemini-3.5-flash-lite` | 15 | account-linked | 500 |
-| `gemini-3.1-flash-lite` | 15 | account-linked | 500 |
-| `gemini-3.8-flash` | 5 | 250,000 | 20 |
-| `gemini-3.6-flash` | 5 | 250,000 | 20 |
-| `gemini-helium` | 5 | 250,000 | 20 |
-| `gemini-4-hydrogen` | 5 | 250,000 | 20 |
-| `gemini-decision-2` | 200 | 50,000 | 10,000 |
-| `gemini-decision-1` | 200 | 50,000 | 10,000 |
-| `gemini-transcribe-1` | 30 | 100,000 | 300 |
+| Model | Input | Output | RPM | TPM | RPD |
+|---|---|---|---|---|---|
+| `gemma-4-26b-a4b-it` | text, image | text | 30 | 16,000 | 14,400 |
+| `gemini-3.5-flash-lite` | text, image | text | 15 | account-linked | 500 |
+| `gemini-3.1-flash-lite` | text, image | text | 15 | account-linked | 500 |
+| `gemini-3.8-flash` | text, image | text | 5 | 250,000 | 20 |
+| `gemini-3.6-flash` | text, image | text | 5 | 250,000 | 20 |
+| `gemini-helium` | text, image | text | 5 | 250,000 | 20 |
+| `gemini-4-hydrogen` | text, image | text | 5 | 250,000 | 20 |
+| `gemini-decision-2` | text | text (verdict/probability) | 200 | 50,000 | 10,000 |
+| `gemini-decision-1` | text | text (verdict/probability) | 200 | 50,000 | 10,000 |
+| `gemini-transcribe-1` | audio | text (transcript) | 30 | 100,000 | 300 |
+
+Input: chat models take **text + image**; decision models **text only**;
+`gemini-transcribe-1` **audio only**. Output is text for all.
 
 ## 5. Quota (429)
 

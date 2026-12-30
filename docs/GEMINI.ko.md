@@ -18,18 +18,23 @@ Google의 **OpenAI 호환** 엔드포인트로 무료 등급 제미나이입니�
 
 `opencode.json` 별칭 = 모델 ID: `gemini/<모델명>`.
 
-| 모델 | RPM | TPM (입력) | RPD | 종류 / 용도 |
-|---|---|---|---|---|
-| `gemma-4-26b-a4b-it` | 30 | 16,000 | 14,400 | 오픈 웨이트 텍스트/이미지 (자동화 유리) |
-| `gemini-3.5-flash-lite` | 15 | 계정 연동 | 500 | 고속 경량 라이트 (기본값) |
-| `gemini-3.1-flash-lite` | 15 | 계정 연동 | 500 | 이전 세대 경량 라이트 |
-| `gemini-3.8-flash` | 5 | 250,000 | 20 | 최신 고성능 플래시 (체험용) |
-| `gemini-3.6-flash` | 5 | 250,000 | 20 | 고성능 플래시 (체험용) |
-| `gemini-helium` | 5 | 250,000 | 20 | 실험적 경량 플래시 |
-| `gemini-4-hydrogen` | 5 | 250,000 | 20 | 차세대 경량 플래시 |
-| `gemini-decision-2` | 200 | 50,000 | 10,000 | 고속 판정·확률 (Decisions API) |
-| `gemini-decision-1` | 200 | 50,000 | 10,000 | 구형 판정·확률 |
-| `gemini-transcribe-1` | 30 | 100,000 | 300 | 음성 인식 STT (오디오 입력 전용) |
+| 모델 | 입력 | 출력 | RPM | TPM (입력) | RPD | 종류 / 용도 |
+|---|---|---|---|---|---|---|
+| `gemma-4-26b-a4b-it` | text, image | text | 30 | 16,000 | 14,400 | 오픈 웨이트 채팅 (자동화 유리) |
+| `gemini-3.5-flash-lite` | text, image | text | 15 | 계정 연동 | 500 | 고속 경량 라이트 (기본값) |
+| `gemini-3.1-flash-lite` | text, image | text | 15 | 계정 연동 | 500 | 이전 세대 경량 라이트 |
+| `gemini-3.8-flash` | text, image | text | 5 | 250,000 | 20 | 최신 고성능 플래시 (체험용) |
+| `gemini-3.6-flash` | text, image | text | 5 | 250,000 | 20 | 고성능 플래시 (체험용) |
+| `gemini-helium` | text, image | text | 5 | 250,000 | 20 | 실험적 경량 플래시 |
+| `gemini-4-hydrogen` | text, image | text | 5 | 250,000 | 20 | 차세대 경량 플래시 |
+| `gemini-decision-2` | text | text (판정/확률) | 200 | 50,000 | 10,000 | 고속 판정·확률 (Decisions API) |
+| `gemini-decision-1` | text | text (판정/확률) | 200 | 50,000 | 10,000 | 구형 판정·확률 |
+| `gemini-transcribe-1` | audio | text (전사문) | 30 | 100,000 | 300 | 음성 인식 STT |
+
+**입력 요약:** 채팅 모델 7개는 **text + image** 입력 (채팅 메시지에
+`image_url` data URI로 이미지 전달), 판정 모델 2개는 **text 전용**
+(도구·추론 없음), `gemini-transcribe-1`은 **audio 전용** (wav/mp3/ogg
+업로드)으로 text를 돌려줍니다. 출력은 전부 text입니다.
 
 RPM/TPM/RPD는 무료 티어 표준값이며 계정·프로젝트·지역에 따라 달라질 수
 있습니다. 정확한 실시간 수치는 AI Studio Rate Limit 페이지에서 **All

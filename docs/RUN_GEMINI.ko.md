@@ -41,18 +41,21 @@ OpenCode를 다시 시작하고 `gemini` 제공자 아래 10개 모델 중 아�
 429면 GUI의 **모델 연결 체크**가 채팅 모델을 순서대로 프로브해 처음
 응답하는 모델을 고릅니다.
 
-| 모델 | RPM | TPM | RPD |
-|---|---|---|---|
-| `gemma-4-26b-a4b-it` | 30 | 16,000 | 14,400 |
-| `gemini-3.5-flash-lite` | 15 | 계정 연동 | 500 |
-| `gemini-3.1-flash-lite` | 15 | 계정 연동 | 500 |
-| `gemini-3.8-flash` | 5 | 250,000 | 20 |
-| `gemini-3.6-flash` | 5 | 250,000 | 20 |
-| `gemini-helium` | 5 | 250,000 | 20 |
-| `gemini-4-hydrogen` | 5 | 250,000 | 20 |
-| `gemini-decision-2` | 200 | 50,000 | 10,000 |
-| `gemini-decision-1` | 200 | 50,000 | 10,000 |
-| `gemini-transcribe-1` | 30 | 100,000 | 300 |
+| 모델 | 입력 | 출력 | RPM | TPM | RPD |
+|---|---|---|---|---|---|
+| `gemma-4-26b-a4b-it` | text, image | text | 30 | 16,000 | 14,400 |
+| `gemini-3.5-flash-lite` | text, image | text | 15 | 계정 연동 | 500 |
+| `gemini-3.1-flash-lite` | text, image | text | 15 | 계정 연동 | 500 |
+| `gemini-3.8-flash` | text, image | text | 5 | 250,000 | 20 |
+| `gemini-3.6-flash` | text, image | text | 5 | 250,000 | 20 |
+| `gemini-helium` | text, image | text | 5 | 250,000 | 20 |
+| `gemini-4-hydrogen` | text, image | text | 5 | 250,000 | 20 |
+| `gemini-decision-2` | text | text (판정/확률) | 200 | 50,000 | 10,000 |
+| `gemini-decision-1` | text | text (판정/확률) | 200 | 50,000 | 10,000 |
+| `gemini-transcribe-1` | audio | text (전사문) | 30 | 100,000 | 300 |
+
+입력: 채팅 모델은 **text + image**, 판정 모델은 **text 전용**,
+`gemini-transcribe-1`은 **audio 전용**. 출력은 전부 text입니다.
 
 ## 5. 쿼터 (429)
 
