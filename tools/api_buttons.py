@@ -77,10 +77,12 @@ STRINGS = {
                          "zh-CN": "5 · Cloudflare Workers AI（免费）", "zh-TW": "5 · Cloudflare Workers AI（免費）"},
     "exaone_title": {"en": "6 · EXAONE (free)", "ko": "6 · 엑사원 (무료)", "ja": "6 · EXAONE（無料）", "zh-CN": "6 · EXAONE（免费）", "zh-TW": "6 · EXAONE（免費）"},
     "kaggle_title": {"en": "7 · Kaggle (free GPU)", "ko": "7 · Kaggle (무료 GPU)", "ja": "7 · Kaggle（無料 GPU）", "zh-CN": "7 · Kaggle（免费 GPU）", "zh-TW": "7 · Kaggle（免費 GPU）"},
-    "colab_title": {"en": "8 · Colab (free GPU)", "ko": "8 · Colab (무료 GPU)", "ja": "8 · Colab（無料 GPU）", "zh-CN": "8 · Colab（免费 GPU）", "zh-TW": "8 · Colab（免費 GPU）"},
-    "deepseek_title": {"en": "9 · DeepSeek", "ko": "9 · DeepSeek", "ja": "9 · DeepSeek", "zh-CN": "9 · DeepSeek", "zh-TW": "9 · DeepSeek"},
-    "local_title": {"en": "10 · Local AI (engine · model)", "ko": "10 · 로컬 AI (엔진 선택 · 모델 선택)", "ja": "10 · ローカル AI（エンジン · モデル）",
-                    "zh-CN": "10 · 本地 AI（引擎 · 模型）", "zh-TW": "10 · 本地 AI（引擎 · 模型）"},
+    "tpu_title": {"en": "8 · Kaggle TPU v5e-8 (free TPU)", "ko": "8 · Kaggle TPU v5e-8 (무료 TPU)", "ja": "8 · Kaggle TPU v5e-8（無料 TPU）",
+                  "zh-CN": "8 · Kaggle TPU v5e-8（免费 TPU）", "zh-TW": "8 · Kaggle TPU v5e-8（免費 TPU）"},
+    "colab_title": {"en": "9 · Colab (free GPU)", "ko": "9 · Colab (무료 GPU)", "ja": "9 · Colab（無料 GPU）", "zh-CN": "9 · Colab（免费 GPU）", "zh-TW": "9 · Colab（免費 GPU）"},
+    "deepseek_title": {"en": "10 · DeepSeek", "ko": "10 · DeepSeek", "ja": "10 · DeepSeek", "zh-CN": "10 · DeepSeek", "zh-TW": "10 · DeepSeek"},
+    "local_title": {"en": "11 · Local AI (engine · model)", "ko": "11 · 로컬 AI (엔진 선택 · 모델 선택)", "ja": "11 · ローカル AI（エンジン · モデル）",
+                    "zh-CN": "11 · 本地 AI（引擎 · 模型）", "zh-TW": "11 · 本地 AI（引擎 · 模型）"},
     # Feature descriptions (what each free API is good for, and its catch)
     "gemini_feature": {"en": "Fastest free tier here: Flash-Lite 500 RPD × 4. Prompts are logged for improvement (human review possible).",
                        "ko": "여기 무료 중 가장 빠름: Flash-Lite 500 RPD × 4. 프롬프트는 개선용으로 기록됨(사람 검토 가능).",
@@ -121,6 +123,11 @@ STRINGS = {
                       "ko": "무료 임대 T4(세션 최대 12h, 선점 종료 가능). 대화형 사용만.",
                       "ja": "無料レンタル T4（セッション最大 12h、先取り終了あり）。対話型のみ。",
                       "zh-CN": "免费租赁 T4（会话最长 12 小时，可能被抢占）。仅交互式使用。", "zh-TW": "免費租賃 T4（會話最長 12 小時，可能被搶佔）。僅互動式使用。"},
+    "tpu_feature": {"en": "Free rented TPU v5e-8 (separate pool: 20h/week, session max 9h). Needs Persona verification. Language only — no CUDA media.",
+                    "ko": "무료 임대 TPU v5e-8 (별도 풀: 20h/주, 세션 최대 9h). Persona 인증 필요. 언어 모델 전용 — CUDA 미디어 없음.",
+                    "ja": "無料レンタル TPU v5e-8（別プール：20h/週、セッション最大 9h）。Persona 認証必須。言語モデル専用 — CUDA メディアなし。",
+                    "zh-CN": "免费租赁 TPU v5e-8（独立配额：20 小时/周，会话最长 9 小时）。需 Persona 验证。仅语言模型 — 无 CUDA 媒体。",
+                    "zh-TW": "免費租賃 TPU v5e-8（獨立配額：20 小時/週，會話最長 9 小時）。需 Persona 認證。僅語言模型 — 無 CUDA 媒體。"},
     "deepseek_feature": {"en": "Free = web chat only (dedicated account). Paid API key needed for api.deepseek.com.",
                          "ko": "무료는 웹 채팅만(전용 계정). api.deepseek.com은 유료 키 필요.",
                          "ja": "無料は Web チャットのみ（専用アカウント）。api.deepseek.com は有料キー必須。",
@@ -405,6 +412,7 @@ class Buttons(tk.Tk):
         self._cloudflare()
         self._exaone()
         self._kaggle()
+        self._kaggle_tpu()
         self._colab()
         self._deepseek()
         self._local()
@@ -961,6 +969,161 @@ class Buttons(tk.Tk):
                              foreground="#1a7f37" if rc == 0 else "#c0392b")
         self.k_kernel.set(f"your-kaggle-username/{dst.name}")
         self.thread(self.kaggle_refresh)
+
+    # -- 8. Kaggle TPU v5e-8 ---------------------------------------------
+    def _kaggle_user(self):
+        try:
+            return json.loads((Path.home() / ".kaggle" / "kaggle.json").read_text(encoding="utf-8")).get("username") or "your-kaggle-username"
+        except Exception:
+            return "your-kaggle-username"
+
+    def _tpu_kernel(self):
+        return f"{self._kaggle_user()}/kaggle-tpu-v5e8"
+
+    def _tpu_src_dir(self):
+        for cand in (BASE / "kernels" / "kaggle-tpu-v5e8", BASE.parent / "kernels" / "kaggle-tpu-v5e8",
+                     BASE.parent / "kaggle-strata-opencode" / "kernels" / "kaggle-tpu-v5e8"):
+            if (cand / "serve_tpu.py").exists():
+                return cand
+        return BASE / "kernels" / "kaggle-tpu-v5e8"
+
+    def _kaggle_tpu(self):
+        p = self.header_row("kaggle-tpu", self.t("tpu_title"), [
+            ("연결 신청", lambda: self.thread(self.tpu_apply)),
+            ("상태 새로고침", lambda: self.thread(self.tpu_refresh)),
+        ])
+        ttk.Label(p, text=self.t("tpu_feature"), wraplength=760, foreground="#555").grid(
+            row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        self.tp_quota = ttk.Label(p, text="쿼터: —", foreground="#555")
+        self.tp_quota.grid(row=1, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text="커널:").grid(row=2, column=0, sticky="w", pady=3)
+        self.tp_kernel = ttk.Combobox(p, values=[self._tpu_kernel()], width=32, state="readonly")
+        self.tp_kernel.set(self._tpu_kernel())
+        self.tp_kernel.grid(row=2, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="쿼터 새로고침", command=lambda: self.thread(self.tpu_quota)).grid(
+            row=2, column=2, sticky="w", pady=3)
+        ttk.Button(p, text="Persona 인증", command=lambda: webbrowser.open("https://www.kaggle.com/settings")).grid(
+            row=2, column=3, sticky="w", pady=3)
+        ttk.Label(p, text="API 주소:").grid(row=3, column=0, sticky="w", pady=3)
+        self.tp_api_url = ttk.Entry(p)
+        self.tp_api_url.grid(row=3, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="복사", command=lambda: self.copy(self.tp_api_url.get(), "Kaggle TPU API 주소")).grid(
+            row=3, column=2, sticky="w", pady=3)
+        ttk.Label(p, text="API 키:").grid(row=4, column=0, sticky="w", pady=3)
+        self.tp_api_key = ttk.Entry(p, show="*")
+        self.tp_api_key.grid(row=4, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text="보기/숨기기", command=lambda: self.tp_api_key.config(show="" if self.tp_api_key.cget("show") else "*")).grid(
+            row=4, column=2, sticky="w", pady=3)
+        ttk.Button(p, text="복사", command=lambda: self.copy(self.tp_api_key.get(), "Kaggle TPU API 키")).grid(
+            row=4, column=3, sticky="w", pady=3)
+        p.columnconfigure(1, weight=1)
+        p.columnconfigure(3, weight=1)
+        self.tp_status = ttk.Label(p, text=self.t("status_unchecked"), foreground="#b45309")
+        self.tp_status.grid(row=5, column=0, columnspan=5, sticky="w", pady=(4, 0))
+
+    def _prepare_tpu_dst(self):
+        src = self._tpu_src_dir()
+        if not (src / "serve_tpu.py").exists():
+            raise FileNotFoundError(f"TPU 커널 소스 없음: {src}")
+        dst = BASE / "kernel-push" / "kaggle-tpu-v5e8"
+        if dst.exists():
+            shutil.rmtree(dst)
+        shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+        meta = json.loads((dst / "kernel-metadata.json").read_text(encoding="utf-8"))
+        meta["id"] = self._tpu_kernel()
+        (dst / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+        return dst
+
+    def tpu_quota(self):
+        out = hub.run_cli(hub.KAGGLE_EXE, ["quota"], timeout=60)
+        m = re.search(r"TPU\s+([\d.]+h)\s+([\d.]+h)\s+([\d.]+h)\s+(\S+)", out)
+        self.tp_quota.config(text=(f"쿼터: TPU 사용 {m.group(1)} / 잔여 {m.group(2)} / 전체 {m.group(3)} (초기화: {m.group(4)})"
+                                   if m else "쿼터: TPU 20h/주 (별도 풀) · 세션 최대 9h"))
+
+    def tpu_refresh(self):
+        kernel = self.tp_kernel.get().strip() or self._tpu_kernel()
+        out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "status", kernel], timeout=60)
+        first = next((ln for ln in out.splitlines() if "KernelWorkerStatus" in ln),
+                     out.strip().splitlines()[0] if out.strip() else "")
+        if "QUEUED" in first:
+            self.tp_status.config(text=f"⏳ 대기 중 — {first} (쿼터 소모 없음)", foreground="#b45309")
+        elif "RUNNING" in first:
+            self.tp_status.config(text=f"✅ 접속됨 — {first}", foreground="#1a7f37")
+            self.thread(self._tpu_read_api)
+        elif "COMPLETE" in first or "ERROR" in first:
+            self.tp_status.config(text=f"종료됨 — {first}", foreground="#c0392b")
+        else:
+            self.tp_status.config(text=first or "상태 확인 실패 (Persona 인증 필요)", foreground="#b45309")
+        self.thread(self.tpu_quota)
+
+    def _tpu_read_api(self):
+        kernel = self.tp_kernel.get().strip() or self._tpu_kernel()
+        out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "logs", kernel], timeout=90)
+        m_url = re.search(r"PUBLIC_URL=(https://\S+)", out)
+        m_key = re.search(r"API_KEY=(sk-tpu-\S+)", out)
+        if m_url and m_key:
+            self.tp_api_url.delete(0, "end"); self.tp_api_url.insert(0, m_url.group(1) + "/v1")
+            self.tp_api_key.delete(0, "end"); self.tp_api_key.insert(0, m_key.group(1))
+
+    def tpu_apply(self):
+        try:
+            dst = self._prepare_tpu_dst()
+        except FileNotFoundError as exc:
+            self.tp_status.config(text=f"소스 없음 — {exc}", foreground="#c0392b")
+            return
+        self.tp_kernel.set(self._tpu_kernel())
+        self.tp_status.config(text="연결 신청 중 — 커널 푸시…", foreground="#b45309")
+        hub.run_cli(hub.KAGGLE_EXE, ["kernels", "push", "-p", str(dst), "--accelerator", "TpuV5E8"], timeout=300)
+        end = time.time() + 60 * 20
+        while time.time() < end:
+            out = hub.run_cli(hub.KAGGLE_EXE, ["kernels", "status", self._tpu_kernel()], timeout=60)
+            if "QUEUED" in out:
+                self.tp_status.config(text="⏳ 대기 중 (QUEUED) — 쿼터 소모 없음", foreground="#b45309")
+            elif "RUNNING" in out:
+                break
+            time.sleep(20)
+        else:
+            self.tp_status.config(text="아직 QUEUED — 나중에 상태 새로고침으로 확인하세요", foreground="#b45309")
+            return
+        self.tp_status.config(text="활성화중 — 모델 다운로드/컴파일 중 (수 분)…", foreground="#1a7f37")
+        end = time.time() + 30 * 20
+        while time.time() < end:
+            self._tpu_read_api()
+            if self.tp_api_key.get():
+                self._register_tpu_provider(self.tp_api_url.get().removesuffix("/v1"), self.tp_api_key.get())
+                self.set_active("kaggle-tpu", f"Kaggle TPU {self.tp_api_url.get()}")
+                self.tp_status.config(text=f"✅ 접속됨 — {self.tp_api_url.get()}", foreground="#1a7f37")
+                return
+            time.sleep(20)
+        self.tp_status.config(text="RUNNING — 로그에서 URL/키 미확인", foreground="#b45309")
+
+    def _register_tpu_provider(self, url, key):
+        try:
+            cfg = json.loads(hub.CONFIG.read_text(encoding="utf-8"))
+        except Exception:
+            return
+        prov = cfg.setdefault("providers", {}).setdefault("kaggle-tpu", {})
+        prov["name"] = "Kaggle TPU v5e-8 — Muse Glimmer 30B (vLLM-TPU)"
+        prov["package"] = "@opencode/ai/providers/openai-compatible"
+        prov["compatibility"] = {"reasoningField": "reasoning_content"}
+        prov["settings"] = {"baseURL": url.rstrip("/") if url.endswith("/v1") else url.rstrip("/") + "/v1",
+                            "apiKey": key}
+        prov.setdefault("models", {})["muse-glimmer"] = {
+            "modelID": "Muse-Glimmer-1.5-30B",
+            "name": "Muse Glimmer 1.5 30B (TPU v5e-8, bf16, 256K)",
+            "capabilities": {"tools": True, "input": ["text", "image"], "output": ["text"],
+                             "reasoning": {"supported": True, "effort": ["low", "medium", "high"]}},
+            "limit": {"context": 262144, "input": 262144, "output": 8192},
+        }
+        backup = hub.CONFIG.with_name(hub.CONFIG.name + ".bak-tpu-%s" % time.strftime("%Y%m%d-%H%M%S"))
+        try:
+            shutil.copy2(hub.CONFIG, backup)
+        except Exception:
+            pass
+        tmp = hub.CONFIG.with_name(hub.CONFIG.name + ".tmp")
+        tmp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        import os as _os
+        _os.replace(tmp, hub.CONFIG)
 
     # -- 4. Colab -------------------------------------------------------
     def _colab(self):
