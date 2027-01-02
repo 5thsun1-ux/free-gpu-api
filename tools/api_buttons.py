@@ -338,8 +338,8 @@ class Buttons(tk.Tk):
         super().__init__()
         self.lang = self._load_lang()
         self.title(self.t("title"))
-        self.geometry("1560x960")
-        self.minsize(1280, 820)
+        self.geometry("1280x940")
+        self.minsize(1120, 800)
         self.active_key = None
         self.busy = False
         self.local_port = None
@@ -398,16 +398,11 @@ class Buttons(tk.Tk):
         lang_box.pack(anchor="e", pady=(2, 0))
         lang_box.bind("<<ComboboxSelected>>",
                       lambda e: self.set_lang(LANGS[[LANG_NAMES[l] for l in LANGS].index(lang_box.get())]))
-        main = ttk.Frame(self)
-        main.pack(fill=tk.BOTH, expand=True)
-        main.columnconfigure(0, weight=3)
-        main.columnconfigure(1, weight=1, minsize=430)
-        left = ttk.Frame(main)
-        left.grid(row=0, column=0, sticky="nsew", padx=(0, 4))
-        right = ttk.Frame(main)
-        right.grid(row=0, column=1, sticky="nsew")
-        self._build_scroll(left)
-        self._features_sidebar(right)
+        # One scroll for the whole content: section list (left) + feature
+        # tables (right) are laid out fully inside the scrollable body, so
+        # only the single outer scrollbar moves when going below.
+        self._build_scroll()
+        self._features_sidebar(self.right_body)
         self._gemini()
         self._nvidia()
         self._groq()
@@ -430,13 +425,13 @@ class Buttons(tk.Tk):
         bar.pack(fill=tk.X, pady=(8, 0))
         ttk.Button(bar, text=self.t("stop"), command=self.stop_all).pack(side=tk.RIGHT, padx=(6, 0))
         ttk.Button(bar, text=self.t("close"), command=self.destroy).pack(side=tk.RIGHT)
-        ttk.Label(foot, wraplength=1000, foreground="#777",
+        ttk.Label(foot, wraplength=760, foreground="#777",
                   text="버튼 값은 측정 시점의 컨텍스트(ctx)와 프리필 / 디코드(t/s)이며 실제 환경·플랫폼·메모리 상태에 따라 달라질 수 있습니다. "
                        "무료 등급은 연결이 끊기면 다음 모델로 전환하세요. 최대 컨텍스트는 컨텍스트를 크게 쓰는 대신 가속을 끕니다. "
                        "설정이 같은 모델은 버튼 하나로 통합됩니다. 모델·설정 변경은 자동으로 서버를 재시작해 적용됩니다.").pack(anchor="w", pady=(8, 0))
 
-    def _build_scroll(self, parent):
-        outer = ttk.Frame(parent, padding=8)
+    def _build_scroll(self):
+        outer = ttk.Frame(self, padding=8)
         outer.pack(fill=tk.BOTH, expand=True)
         self.canvas = tk.Canvas(outer, highlightthickness=0)
         sb = ttk.Scrollbar(outer, orient="vertical", command=self.canvas.yview)
@@ -447,23 +442,23 @@ class Buttons(tk.Tk):
         self.canvas.configure(yscrollcommand=sb.set)
         self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb.pack(side=tk.RIGHT, fill=tk.Y)
+        main = ttk.Frame(self.body)
+        main.pack(fill=tk.X)
+        main.columnconfigure(0, weight=3)
+        main.columnconfigure(1, weight=1, minsize=430)
+        self.left_body = ttk.Frame(main, padding=(0, 0, 8, 0))
+        self.left_body.grid(row=0, column=0, sticky="nsew")
+        self.right_body = ttk.Frame(main)
+        self.right_body.grid(row=0, column=1, sticky="nsew")
 
     def _features_sidebar(self, parent):
-        """Right-hand panel: data conditions + top free-tier limits (5 languages)."""
-        outer = ttk.Frame(parent, padding=8)
-        outer.pack(fill=tk.BOTH, expand=True)
-        canvas = tk.Canvas(outer, highlightthickness=0)
-        sb = ttk.Scrollbar(outer, orient="vertical", command=canvas.yview)
-        body = ttk.Frame(canvas, padding=4)
-        win = canvas.create_window((0, 0), window=body, anchor="nw")
-        body.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(win, width=e.width))
-        canvas.configure(yscrollcommand=sb.set)
-        canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        sb.pack(side=tk.RIGHT, fill=tk.Y)
+        """Right-hand panel: data conditions + top free-tier limits (5 languages).
 
+        Packed directly (no inner scroll) so it unfolds all the way down;
+        the single outer scrollbar in _build_scroll handles going below.
+        """
         def block(title, rows, kind):
-            frame = ttk.LabelFrame(body, text=title, padding=6)
+            frame = ttk.LabelFrame(parent, text=title, padding=6)
             frame.pack(fill=tk.X, pady=(0, 8))
             for row in rows:
                 ttk.Label(frame, text=row[0], font=("", 11, "bold")).pack(anchor="w", pady=(4, 1))
@@ -480,7 +475,7 @@ class Buttons(tk.Tk):
         data = FEATURE_DATA.get(self.lang, FEATURE_DATA["en"])
         block(self.t("feat_data_title"), data["data"], "data")
         block(self.t("feat_tier_title"), data["tier"], "tier")
-        ttk.Label(body, text=self.t("feat_note"), wraplength=400, foreground="#777").pack(anchor="w")
+        ttk.Label(parent, text=self.t("feat_note"), wraplength=400, foreground="#777").pack(anchor="w")
 
     def header_row(self, key, title, quick):
         """Name button (expand toggle) + quick action buttons, panel below.
@@ -488,13 +483,13 @@ class Buttons(tk.Tk):
         Both live inside the scrollable body so sections stack at the top,
         under the fixed title header, instead of being pushed to the bottom.
         """
-        head = ttk.Frame(self.body, padding=(8, 6, 8, 4))
+        head = ttk.Frame(self.left_body, padding=(8, 6, 8, 4))
         head.pack(fill=tk.X)
         btn = ttk.Button(head, text=f"{title}  ▸", width=24, command=lambda: self.toggle(key))
         btn.pack(side=tk.LEFT)
         for label, cmd in quick:
             ttk.Button(head, text=label, command=cmd).pack(side=tk.LEFT, padx=(6, 0))
-        panel = ttk.Frame(self.body, padding=(14, 2, 14, 10))
+        panel = ttk.Frame(self.left_body, padding=(14, 2, 14, 10))
         panel.pack(fill=tk.X)
         panel.pack_forget()
         self.panels[key] = panel
@@ -549,7 +544,7 @@ class Buttons(tk.Tk):
             ("모델 연결 체크", lambda: self.thread(self.gemini_check)),
         ])
         # Row 0: key URL button + note
-        ttk.Label(p, text=self.t("gemini_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("gemini_feature"), wraplength=760, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Button(p, text=GEMINI_KEY_URL, command=lambda: webbrowser.open(GEMINI_KEY_URL)).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(p, text="아래 주소를 눌러 키 발급 창으로 이동한 뒤, 발급받은 키를 API Key 칸에 넣고 [연결 테스트] → [저장] 하세요.",
@@ -575,7 +570,7 @@ class Buttons(tk.Tk):
         ttk.Label(p, text="제미나이 무료 버전은 서버 용량이 남은 곳에 자동으로 배정하는 방식이라 연결이 안 될 때가 있습니다. "
                            "그럴 때는 [모델 연결 체크]로 지금 실제로 응답하는 모델을 확인하고 그 모델로 바꾸세요. "
                            "모델 연결 체크는 확인된 모델들을 하나씩 호출하므로 수 분 걸리고 무료 티어 호출량을 많이 씁니다. 잘 연결될 때는 누르지 마세요.",
-                  wraplength=1000, foreground="#555").grid(row=3, column=0, columnspan=5, sticky="w", pady=(6, 2))
+                  wraplength=760, foreground="#555").grid(row=3, column=0, columnspan=5, sticky="w", pady=(6, 2))
         self.g_model_btns = {}
         grid = ttk.Frame(p)
         grid.grid(row=4, column=0, columnspan=5, sticky="ew", pady=2)
@@ -683,7 +678,7 @@ class Buttons(tk.Tk):
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(p, text=self.t("key_hint"), wraplength=560, foreground="#555").grid(
             row=0, column=2, columnspan=4, sticky="w", padx=(8, 0), pady=(0, 4))
-        ttk.Label(p, text=self.t(feature_key), wraplength=1000, foreground="#555").grid(
+        ttk.Label(p, text=self.t(feature_key), wraplength=760, foreground="#555").grid(
             row=1, column=0, columnspan=5, sticky="w", pady=(2, 6))
         ttk.Label(p, text=self.t("api_addr")).grid(row=2, column=0, sticky="w", pady=3)
         base_entry = ttk.Entry(p)
@@ -800,7 +795,7 @@ class Buttons(tk.Tk):
             (self.t("connect_test"), lambda: self.thread(self.exaone_test)),
             (self.t("save"), self.exaone_save),
         ])
-        ttk.Label(p, text=self.t("exaone_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("exaone_feature"), wraplength=760, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Button(p, text=EXAONE_DOC_URL, command=lambda: webbrowser.open(EXAONE_DOC_URL)).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(p, text="제공 모델은 딱 하나(k-exaone_v2.5)입니다. 키는 ~/.config/opencode/exaone.key에만 저장됩니다.",
@@ -849,7 +844,7 @@ class Buttons(tk.Tk):
             ("연결 신청", lambda: self.thread(self.kaggle_apply)),
             ("상태 새로고침", lambda: self.thread(self.kaggle_refresh)),
         ])
-        ttk.Label(p, text=self.t("kaggle_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("kaggle_feature"), wraplength=760, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.k_quota = ttk.Label(p, text="쿼터: —", foreground="#555")
         self.k_quota.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Label(p, text="커널:").grid(row=1, column=0, sticky="w", pady=3)
@@ -978,7 +973,7 @@ class Buttons(tk.Tk):
             ("연결 신청", lambda: self.thread(self.colab_apply)),
             ("상태 새로고침", lambda: self.thread(self.colab_refresh)),
         ])
-        ttk.Label(p, text=self.t("colab_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("colab_feature"), wraplength=760, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.c_status = ttk.Label(p, text=self.t("status_unchecked"), foreground="#b45309")
         self.c_status.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.c_time = ttk.Label(p, text="세션 시간: —", foreground="#555")
@@ -1075,7 +1070,7 @@ class Buttons(tk.Tk):
             ("채팅 연결", lambda: webbrowser.open(hub.DEEPSEEK_WEB)),
             ("연결 테스트", lambda: self.thread(self.deepseek_test)),
         ])
-        ttk.Label(p, text=self.t("deepseek_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("deepseek_feature"), wraplength=760, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Label(p, text="모델 선택:").grid(row=0, column=0, sticky="w", pady=3)
         self.d_model = ttk.Combobox(p, values=[a for a, _ in hub.DEEPSEEK_MODELS], width=22, state="readonly")
         self.d_model.set("deepseek-chat")
@@ -1133,7 +1128,7 @@ class Buttons(tk.Tk):
             ("중지", self.stop_local),
             ("상태 확인", lambda: self.thread(self.local_status)),
         ])
-        ttk.Label(p, text=self.t("local_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("local_feature"), wraplength=760, foreground="#555").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
         providers, _ = hub.load_providers()
         self.l_engine = ttk.Combobox(p, values=[n for n, pp in providers.items()
                                                 if (pp.get("baseURL") or "").startswith(("http://127.0.0.1", "http://localhost"))],
