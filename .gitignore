@@ -11,6 +11,13 @@ colab-auth/
 colab-output/
 *.bak*
 *.log
+pool-gateway.out
+pool-gateway.err
+ds-free-api.log
+kernel-push/
+pool_state.json
+pool-dashboard-shortcut.ps1
+*.tmp
 
 # Secrets
 kaggle.json

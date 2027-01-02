@@ -11,7 +11,7 @@ Verified result (2026-12-26): **~68 tok/s**, first token 0.5–1.3 s.
 
 ## 📋 What this repository contains
 
-This repository stores setup methods for the following 10 items:
+This repository stores setup methods for the following 13 items:
 
 1. **Gemini (free API)** — [docs/RUN_GEMINI.md](docs/RUN_GEMINI.md)
 2. **EXAONE (free API)** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
@@ -25,6 +25,7 @@ This repository stores setup methods for the following 10 items:
 10. **Local music model setup** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
 11. **One-click launcher**
 12. **Kaggle TPU v5e-8 (free rented TPU)** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py` (button GUI, 1–6) · `tools/launch_all.py` (all six in priority order)
+13. **Pool Gateway + GUI (multi-agent: free APIs + rented GPU/TPU, quota-aware fallback)** — [docs/POOL_GATEWAY.md](docs/POOL_GATEWAY.md) · [docs/MULTI_AGENT_PLAN.ko.md](docs/MULTI_AGENT_PLAN.ko.md) · `tools/pool_gateway.py` · `tools/pool_dashboard.py` (Desktop GUI) · `tools/pool_config.json` · `examples/test_google_set.mjs`
 
 ### 🤖 Give this repository to an agent
 

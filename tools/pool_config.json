@@ -1,0 +1,281 @@
+{
+  "settings": {
+    "host": "127.0.0.1",
+    "port": 8095,
+    "state_file": "pool_state.json",
+    "log_file": "pool-gateway.log",
+    "max_wait_s": 15,
+    "check_timeout_s": 4,
+    "request_timeout_s": 60
+  },
+  "upstreams": {
+    "gemini": {
+      "kind": "cloud",
+      "baseURL": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "apiKey": "{file:~/.config/opencode/gemini.key}",
+      "models": {
+        "gemini-3-flash-preview": {
+          "id": "gemini-3-flash-preview",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 90
+        },
+        "gemini-2.5-flash": {
+          "id": "gemini-2.5-flash",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 90
+        },
+        "gemini-3.5-flash": {
+          "id": "gemini-3.5-flash",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 90
+        },
+        "gemini-3.6-flash": {
+          "id": "gemini-3.6-flash",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 90
+        },
+        "gemini-3.8-flash": {
+          "id": "gemini-3.8-flash",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 90
+        },
+        "gemini-helium": {
+          "id": "gemini-helium",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 90
+        },
+        "gemini-4-hydrogen": {
+          "id": "gemini-4-hydrogen",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 90
+        },
+        "gemini-flash-lite-latest": {
+          "id": "gemini-flash-lite-latest",
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500,
+          "timeout": 90
+        },
+        "gemini-3.1-flash-lite": {
+          "id": "gemini-3.1-flash-lite",
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500,
+          "timeout": 90
+        },
+        "gemini-3.1-flash-lite-preview": {
+          "id": "gemini-3.1-flash-lite-preview",
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500,
+          "timeout": 90
+        },
+        "gemini-3.5-flash-lite": {
+          "id": "gemini-3.5-flash-lite",
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500,
+          "timeout": 90
+        },
+        "gemma-4-31b-it": {
+          "id": "gemma-4-31b-it",
+          "rpm": 30,
+          "tpm": 16000,
+          "rpd": 14400,
+          "timeout": 100
+        },
+        "gemma-4-26b-a4b-it": {
+          "id": "gemma-4-26b-a4b-it",
+          "rpm": 30,
+          "tpm": 16000,
+          "rpd": 14400,
+          "timeout": 70
+        }
+      }
+    },
+    "amperite": {
+      "kind": "local",
+      "baseURL": "",
+      "apiKey": "",
+      "models": {
+        "qwen4-35b-a3b": {
+          "id": "Qwen4-35B-A3B-FP8",
+          "rpm": 0,
+          "tpm": 0,
+          "rpd": 0,
+          "timeout": 90
+        }
+      },
+      "fromProvider": "amperite"
+    },
+    "basalt": {
+      "kind": "local",
+      "baseURL": "",
+      "apiKey": "",
+      "models": {
+        "qwen4-35b-a3b": {
+          "id": "Qwen4-35B-A3B",
+          "rpm": 0,
+          "tpm": 0,
+          "rpd": 0,
+          "timeout": 90
+        }
+      },
+      "fromProvider": "basalt"
+    },
+    "kaggle-qwen4": {
+      "kind": "burst",
+      "baseURL": "",
+      "apiKey": "",
+      "models": {
+        "qwen4-35b-a3b": {
+          "id": "qwen4-35b-a3b-gsq-rco-iq2_s",
+          "rpm": 0,
+          "tpm": 0,
+          "rpd": 0,
+          "timeout": 180
+        }
+      },
+      "fromProvider": "kaggle-qwen4"
+    },
+    "kaggle-tpu": {
+      "kind": "burst",
+      "baseURL": "",
+      "apiKey": "",
+      "disabled": true,
+      "models": {
+        "muse-glimmer": {
+          "id": "Muse-Glimmer-1.5-30B",
+          "rpm": 0,
+          "tpm": 0,
+          "rpd": 0,
+          "timeout": 300
+        }
+      },
+      "fromProvider": "kaggle-tpu"
+    },
+    "colab-inkling": {
+      "kind": "burst",
+      "baseURL": "",
+      "apiKey": "",
+      "models": {
+        "inkling-2-mini": {
+          "id": "inkling-2-mini-sq-10",
+          "rpm": 0,
+          "tpm": 0,
+          "rpd": 0,
+          "timeout": 180
+        }
+      },
+      "fromProvider": "colab-inkling"
+    },
+    "deepseek-web": {
+      "kind": "cloud",
+      "baseURL": "",
+      "apiKey": "",
+      "models": {
+        "deepseek-chat": {
+          "id": "deepseek-chat",
+          "rpm": 0,
+          "tpm": 0,
+          "rpd": 0,
+          "timeout": 120
+        },
+        "deepseek-expert": {
+          "id": "deepseek-expert",
+          "rpm": 0,
+          "tpm": 0,
+          "rpd": 0,
+          "timeout": 180
+        }
+      },
+      "fromProvider": "deepseek-web"
+    }
+  },
+  "routes": {
+    "orchestrator": {
+      "description": "Flash-Lite x4 (500 RPD each) -> Flash x7 (20 RPD each, hard-planning fallback)",
+      "chain": [
+        "gemini/gemini-flash-lite-latest",
+        "gemini/gemini-3.1-flash-lite",
+        "gemini/gemini-3.1-flash-lite-preview",
+        "gemini/gemini-3.5-flash-lite",
+        "gemini/gemini-3-flash-preview",
+        "gemini/gemini-2.5-flash",
+        "gemini/gemini-3.5-flash",
+        "gemini/gemini-3.6-flash",
+        "gemini/gemini-3.8-flash",
+        "gemini/gemini-helium",
+        "gemini/gemini-4-hydrogen"
+      ]
+    },
+    "worker": {
+      "description": "Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web",
+      "chain": [
+        "gemini/gemini-flash-lite-latest",
+        "gemini/gemini-3.1-flash-lite",
+        "gemini/gemini-3.1-flash-lite-preview",
+        "gemini/gemini-3.5-flash-lite",
+        "gemini/gemma-4-31b-it",
+        "gemini/gemma-4-26b-a4b-it",
+        "kaggle-qwen4/qwen4-35b-a3b",
+        "kaggle-tpu/muse-glimmer",
+        "colab-inkling/inkling-2-mini",
+        "amperite/qwen4-35b-a3b",
+        "basalt/qwen4-35b-a3b",
+        "deepseek-web/deepseek-chat",
+        "deepseek-web/deepseek-expert"
+      ]
+    },
+    "verifier": {
+      "description": "Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web (OpenCode DeepSeek sits outside the gateway)",
+      "chain": [
+        "gemini/gemini-flash-lite-latest",
+        "gemini/gemini-3.1-flash-lite",
+        "gemini/gemini-3.1-flash-lite-preview",
+        "gemini/gemini-3.5-flash-lite",
+        "gemini/gemma-4-31b-it",
+        "gemini/gemma-4-26b-a4b-it",
+        "kaggle-qwen4/qwen4-35b-a3b",
+        "kaggle-tpu/muse-glimmer",
+        "colab-inkling/inkling-2-mini",
+        "amperite/qwen4-35b-a3b",
+        "basalt/qwen4-35b-a3b",
+        "deepseek-web/deepseek-chat"
+      ]
+    },
+    "burst": {
+      "description": "Explicit burst capacity: Kaggle GPU -> Kaggle TPU -> Colab -> DeepSeek web",
+      "chain": [
+        "kaggle-qwen4/qwen4-35b-a3b",
+        "kaggle-tpu/muse-glimmer",
+        "colab-inkling/inkling-2-mini",
+        "deepseek-web/deepseek-chat",
+        "deepseek-web/deepseek-expert"
+      ]
+    },
+    "quick": {
+      "description": "Flash-Lite x4 only (single-shot, no subagents)",
+      "chain": [
+        "gemini/gemini-flash-lite-latest",
+        "gemini/gemini-3.1-flash-lite",
+        "gemini/gemini-3.1-flash-lite-preview",
+        "gemini/gemini-3.5-flash-lite"
+      ]
+    }
+  }
+}
