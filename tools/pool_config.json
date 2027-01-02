@@ -104,6 +104,27 @@
           "tpm": 16000,
           "rpd": 14400,
           "timeout": 70
+        },
+        "gemini-3.7-flash": {
+          "id": "gemini-3.7-flash",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 45
+        },
+        "gemini-4-helium": {
+          "id": "gemini-4-helium",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 45
+        },
+        "gemini-flash-latest": {
+          "id": "gemini-flash-latest",
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20,
+          "timeout": 45
         }
       }
     },
@@ -268,6 +289,18 @@
           "rpm": 40,
           "rpd": 10000,
           "timeout": 60
+        },
+        "poolside/laguna-xs-2.1": {
+          "id": "poolside/laguna-xs-2.1",
+          "rpm": 40,
+          "rpd": 10000,
+          "timeout": 60
+        },
+        "thinkingmachines/inkling-2-small": {
+          "id": "thinkingmachines/inkling-2-small",
+          "rpm": 40,
+          "rpd": 10000,
+          "timeout": 60
         }
       }
     },
@@ -296,6 +329,48 @@
         },
         "nvidia/nemotron-3.5-lightning:free": {
           "id": "nvidia/nemotron-3.5-lightning:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "~recursive/flint-latest:free": {
+          "id": "~recursive/flint-latest:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "liquid/lfm-3-1.7b:free": {
+          "id": "liquid/lfm-3-1.7b:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "nvidia/nemotron-3.5-super-vl:free": {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "~z-ai/glm-latest:free": {
+          "id": "~z-ai/glm-latest:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "nvidia/nemotron-3-ultra-550b-a55b:free": {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "z-ai/glm-5.3:free": {
+          "id": "z-ai/glm-5.3:free",
           "rpm": 20,
           "rpd": 50,
           "timeout": 60
@@ -344,7 +419,10 @@
         "gemini/gemini-3.6-flash",
         "gemini/gemini-3.8-flash",
         "gemini/gemini-helium",
-        "gemini/gemini-4-hydrogen"
+        "gemini/gemini-4-hydrogen",
+        "gemini/gemini-3.7-flash",
+        "gemini/gemini-4-helium",
+        "gemini/gemini-flash-latest"
       ]
     },
     "worker": {
@@ -356,6 +434,9 @@
         "gemini/gemini-3.5-flash-lite",
         "gemini/gemma-4-31b-it",
         "gemini/gemma-4-26b-a4b-it",
+        "gemini/gemini-3.7-flash",
+        "gemini/gemini-4-helium",
+        "gemini/gemini-flash-latest",
         "groq/openai/gpt-oss-120b",
         "groq/qwen/qwen3.8-27b",
         "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -364,6 +445,13 @@
         "openrouter/google/gemma-4-31b-it:free",
         "cloudflare/@cf/openai/gpt-oss-120b",
         "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "openrouter/z-ai/glm-5.3:free",
+        "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "openrouter/nvidia/nemotron-3.5-super-vl:free",
+        "openrouter/liquid/lfm-3-1.7b:free",
+        "nvidia/thinkingmachines/inkling-2-small",
+        "nvidia/poolside/laguna-xs-2.1",
         "kaggle-qwen4/qwen4-35b-a3b",
         "kaggle-tpu/muse-glimmer",
         "colab-inkling/inkling-2-mini",
@@ -382,6 +470,9 @@
         "gemini/gemini-3.5-flash-lite",
         "gemini/gemma-4-31b-it",
         "gemini/gemma-4-26b-a4b-it",
+        "gemini/gemini-3.7-flash",
+        "gemini/gemini-4-helium",
+        "gemini/gemini-flash-latest",
         "groq/openai/gpt-oss-120b",
         "groq/qwen/qwen3.8-27b",
         "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -390,6 +481,13 @@
         "openrouter/google/gemma-4-31b-it:free",
         "cloudflare/@cf/openai/gpt-oss-120b",
         "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "openrouter/z-ai/glm-5.3:free",
+        "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "openrouter/nvidia/nemotron-3.5-super-vl:free",
+        "openrouter/liquid/lfm-3-1.7b:free",
+        "nvidia/thinkingmachines/inkling-2-small",
+        "nvidia/poolside/laguna-xs-2.1",
         "kaggle-qwen4/qwen4-35b-a3b",
         "kaggle-tpu/muse-glimmer",
         "colab-inkling/inkling-2-mini",

@@ -57,12 +57,16 @@ NVIDIA_MODELS = ["nvidia/nemotron-3.5-lightning-30b-a3b",
                  "nvidia/nemotron-3-ultra-550b-a55b", "qwen/qwen4-35b-a3b",
                  "thinkingmachines/inkling-2-mini", "google/gemma-3-12b-it",
                  "z-ai/glm-5.3-flash", "minimaxai/minimax-m3.1-flash",
-                 "stepfun-ai/step-5-preview"]
+                 "stepfun-ai/step-5-preview", "poolside/laguna-xs-2.1",
+                 "thinkingmachines/inkling-2-small"]
 OPENROUTER_MODELS = ["openrouter/free", "google/gemma-4-31b-it:free",
                      "google/gemma-4-26b-a4b-it:free",
                      "nvidia/nemotron-3.5-lightning:free",
                      "nvidia/nemotron-3-ultra-550b-a55b:free", "z-ai/glm-5.3:free",
-                     "recursive/flint-v1.1:free", "prime-intellect/intellect-4:free"]
+                     "recursive/flint-v1.1:free", "prime-intellect/intellect-4:free",
+                     "~recursive/flint-latest:free", "liquid/lfm-3-1.7b:free",
+                     "nvidia/nemotron-3.5-super-vl:free", "~z-ai/glm-latest:free",
+                     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"]
 CLOUDFLARE_MODELS = ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
 
 
@@ -76,7 +80,7 @@ def cloudflare_account_id():
     except Exception:
         return ""
 
-GEMINI_MODELS = [  # recovery order (confirmed answering 2026-12-31 probe)
+GEMINI_MODELS = [  # recovery order (confirmed answering 2026-12-31 probe; 3.7-flash/4-helium/flash-latest added 2027-01-02)
     ("gemini-flash-lite-latest", "gemini-flash-lite-latest"),
     ("gemini-3-flash-preview", "gemini-3-flash-preview"),
     ("gemini-3.1-flash-lite", "gemini-3.1-flash-lite"),
@@ -85,6 +89,9 @@ GEMINI_MODELS = [  # recovery order (confirmed answering 2026-12-31 probe)
     ("gemini-3.5-flash-lite", "gemini-3.5-flash-lite"),
     ("gemini-3.5-flash", "gemini-3.5-flash"),
     ("gemma-4-31b-it", "gemma-4-31b-it"),
+    ("gemini-3.7-flash", "gemini-3.7-flash"),
+    ("gemini-4-helium", "gemini-4-helium"),
+    ("gemini-flash-latest", "gemini-flash-latest"),
 ]
 # Free-tier spec (RPM, TPM input tokens/min, RPD) per model — stay inside these.
 GEMINI_LIMITS = {
@@ -96,6 +103,10 @@ GEMINI_LIMITS = {
     "gemini-3.5-flash-lite": (15, 250000, 500),
     "gemini-3.5-flash": (5, 250000, 20),
     "gemma-4-31b-it": (30, 16000, 14400),
+    # Flash-tier pattern (5 RPM / 250k TPM / 20 RPD); probe-verified 200 on 2027-01-02.
+    "gemini-3.7-flash": (5, 250000, 20),
+    "gemini-4-helium": (5, 250000, 20),
+    "gemini-flash-latest": (5, 250000, 20),
 }
 EXAONE_MODEL = ("k-exaone-2.5", "k-exaone_v2.5")
 DEEPSEEK_MODELS = [("deepseek-chat", "deepseek-chat"), ("deepseek-reasoner", "deepseek-reasoner")]
