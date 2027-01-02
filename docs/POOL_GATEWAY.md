@@ -5,7 +5,7 @@
 The goal: use **free APIs like a local AI on a low-end PC**. OpenCode sees a
 few stable virtual models (`pool/orchestrator`, `pool/worker`, `pool/verifier`,
 `pool/quick`, `pool/burst`) backed by the Gemini free tier, local models,
-rented Kaggle/TPU/Colab GPUs, and the DeepSeek web bypass. When a model is
+rented Kaggle/TPU/Colab GPUs. When a model is
 rate-limited, cooling down, or down, the gateway falls through the chain in
 order.
 
@@ -39,7 +39,7 @@ orchestrator launches.
 | `worker` | Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Groq / NVIDIA NIM / OpenRouter / Cloudflare -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web |
 | `verifier` | Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Groq / NVIDIA NIM / OpenRouter / Cloudflare -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web |
 | `quick` | Flash-Lite x4 only (single-shot, no subagents) |
-| `burst` | Kaggle GPU -> Kaggle TPU -> Colab -> DeepSeek web |
+| `burst` | Kaggle GPU -> Kaggle TPU -> Colab |
 
 - Daily counters reset at **midnight Pacific (17:00 KST)**. Per-model RPM/TPM/RPD
   live in `pool_config.json`; the gateway tracks spacing, per-minute tokens and
@@ -66,7 +66,7 @@ orchestrator launches.
   (Gemma -> free APIs -> rentals -> local -> DeepSeek) / media (incl. transcription,
   OpenRouter Nano Omni / Super VL)
 - 3 Independent verifier: Flash-Lite (then 31b/26b) -> rentals -> DeepSeek -> local
-- 4 Rentals: Kaggle GPU / Colab / DeepSeek web / TPU cards. Each **Connect
+- 4 Rentals: Kaggle GPU / Colab / TPU cards. Each **Connect
   button toggles** (1st click connects, 2nd disconnects). Mode: **language /
   media** — media mode sets up ComfyUI + model weights + tunnel following
   `universal-guides`.
@@ -85,4 +85,4 @@ orchestrator launches.
 ## Runtime artifacts (do not commit)
 
 `pool_state.json`, `pool-gateway.log`, `pool-gateway.out`, `pool-gateway.err`,
-`ds-free-api.log`, `kernel-push/`, `pool-dashboard-shortcut.ps1` are gitignored.
+`kernel-push/`, `pool-dashboard-shortcut.ps1` are gitignored.

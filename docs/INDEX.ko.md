@@ -26,7 +26,6 @@
 | [RUN_OPENROUTER.ko.md](RUN_OPENROUTER.ko.md) | OpenRouter: `:free` 모델, ZDR, 판정 엔드포인트 |
 | [RUN_CLOUDFLARE.ko.md](RUN_CLOUDFLARE.ko.md) | Cloudflare Workers AI: 계정 ID, 무료 할당 |
 | [RUN_EXAONE.ko.md](RUN_EXAONE.ko.md) | 엑사원: 무료 키, 공급자 |
-| [DEEPSEEK.ko.md](DEEPSEEK.ko.md) | 딥시크 웹 채팅 우회 + 유료 API |
 
 ## 임대 계열 (무료 임대 GPU/TPU)
 

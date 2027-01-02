@@ -22,8 +22,7 @@ guide opens with **data conditions (prompt training / retention)** and the
 3. **Groq (free)** — [docs/RUN_GROQ.md](docs/RUN_GROQ.md)
 4. **OpenRouter (free models)** — [docs/RUN_OPENROUTER.md](docs/RUN_OPENROUTER.md)
 5. **Cloudflare Workers AI (free)** — [docs/RUN_CLOUDFLARE.md](docs/RUN_CLOUDFLARE.md)
-6. **DeepSeek (web-chat API bypass)** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
-7. **EXAONE (free API)** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
+6. **EXAONE (free API)** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
 
 ### Rental series (free rented GPU/TPU)
 
@@ -50,15 +49,14 @@ When an agent (e.g. OpenCode) is given this repository, it should **first ask
 which item(s) to set up, or all of them**, then set up only what was chosen:
 
 > "이 저장소에는 무료 API 계열(제미니, 엔비디아 NIM, Groq, OpenRouter,
-> Cloudflare, 딥시크 웹 우회, 엑사원), 임대 계열(Kaggle, Kaggle TPU v5e-8,
+> Cloudflare, 엑사원), 임대 계열(Kaggle, Kaggle TPU v5e-8,
 > Colab), 모델 자동 세팅 계열(언어/이미지/동영상/음성/음악), 자동실행 런처
 > 계열(원클릭 런처, 오케스트레이션 런처)이 저장되어 있습니다. 무엇을 설정할까요?
 > 번호를 고르거나 '전체'를 선택하세요."
 
 Rules for the agent: set up **one at a time**; automate what is automatable;
 for the rest, follow the linked guide and report what needs the user (API
-key, OAuth, account). DeepSeek web-chat bypass must use a **dedicated
-account only** (blocking risk). Do not commit keys or tokens. For free APIs
+key, OAuth, account). Do not commit keys or tokens. For free APIs
 (Gemini etc.), call each model only within its own RPM / TPM / RPD spec, and on
 429 wait the stated retry delay before switching models.
 
@@ -66,7 +64,7 @@ account only** (blocking risk). Do not commit keys or tokens. For free APIs
 >
 > **Start from scratch:** [`docs/INSTALL_AND_USE_256K.md`](docs/INSTALL_AND_USE_256K.md) covers initial installation, model selection for Google's free T4, OpenCode, and API usage.
 >
-> **Button launcher (1–6):** [`docs/LAUNCHER.md`](docs/LAUNCHER.md) — `tools/api_buttons.py` connects Gemini / EXAONE / Kaggle / Colab / DeepSeek / Local AI from buttons, one at a time, with a desktop icon.
+> **Button launcher (1–11):** [`docs/LAUNCHER.md`](docs/LAUNCHER.md) — `tools/api_buttons.py` connects Gemini / NVIDIA / Groq / OpenRouter / Cloudflare / EXAONE / Kaggle / Kaggle TPU / Colab / DeepSeek (paid API) / Local AI from buttons, one at a time, with a desktop icon.
 >
 > **Universal (PC-independent) local-AI guides:** [`universal-guides/`](universal-guides/README.md) — image (ComfyUI), video (Wan2.1-T2V-1.3B), TTS (Qwen3-TTS), and ACE Music, written with path variables (`$AI`, `$Comfy`, `$Out`) instead of one PC's layout.
 

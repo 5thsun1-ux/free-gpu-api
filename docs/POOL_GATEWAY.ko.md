@@ -37,7 +37,7 @@ OpenCode에서: `/agent pool-orchestrator` (전체 큐) 또는 모델 `pool/quic
 | `worker` | Flash-Lite 4종 → Gemma 31B → Gemma 26B → Groq / NVIDIA NIM / OpenRouter / Cloudflare → Kaggle GPU → Kaggle TPU → Colab → 로컬 → DeepSeek 웹 |
 | `verifier` | Flash-Lite 4종 → Gemma 31B → Gemma 26B → Groq / NVIDIA NIM / OpenRouter / Cloudflare → Kaggle GPU → Kaggle TPU → Colab → 로컬 → DeepSeek 웹 |
 | `quick` | Flash-Lite 4종만 (단발, 서브에이전트 없음) |
-| `burst` | Kaggle GPU → Kaggle TPU → Colab → DeepSeek 웹 |
+| `burst` | Kaggle GPU → Kaggle TPU → Colab |
 
 - 일일 카운터는 **태평양 자정(한국시간 17:00)** 리셋. 모델별 RPM/TPM/RPD를
   `pool_config.json`에 적고 게이트웨이가 간격·분당 토큰·일일 한도를 추적한다.
@@ -62,7 +62,7 @@ OpenCode에서: `/agent pool-orchestrator` (전체 큐) 또는 모델 `pool/quic
 - 2 워커: 판정 / 언어 모델 4계층(Gemma → 임대 → 로컬 → DeepSeek) / 미디어
   (전사 포함)
 - 3 독립 검증 / 심판 체인: Flash-Lite(소진 시 31b/26b) → 임대 → DeepSeek → 로컬
-- 4 하단 접속: Kaggle GPU · Colab · DeepSeek 웹 · TPU 카드. 각 카드의
+- 4 하단 접속: Kaggle GPU · Colab · TPU 카드. 각 카드의
   **접속 버튼은 토글**이다(1회 = 접속, 2회 = 접속 해제). 모드 선택:
   **언어 모델 / 미디어 모델**. 미디어 모드는 저장소 `universal-guides` 방식대로
   ComfyUI + 모델 다운로드 + 터널로 세팅한다.
@@ -81,4 +81,4 @@ OpenCode에서: `/agent pool-orchestrator` (전체 큐) 또는 모델 `pool/quic
 ## 런타임 산출물 (커밋 금지)
 
 `pool_state.json`, `pool-gateway.log`, `pool-gateway.out`, `pool-gateway.err`,
-`ds-free-api.log`, `kernel-push/`, `pool-dashboard-shortcut.ps1`는 `.gitignore`에 있다.
+`kernel-push/`, `pool-dashboard-shortcut.ps1`는 `.gitignore`에 있다.

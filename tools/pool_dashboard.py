@@ -3,7 +3,7 @@
 
 상단: 오케스트레이션 IP/포트 설정 → 게이트웨이 가동 + OpenCode 등록
 중간: 오케스트레이션(Flash / Flash-Lite / 로컬 / DeepSeek) · 워커(판정/언어/미디어)
-하단: Kaggle GPU · Colab · DeepSeek 웹 · TPU 접속/설치/종료
+하단: Kaggle GPU · Colab · TPU 접속/설치/종료
 
 Run:  .\\.venv\\Scripts\\pythonw.exe pool_dashboard.py   (바탕화면: AI 풀 컨트롤.lnk)
 """
@@ -132,9 +132,9 @@ STRINGS = {
     "lang3_btn": {"en": "3 · Local language model\nAmperite / Basalt", "ko": "3 · 로컬 언어모델\nAmperite / Basalt",
                   "ja": "3 · ローカル言語モデル\nAmperite / Basalt", "zh-CN": "3 · 本地语言模型\nAmperite / Basalt",
                   "zh-TW": "3 · 本地語言模型\nAmperite / Basalt"},
-    "lang4_btn": {"en": "4 · DeepSeek (OpenCode / Web)\nDedicated account · 18081", "ko": "4 · DeepSeek (오픈코드 / 웹)\n전용 계정 · 18081",
-                  "ja": "4 · DeepSeek（OpenCode / Web）\n専用アカウント · 18081",
-                  "zh-CN": "4 · DeepSeek（OpenCode / Web）\n专用帐户 · 18081", "zh-TW": "4 · DeepSeek（OpenCode / Web）\n專用帳戶 · 18081"},
+    "lang4_btn": {"en": "4 · DeepSeek (OpenCode)\nHard plans only · outside gateway", "ko": "4 · DeepSeek (오픈코드)\n고급 계획 한정 · 게이트웨이 밖",
+                  "ja": "4 · DeepSeek（OpenCode）\n上級計画限定 · ゲートウェイ外",
+                  "zh-CN": "4 · DeepSeek（OpenCode）\n高级计划限定 · 网关外", "zh-TW": "4 · DeepSeek（OpenCode）\n高級計劃限定 · 閘道外"},
     "media_burst_btn": {"en": "Kaggle → TPU → Colab\nMedia render", "ko": "Kaggle → TPU → Colab\n미디어 렌더",
                         "ja": "Kaggle → TPU → Colab\nメディアレンダリング",
                         "zh-CN": "Kaggle → TPU → Colab\n媒体渲染", "zh-TW": "Kaggle → TPU → Colab\n媒體渲染"},
@@ -193,7 +193,6 @@ STRINGS = {
     "media_mode": {"en": "Media model", "ko": "미디어 모델", "ja": "メディアモデル", "zh-CN": "媒体模型", "zh-TW": "媒體模型"},
     "oauth_login": {"en": "OAuth login", "ko": "OAuth 로그인", "ja": "OAuth ログイン", "zh-CN": "OAuth 登录", "zh-TW": "OAuth 登入"},
     "persona": {"en": "Persona auth", "ko": "Persona 인증", "ja": "Persona 認証", "zh-CN": "Persona 认证", "zh-TW": "Persona 認證"},
-    "ds_start": {"en": "Connect (start server)", "ko": "접속(서버 시작)", "ja": "接続（サーバー開始）", "zh-CN": "连接（启动服务器）", "zh-TW": "連接（啟動伺服器）"},
     "kaggle_proc": {"en": "Language: push kernel → QUEUED wait → PUBLIC_URL/API_KEY → OpenCode update · Media: ComfyUI + model download → tunnel",
                     "ko": "언어: 커널 푸시 → QUEUED 대기 → PUBLIC_URL/API_KEY → OpenCode 갱신 · 미디어: ComfyUI + 모델 다운로드 → 터널",
                     "ja": "言語：カーネル push → QUEUED 待機 → PUBLIC_URL/API_KEY → OpenCode 更新 · メディア：ComfyUI + モデルDL → トンネル",
@@ -204,11 +203,6 @@ STRINGS = {
                    "ja": "言語：T4 セッション → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode 更新 · メディア：ComfyUI セットアップ → トンネル",
                    "zh-CN": "语言：T4 会话 → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode 更新 · 媒体：ComfyUI 设置 → 隧道",
                    "zh-TW": "語言：T4 會話 → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode 更新 · 媒體：ComfyUI 設定 → 隧道"},
-    "ds_proc": {"en": "Steps: 1) dedicated account login (browser) → 2) start deepseek-free-api server → 3) check 18081 /v1",
-                "ko": "설치 절차: 1) 전용 계정 로그인(브라우저) → 2) deepseek-free-api 서버 시작 → 3) 18081 /v1 확인",
-                "ja": "手順：1) 専用アカウントログイン（ブラウザ）→ 2) deepseek-free-api サーバー開始 → 3) 18081 /v1 確認",
-                "zh-CN": "安装步骤：1) 专用帐户登录（浏览器）→ 2) 启动 deepseek-free-api 服务器 → 3) 检查 18081 /v1",
-                "zh-TW": "安裝步驟：1) 專用帳戶登入（瀏覽器）→ 2) 啟動 deepseek-free-api 伺服器 → 3) 檢查 18081 /v1"},
     "tpu_proc": {"en": "Language: TpuV5E8 push → wait → serve_tpu downloads model · vLLM-TPU starts → tunnel · Media needs CUDA (not supported on TPU)",
                  "ko": "언어: TpuV5E8 푸시 → 대기 → serve_tpu 모델 다운로드·vLLM-TPU 기동 → 터널 · 미디어는 CUDA 필요 (TPU 미지원)",
                  "ja": "言語：TpuV5E8 push → 待機 → serve_tpu でモデルDL · vLLM-TPU 起動 → トンネル · メディアは CUDA 必須（TPU 非対応）",
@@ -241,10 +235,6 @@ STRINGS = {
     "or_super_vl_btn": {"en": "OpenRouter Super VL\nText+image+video → text", "ko": "OpenRouter Super VL\n텍스트+이미지+영상 → 텍스트",
                         "ja": "OpenRouter Super VL\nテキスト+画像+動画 → テキスト", "zh-CN": "OpenRouter Super VL\n文本+图像+视频 → 文本",
                         "zh-TW": "OpenRouter Super VL\n文本+圖像+視頻 → 文字"},
-    "ds_usage": {"en": "Quota/usage: session-based · no daily/weekly cap (blocking risk)",
-                 "ko": "한도/사용량: 세션 기반 · 일일/주간 한도 없음 (차단 위험)",
-                 "ja": "上限/使用量：セッション制 · 日/週の上限なし（ブロックの危険）",
-                 "zh-CN": "配额/用量：会话制 · 无日/周上限（封号风险）", "zh-TW": "配額/用量：會話制 · 無日/週上限（封號風險）"},
     "orch_active": {"en": "Orchestrator active: {v}", "ko": "오케스트레이터 active: {v}", "ja": "オーケストレーター active: {v}",
                     "zh-CN": "编排 active: {v}", "zh-TW": "編排 active: {v}"},
     "verifier_active_v": {"en": "verifier active: {v}", "ko": "verifier active: {v}", "ja": "verifier active: {v}",
@@ -506,13 +496,12 @@ class Dashboard(tk.Tk):
             pass
         self.gw = None
         self.gateway_proc: subprocess.Popen | None = None
-        self.ds_proc: subprocess.Popen | None = None
         self.colab_first_seen: float | None = None
         self._known_ok: dict[str, bool] = {}   # last confirmed reachability per upstream
         self._auto_paused = False              # all OK → stop pinging until manual refresh
         self._alerted: set[str] = set()        # upstreams already popped up for
         self._connected: dict[str, bool] = {"kaggle-qwen4": False, "colab-inkling": False,
-                                            "kaggle-tpu": False, "deepseek-web": False}
+                                            "kaggle-tpu": False}
         self._tick_started = False
         self._build_scroll()
         self._build()
@@ -714,7 +703,7 @@ class Dashboard(tk.Tk):
         self.btn(f, self.t("lang1_btn"), lambda: self.thread(self.probe_ref, "gemini/gemini-flash-lite-latest", "Worker Flash-Lite"), 1, 1)
         self.btn(f, self.t("lang2_btn"), lambda: self.thread(self.check_burst), 2, 1)
         self.btn(f, self.t("lang3_btn"), lambda: self.thread(self.check_local), 3, 1)
-        self.btn(f, self.t("lang4_btn"), lambda: self.thread(self.deepseek_both), 4, 1)
+        self.btn(f, self.t("lang4_btn"), self.deepseek_opencode_click, 4, 1)
         # 미디어
         self.btn(f, self.t("media_burst_btn"), lambda: self.thread(self.check_burst), 1, 2)
         self.btn(f, self.t("media_local_btn"), lambda: self.thread(self.check_media), 2, 2)
@@ -777,13 +766,6 @@ class Dashboard(tk.Tk):
         except Exception as exc:
             self.log(f"{label} 확인 실패: {exc}")
 
-    def deepseek_both(self):
-        """언어 4계층 마지막: DeepSeek 웹(18081) 확인 + 오픈코드 모델 ID 복사."""
-        self.check_deepseek_web()
-        self.clipboard_clear()
-        self.clipboard_append(DEEPSEEK_OPENCODE)
-        self.log(f"OpenCode DeepSeek 모델 ID 복사됨: {DEEPSEEK_OPENCODE} (고급 계획 한정)")
-
     # ---- bottom connection cards ----------------------------------------- #
     def _connections(self):
         f = self.section(self.t("rent_title"))
@@ -796,7 +778,6 @@ class Dashboard(tk.Tk):
         self.rent_status.pack(side="left", padx=6)
         self._kaggle_card(f, 1)   # row 1, col 0
         self._colab_card(f, 1)    # row 1, col 1
-        self._ds_card(f, 2)       # row 2, col 0
         self._tpu_card(f, 2)      # row 2, col 1
 
     def _card(self, parent, row, col, title):
@@ -846,14 +827,6 @@ class Dashboard(tk.Tk):
         self.c_model = ttk.Combobox(c, values=hub.STRATA_FAMILIES["inkling-2-mini"], width=18, state="readonly")
         self.c_model.set("SQ-10"); self.c_model.grid(row=5, column=1, padx=3, pady=2, sticky="ew")
         self.c_family.bind("<<ComboboxSelected>>", lambda e: self._sync_combo(self.c_family, self.c_model))
-
-    def _ds_card(self, parent, row):
-        c = self._card(parent, row, 0, "DeepSeek 웹 · ds-free-api (18081)  [전용 계정만]")
-        self.ds_status = self.label(c, self.t("status_unchecked"), 0, 0, WAIT, colspan=3, wraplength=400)
-        self.ds_usage = self.label(c, self.t("ds_usage"), 1, 0, "#555", colspan=3, wraplength=400)
-        self.ds_conn_btn = self.btn(c, self.t("ds_start"), lambda: self.thread(self.ds_toggle), 2, 0)
-        self.btn(c, self.t("refresh_status"), lambda: self.thread(self.check_deepseek_web), 2, 1)
-        self.label(c, self.t("ds_proc"), 3, 0, "#555", colspan=3, wraplength=400)
 
     def _tpu_card(self, parent, row):
         c = self._card(parent, row, 1, "Kaggle TPU v5e-8 · Muse Glimmer 30B  [20h/주 · 세션 9h]")
@@ -1021,21 +994,6 @@ class Dashboard(tk.Tk):
         self.ui(self.w_status.config, text="버스트 확인: " + " · ".join(parts),
                 foreground=OK if any(": OK" in p for p in parts) else WAIT)
 
-    def check_deepseek_web(self):
-        try:
-            info = self._gw().check_upstream("deepseek-web", self._gw().config["upstreams"]["deepseek-web"])
-            ok = bool(info.get("reachable"))
-            self._known_ok["deepseek-web"] = ok
-            self._connected["deepseek-web"] = ok
-            self.set_conn_btn(self.ds_conn_btn, "deepseek-web", off_text=self.t("ds_start"))
-            self.ui(self.ds_status.config, text=f"상태: {'활성화중' if ok else '대기중 — 서버 꺼짐 (18081)'}",
-                    foreground=OK if ok else WAIT)
-            self.log(f"DeepSeek 웹: {'활성화' if ok else '꺼짐'} ({info.get('error') or 'OK'})")
-            return ok
-        except Exception as exc:
-            self.ui(self.ds_status.config, text=f"상태: 확인 실패 ({exc})", foreground=OFF)
-            return False
-
     def check_media(self):
         bits = []
         for name, port in (("ComfyUI(8188)", 8188), ("Amperite(8091)", 8091), ("Basalt(8070)", 8070)):
@@ -1099,7 +1057,7 @@ class Dashboard(tk.Tk):
                 self.log("모든 API 연결됨 — 자동 새로고침 일시정지")
             else:
                 self._auto_paused = False
-            # 접속 전에는 외부 CLI(Kaggle/Colab/TPU/DeepSeek 웹)를 건드리지 않는다.
+            # 접속 전에는 외부 CLI(Kaggle/Colab/TPU)를 건드리지 않는다.
             # 각 카드의 "상태 새로고침" / "접속" 버튼에서만 실행한다.
             if transitions:
                 self.ui(self._disconnect_popup, transitions)
@@ -1371,48 +1329,6 @@ class Dashboard(tk.Tk):
                 foreground=OK if "launched pid" in out else WAIT)
         self.log(f"Colab 모델 설치·업로드: {self.c_family.get()} / {self.c_model.get()}")
 
-    # ---- DeepSeek 웹 -------------------------------------------------------- #
-    def ds_toggle(self):
-        if self._connected.get("deepseek-web") or (self.ds_proc and self.ds_proc.poll() is None):
-            self.ds_stop()
-        else:
-            self.ds_start()
-
-    def ds_start(self):
-        if self.ds_proc and self.ds_proc.poll() is None:
-            self.log("DeepSeek 웹 서버 이미 실행 중")
-            self.check_deepseek_web()
-            return
-        venv_py = PARENT / "deepseek-free-api" / ".venv" / "Scripts" / "python.exe"
-        if not venv_py.exists():
-            venv_py = PY
-        self.ui(self.ds_status.config, text="상태: 접속 대기중 — 서버 시작…", foreground=WAIT)
-        out = open(BASE / "ds-free-api.log", "ab", buffering=0)
-        self.ds_proc = subprocess.Popen([str(venv_py), "server.py"], cwd=str(PARENT / "deepseek-free-api"),
-                                        stdout=out, stderr=subprocess.STDOUT,
-                                        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW)
-        for _ in range(20):
-            if port_open("127.0.0.1", 18081):
-                self.check_deepseek_web()
-                return
-            time.sleep(1)
-        self.ui(self.ds_status.config, text="상태: 접속 대기중 — 18081 미응답 (로그 확인)", foreground=WAIT)
-
-    def ds_stop(self):
-        if self.ds_proc and self.ds_proc.poll() is None:
-            self.ds_proc.terminate()
-            try:
-                self.ds_proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                self.ds_proc.kill()
-            self.log("DeepSeek 웹 서버 정지")
-        else:
-            self.log("DeepSeek 웹 프로세스 없음")
-        self.ds_proc = None
-        self._connected["deepseek-web"] = False
-        self.set_conn_btn(self.ds_conn_btn, "deepseek-web", off_text=self.t("ds_start"))
-        self.check_deepseek_web()
-
     # ---- TPU --------------------------------------------------------------- #
     def _tpu_kernel(self) -> str:
         return f"{kaggle_username()}/kaggle-tpu-v5e8"
@@ -1636,7 +1552,6 @@ class Dashboard(tk.Tk):
 
     def _on_close(self):
         self.gateway_stop()
-        self.ds_stop()
         self.destroy()
 
 

@@ -52,13 +52,12 @@ GUI에 있다. 각 임대 카드는 **언어 모델 / 미디어 모델** 모드�
 
 ### 2-4. 최후순위
 1. `opencode/deepseek-v4.1-flash-free` (호스티드)
-2. DeepSeek 웹 우회 (`deepseek-web`, 18081) — 전용 계정만
 
 ## 3. 독립 검증 / 심판 체인
 
 ```
 Flash-Lite 4종 → Gemma 31B → Gemma 26B → 무료 API(Groq→NVIDIA→OpenRouter→Cloudflare)
-→ 임대(Kaggle→TPU→Colab) → 로컬 → DeepSeek 웹
+→ 임대(Kaggle→TPU→Colab) → 로컬
 (게이트웨이 밖: OpenCode DeepSeek 1214는 고급 계획 한정 수동 전환)
 ```
 
@@ -82,7 +81,6 @@ Flash-Lite 4종 → Gemma 31B → Gemma 26B → 무료 API(Groq→NVIDIA→OpenR
 - Kaggle 큐: QUEUED는 쿼터를 안 쓰지만 30~60분+. 커널 삭제 시 터널 530.
 - Colab ToS: 무료 티어는 단기 대화형만. 24/7 금지.
 - TPU: Persona 인증, CUDA 계열 안 됨. 커널 첫 실행은 프로브 성격.
-- DeepSeek 웹 우회: 전용 계정만, 차단 위험.
 - 비밀정보: `kaggle.json`, API 키, 터널 키는 로그·깃에 남기지 않는다.
 
 ## 6. 측정 (2027-01-02)

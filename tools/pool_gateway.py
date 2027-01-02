@@ -9,9 +9,9 @@ local upstream is down.
 
   orchestrator : Flash-Lite x4 (500 RPD each) -> Flash x7 (20 RPD each, hard-planning fallback)
   quick        : Flash-Lite x4 only (single-shot)
-  worker       : Flash-Lite x4 -> gemma-4-31b-it -> gemma-4-26b-a4b-it -> Kaggle/TPU/Colab -> local -> DeepSeek web
-  verifier     : Flash-Lite x4 -> gemma-4-31b-it -> gemma-4-26b-a4b-it -> local -> DeepSeek web
-  burst        : Kaggle GPU -> Kaggle TPU -> Colab -> DeepSeek web
+  worker       : Flash-Lite x4 -> gemma-4-31b-it -> gemma-4-26b-a4b-it -> free APIs -> Kaggle/TPU/Colab -> local
+  verifier     : Flash-Lite x4 -> gemma-4-31b-it -> gemma-4-26b-a4b-it -> free APIs -> Kaggle/TPU/Colab -> local
+  burst        : Kaggle GPU -> Kaggle TPU -> Colab
 
 Daily counters reset at midnight Pacific (17:00 KST). Everything local is
 optional: with only a Gemini key the gateway still works. The orchestrator
@@ -911,7 +911,6 @@ SYNC_MAP = {
     "basalt": ("basalt", {"qwen4-35b-a3b": "qwen4-35b-a3b"}),
     "kaggle-qwen4": ("kaggle-qwen4", {"qwen4-35b-a3b": "qwen4-35b-a3b"}),
     "colab-inkling": ("colab-inkling", {"inkling-2-mini": "inkling-2-mini"}),
-    "deepseek-web": ("deepseek-web", {"deepseek-chat": "deepseek-chat", "deepseek-expert": "deepseek-expert"}),
 }
 
 POOL_PROVIDER = {
@@ -928,13 +927,13 @@ POOL_PROVIDER = {
         },
         "worker": {
             "modelID": "worker",
-            "name": "Pool Worker (Gemma -> local -> Kaggle/TPU/Colab -> DeepSeek web)",
+            "name": "Pool Worker (Gemma -> free APIs -> Kaggle/TPU/Colab -> local)",
             "capabilities": {"tools": True, "input": ["text", "image"], "output": ["text"], "reasoning": {"supported": False}},
             "limit": {"context": 262144, "input": 262144, "output": 8192},
         },
         "verifier": {
             "modelID": "verifier",
-            "name": "Pool Verifier (Flash-Lite -> Gemma -> local -> DeepSeek web)",
+            "name": "Pool Verifier (Flash-Lite -> Gemma -> free APIs -> Kaggle/TPU/Colab -> local)",
             "capabilities": {"tools": True, "input": ["text", "image"], "output": ["text"], "reasoning": {"supported": False}},
             "limit": {"context": 1048576, "input": 1048576, "output": 32768},
         },
@@ -946,7 +945,7 @@ POOL_PROVIDER = {
         },
         "burst": {
             "modelID": "burst",
-            "name": "Pool Burst (Kaggle GPU -> Kaggle TPU -> Colab -> DeepSeek web)",
+            "name": "Pool Burst (Kaggle GPU -> Kaggle TPU -> Colab)",
             "capabilities": {"tools": True, "input": ["text"], "output": ["text"], "reasoning": {"supported": False}},
             "limit": {"context": 262144, "input": 262144, "output": 8192},
         },
@@ -964,7 +963,7 @@ steps: 40
 당신은 멀티 에이전트 시스템의 오케스트레이터다. 모델 호출은 pool 게이트웨이가 담당하므로
 당신은 작업을 분해하고, 적절한 하위 에이전트에게 맡기고, 결과를 검증해 통합하는 데 집중한다.
 
-- 대량/병렬 작업: `pool-worker` (Gemma -> 로컬 -> Kaggle/TPU/Colab -> DeepSeek 웹)
+- 대량/병렬 작업: `pool-worker` (Gemma -> 무료 API -> Kaggle/TPU/Colab -> 로컬)
 - 추가 버스트 자원이 꼭 필요할 때: `pool-burst` (Kaggle GPU -> TPU -> Colab)
 - 독립 검증/심판: `pool-verifier` (Flash-Lite -> Gemma -> 로컬)
 
@@ -976,7 +975,7 @@ steps: 40
 4. 비밀키, 터널 URL, 토큰을 출력에 남기지 않는다.
 """,
     "pool-worker.md": """---
-description: 대용량 무료 워커 - Gemma, 로컬 언어모델, Kaggle/TPU/Colab, DeepSeek 웹 순 폴백
+description: 대용량 무료 워커 - Gemma, 무료 API, 로컬 언어모델, Kaggle/TPU/Colab 순 폴백
 mode: subagent
 model: pool/worker
 steps: 8
@@ -1020,7 +1019,7 @@ steps: 10
 간결하고 정확하게 답하고, 근거가 없으면 모른다고 말한다.
 """,
     "pool-burst.md": """---
-description: 버스트 워커 - Kaggle GPU, Kaggle TPU, Colab, DeepSeek 웹 순으로 쓰는 대량/장문 작업
+description: 버스트 워커 - Kaggle GPU, Kaggle TPU, Colab 순으로 쓰는 대량/장문 작업
 mode: subagent
 model: pool/burst
 steps: 8

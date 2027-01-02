@@ -7,7 +7,7 @@
                        -> update OpenCode provider (kaggle-qwen4)
   4 Colab              create T4 session -> upload runner -> launch Strata 256K
                        -> poll PUBLIC_URL/API_KEY -> update OpenCode (colab-inkling)
-  5 DeepSeek           open web chat + probe API (if key present)
+  5 DeepSeek           probe paid API (if key present)
   6 Local AI           generate launch-<engine>.ps1 (PID kill -> start -> weights
                        loaded -> dashboard) and run it, poll /v1/models
 
@@ -166,12 +166,9 @@ def phase_colab(fh, wait_min):
 
 def phase_deepseek(fh, no_browser):
     log("== 5 · DeepSeek ==", fh)
-    if not no_browser:
-        webbrowser.open(hub.DEEPSEEK_WEB)
-        log("DeepSeek web chat opened in browser.", fh)
     key = hub.read_key("deepseek")
     if not key:
-        log("DeepSeek API: key missing (~/.config/opencode/deepseek.key) — web chat only.", fh)
+        log("DeepSeek API: key missing (~/.config/opencode/deepseek.key) — paid key required.", fh)
         return False
     ok, info = hub.probe_chat(hub.DEEPSEEK_BASE, key, "deepseek-chat")
     log(f"DeepSeek API deepseek-chat: {'OK' if ok else 'FAIL'} ({info})", fh)

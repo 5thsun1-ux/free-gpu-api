@@ -20,8 +20,7 @@ Kaggle の無料 T4 GPU 上で **Qwen4-35B-A3B**（MoE）を **Strata** エン�
 3. **Groq（無料）** — [docs/RUN_GROQ.md](docs/RUN_GROQ.md)
 4. **OpenRouter（無料モデル）** — [docs/RUN_OPENROUTER.md](docs/RUN_OPENROUTER.md)
 5. **Cloudflare Workers AI（無料）** — [docs/RUN_CLOUDFLARE.md](docs/RUN_CLOUDFLARE.md)
-6. **DeepSeek（Web チャット API バイパス）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
-7. **EXAONE（無料 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
+6. **EXAONE（無料 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
 
 ### 借用シリーズ（無料レンタル GPU/TPU）
 
@@ -48,13 +47,11 @@ Kaggle の無料 T4 GPU 上で **Qwen4-35B-A3B**（MoE）を **Strata** エン�
 選ばせ、または全部を選べるように**尋ねてから、選ばれたものだけ設定します：
 
 > 「このリポジトリには 1. Gemini（無料API） 2. EXAONE（無料API） 3. Kaggle（無料レンタルGPU）
-> 4. Colab（無料レンタルGPU） 5. DeepSeek（チャットAPI迂回） 6. ローカル言語モデル設定
 > 7. ローカル画像モデル設定 8. ローカル動画モデル設定 9. ローカル音声モデル設定
 > 10. ローカル音楽モデル設定 11. ワンクリック・ランチャー が収録されています。何を設定しますか？番号を選ぶか、'全部'を選んでください。」
 
 エージェントの規則：**一度に1つずつ**設定し、自動化できるものは自動化し、残りは
 リンク先のガイドに従ってユーザー 몫（APIキー・OAuth・アカウント）を報告します。
-DeepSeekのウェブチャットAPI迂回は**専用アカウントのみ**使用します（ブロックの危険性あり）。
 キー・トークンはコミットしません。
 無料API（Geminiなど）はモデルごとの**RPM・TPM・RPDの仕様内**でのみ呼び出し、429の場合は案内された再試行時間だけ待ってから別モデルへ切り替えます。
 

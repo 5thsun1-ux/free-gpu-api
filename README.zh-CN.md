@@ -20,8 +20,7 @@
 3. **Groq（免费）** — [docs/RUN_GROQ.md](docs/RUN_GROQ.md)
 4. **OpenRouter（免费模型）** — [docs/RUN_OPENROUTER.md](docs/RUN_OPENROUTER.md)
 5. **Cloudflare Workers AI（免费）** — [docs/RUN_CLOUDFLARE.md](docs/RUN_CLOUDFLARE.md)
-6. **DeepSeek（网页聊天 API 绕行）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
-7. **EXAONE（免费 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
+6. **EXAONE（免费 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
 
 ### 租赁系列（免费租赁 GPU/TPU）
 
@@ -47,12 +46,10 @@
 代理（如 OpenCode）收到本仓库时，应**先询问要设置哪些，或选择全部**，再只设置选中的项目：
 
 > 「本仓库收录了 1. Gemini（免费 API） 2. EXAONE（免费 API） 3. Kaggle（免费租用 GPU）
-> 4. Colab（免费租用 GPU） 5. DeepSeek（聊天 API 绕道） 6. 本地语言模型设置
 > 7. 本地图像模型设置 8. 本地视频模型设置 9. 本地语音模型设置
 > 10. 本地音乐模型设置 11. 一键启动器。请问要设置哪些？请选择编号，或选择『全部』。」
 
 代理规则：**一次只设置一项**；能自动化的自动执行，其余按链接指南执行，并报告需要用户处理的部分（API 密钥、OAuth、账号）。
-DeepSeek 网页聊天 API 绕道必须使用**专用账号**（有封锁风险）。不要提交密钥或令牌。
 免费 API（Gemini 等）仅在模型各自的 **RPM、TPM、RPD 规格内**调用；遇到 429 时先等待提示的重试时间，再切换其他模型。
 
 > **256K 上下文（Kaggle + Colab）：** 内核默认 --context 256k，并附 Colab 脚本。完整指南见 [docs/SETUP_256K.md](docs/SETUP_256K.md)（含内存规划、基准与使用条款注意事项）。下方 Kaggle 步骤仍然适用，现以 256K 运行。

@@ -9,7 +9,7 @@ Features
   model selection, live probe.
 * Kaggle / Colab: wait & connection notifications, quota / session time,
   engine & model selection (paste a kernel / GitHub URL to pick), API output.
-* DeepSeek: API output (api.deepseek.com), web chat maintenance, blocking notice.
+* DeepSeek: paid API only (api.deepseek.com).
 * API output panel: endpoint, masked key, curl + OpenCode JSON snippets, copy buttons.
 
 Run:  .\\.venv\\Scripts\\python.exe free_api_hub.py   (or free_api_hub.bat)
@@ -38,7 +38,6 @@ COLAB_EXE = BASE / ".venv-colab" / "Scripts" / "colab.exe"
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 EXAONE_BASE = "https://api.exaone.ai/v1"
 DEEPSEEK_BASE = "https://api.deepseek.com/v1"
-DEEPSEEK_WEB = "https://chat.deepseek.com/"
 GROQ_BASE = "https://api.groq.com/openai/v1"
 NVIDIA_BASE = "https://integrate.api.nvidia.com/v1"
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
@@ -139,14 +138,7 @@ ENGINE_URLS = {
     "nixcat-dev/adamant": "adamant",
 }
 
-DEEPSEEK_NOTICE = """딥시크 웹 채팅 차단 안내 (DeepSeek blocking notice)
 
-- 딥시크 웹 채팅(chat.deepseek.com)은 국가·네트워크·DNS 정책에 따라 접속이 차단되는 경우가 있다.
-  접속 실패는 키/설정 문제가 아니라 네트워크 차단일 수 있다.
-- 웹이 안 되면: 1) VPN/프록시로 우회, 2) 아래 '딥시크 API' 키로 API 경로 사용,
-  3) 그 외에는 위 우선순위(제미나이 → 엑사원 → Kaggle → Colab) 중 살아있는 제공자로 전환하라.
-- 웹 채팅은 유지 기능(열기/접속 확인)만 제공하며, API 키와 무관하다.
-- 딥시크 API(api.deepseek.com)는 유료 키가 필요하다. 무료 등급은 웹 채팅뿐이다."""
 
 
 # ---------------------------------------------------------------- helpers
@@ -761,7 +753,7 @@ class Hub(tk.Tk):
 
     # -- 5. DeepSeek ----------------------------------------------------
     def _build_deepseek(self):
-        f = self.section("5 · DeepSeek (웹 채팅 / API)", "API 출력 + 웹 채팅 유지 + 차단 안내. 웹은 무료, API는 유료 키 필요.")
+        f = self.section("5 · DeepSeek (유료 API)", "API 출력만. 무료 DeepSeek은 OpenCode deepseek-v4.1-flash-free.")
         self.d_status = ttk.Label(f, text="● 미검사", foreground="#b45309")
         self.d_status.pack(anchor="w")
         self.d_model = ttk.Combobox(f, values=[a for a, _ in DEEPSEEK_MODELS], width=20, state="readonly")
@@ -775,14 +767,8 @@ class Hub(tk.Tk):
             ttk.Button(f, text="API 테스트", command=lambda: self.thread(self.test_deepseek_api)),
         ])
         self.row(f, [
-            ttk.Label(f, text=f"API: {DEEPSEEK_BASE}"),
-            ttk.Button(f, text="웹 채팅 열기", command=lambda: webbrowser.open(DEEPSEEK_WEB)),
-            ttk.Button(f, text="웹 접속 확인", command=lambda: self.thread(self.test_deepseek_web)),
+            ttk.Label(f, text=f"API: {DEEPSEEK_BASE} (유료 키 필요)"),
         ])
-        note = tk.Text(f, height=6, wrap="word", font=("", 9))
-        note.insert("1.0", DEEPSEEK_NOTICE)
-        note.configure(state="disabled")
-        note.pack(fill=tk.X, pady=4)
 
     def test_deepseek_api(self):
         model_id = dict(DEEPSEEK_MODELS).get(self.d_model.get(), self.d_model.get())
@@ -795,16 +781,6 @@ class Hub(tk.Tk):
         ok, info = probe_chat(DEEPSEEK_BASE, key, model_id)
         self.set_status(self.d_status, ok, f"API {model_id} — {info}")
         self.log(f"DeepSeek API {model_id}: {'OK' if ok else 'FAIL'} ({info})")
-
-    def test_deepseek_web(self):
-        try:
-            req = urllib.request.Request(DEEPSEEK_WEB, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                ok, info = r.status in (200, 301, 302, 303, 307), f"HTTP {r.status}"
-        except Exception as e:  # noqa: BLE001
-            ok, info = False, f"{type(e).__name__}: {e} (차단/네트워크 의심 — 안내문 참고)"
-        self.set_status(self.d_status, ok, f"웹 채팅 {DEEPSEEK_WEB} — {info}")
-        self.log(f"DeepSeek web: {'OK' if ok else 'FAIL'} ({info})")
 
     # -- 6. Local AI one-click launcher (local-ai guide, Chapter 7) -----
     def _local_providers(self):
@@ -1077,7 +1053,7 @@ class Hub(tk.Tk):
                 steps.append(("5 DeepSeek API", dict(DEEPSEEK_MODELS).get(self.d_model.get(), "deepseek-chat") if ok else None))
             else:
                 steps.append(("5 DeepSeek API", None))
-                self.log("5 DeepSeek API: 키 없음 (웹 채팅만 사용 가능)")
+                self.log("5 DeepSeek API: 키 없음 (유료 키 필요)")
             for label, model in steps:
                 if model:
                     self.active = f"{label} / {model}"
@@ -1085,8 +1061,8 @@ class Hub(tk.Tk):
                     self.log(f"ACTIVE 선택: {self.active}")
                     return
             self.active = None
-            self.active_label.config(text="ACTIVE: 없음 (웹 딥시크만 확인)")
-            self.log("ACTIVE 없음 — DeepSeek 웹 채팅 접속 확인을 권장합니다.")
+            self.active_label.config(text="ACTIVE: 없음")
+            self.log("ACTIVE 없음 — 무료 API 섹션 중 하나를 확인하세요.")
 
         self.thread(work)
 

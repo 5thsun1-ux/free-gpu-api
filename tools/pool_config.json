@@ -204,28 +204,6 @@
       },
       "fromProvider": "colab-inkling"
     },
-    "deepseek-web": {
-      "kind": "cloud",
-      "baseURL": "",
-      "apiKey": "",
-      "models": {
-        "deepseek-chat": {
-          "id": "deepseek-chat",
-          "rpm": 0,
-          "tpm": 0,
-          "rpd": 0,
-          "timeout": 120
-        },
-        "deepseek-expert": {
-          "id": "deepseek-expert",
-          "rpm": 0,
-          "tpm": 0,
-          "rpd": 0,
-          "timeout": 180
-        }
-      },
-      "fromProvider": "deepseek-web"
-    },
     "groq": {
       "kind": "cloud",
       "baseURL": "https://api.groq.com/openai/v1",
@@ -446,7 +424,7 @@
       ]
     },
     "worker": {
-      "description": "Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web",
+      "description": "Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Kaggle GPU -> Kaggle TPU -> Colab -> local",
       "chain": [
         "gemini/gemini-flash-lite-latest",
         "gemini/gemini-3.1-flash-lite",
@@ -479,13 +457,11 @@
         "kaggle-tpu/muse-glimmer",
         "colab-inkling/inkling-2-mini",
         "amperite/qwen4-35b-a3b",
-        "basalt/qwen4-35b-a3b",
-        "deepseek-web/deepseek-chat",
-        "deepseek-web/deepseek-expert"
+        "basalt/qwen4-35b-a3b"
       ]
     },
     "verifier": {
-      "description": "Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web (OpenCode DeepSeek sits outside the gateway)",
+      "description": "Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Kaggle GPU -> Kaggle TPU -> Colab -> local (OpenCode DeepSeek sits outside the gateway)",
       "chain": [
         "gemini/gemini-flash-lite-latest",
         "gemini/gemini-3.1-flash-lite",
@@ -518,18 +494,15 @@
         "kaggle-tpu/muse-glimmer",
         "colab-inkling/inkling-2-mini",
         "amperite/qwen4-35b-a3b",
-        "basalt/qwen4-35b-a3b",
-        "deepseek-web/deepseek-chat"
+        "basalt/qwen4-35b-a3b"
       ]
     },
     "burst": {
-      "description": "Explicit burst capacity: Kaggle GPU -> Kaggle TPU -> Colab -> DeepSeek web",
+      "description": "Explicit burst capacity: Kaggle GPU -> Kaggle TPU -> Colab",
       "chain": [
         "kaggle-qwen4/qwen4-35b-a3b",
         "kaggle-tpu/muse-glimmer",
-        "colab-inkling/inkling-2-mini",
-        "deepseek-web/deepseek-chat",
-        "deepseek-web/deepseek-expert"
+        "colab-inkling/inkling-2-mini"
       ]
     },
     "quick": {

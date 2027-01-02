@@ -27,7 +27,6 @@ Organized 2027-01-02. `RUN_*` files are the canonical how-to guides;
 | [RUN_OPENROUTER.md](RUN_OPENROUTER.md) | OpenRouter: `:free` models, ZDR, decisions endpoint |
 | [RUN_CLOUDFLARE.md](RUN_CLOUDFLARE.md) | Cloudflare Workers AI: account ID, free allocation |
 | [RUN_EXAONE.md](RUN_EXAONE.md) | EXAONE: free key, provider |
-| [DEEPSEEK.md](DEEPSEEK.md) | DeepSeek web chat bypass + paid API |
 
 ## Rental series (free rented GPU/TPU)
 

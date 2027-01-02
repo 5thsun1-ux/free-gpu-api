@@ -13,7 +13,6 @@ colab-output/
 *.log
 pool-gateway.out
 pool-gateway.err
-ds-free-api.log
 kernel-push/
 pool_state.json
 pool-dashboard-shortcut.ps1

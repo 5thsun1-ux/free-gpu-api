@@ -128,10 +128,11 @@ STRINGS = {
                     "ja": "無料レンタル TPU v5e-8（別プール：20h/週、セッション最大 9h）。Persona 認証必須。言語モデル専用 — CUDA メディアなし。",
                     "zh-CN": "免费租赁 TPU v5e-8（独立配额：20 小时/周，会话最长 9 小时）。需 Persona 验证。仅语言模型 — 无 CUDA 媒体。",
                     "zh-TW": "免費租賃 TPU v5e-8（獨立配額：20 小時/週，會話最長 9 小時）。需 Persona 認證。僅語言模型 — 無 CUDA 媒體。"},
-    "deepseek_feature": {"en": "Free = web chat only (dedicated account). Paid API key needed for api.deepseek.com.",
-                         "ko": "무료는 웹 채팅만(전용 계정). api.deepseek.com은 유료 키 필요.",
-                         "ja": "無料は Web チャットのみ（専用アカウント）。api.deepseek.com は有料キー必須。",
-                         "zh-CN": "免费仅限网页聊天（专用帐户）。api.deepseek.com 需要付费密钥。", "zh-TW": "免費僅限網頁聊天（專用帳戶）。api.deepseek.com 需要付費金鑰。"},
+    "deepseek_feature": {"en": "Paid API key only (api.deepseek.com). Free DeepSeek in this pool: OpenCode deepseek-v4.1-flash-free.",
+                         "ko": "유료 키만 (api.deepseek.com). 이 풀의 무료 DeepSeek은 OpenCode deepseek-v4.1-flash-free.",
+                         "ja": "有料キーのみ（api.deepseek.com）。このプールの無料 DeepSeek は OpenCode deepseek-v4.1-flash-free。",
+                         "zh-CN": "仅付费密钥（api.deepseek.com）。本池免费 DeepSeek 为 OpenCode deepseek-v4.1-flash-free。",
+                         "zh-TW": "僅付費金鑰（api.deepseek.com）。本池免費 DeepSeek 為 OpenCode deepseek-v4.1-flash-free。"},
     "local_feature": {"en": "No quota, runs on this PC. One engine at a time; switching restarts the server.",
                       "ko": "쿼터 없음, 이 PC에서 실행. 엔진은 한 번에 하나, 전환 시 서버 재시작.",
                       "ja": "クォータなし、この PC で実行。同時に1エンジン、切替で再起動。",
@@ -1264,31 +1265,30 @@ class Buttons(tk.Tk):
         self.c_status.config(text=f"업로드 {'완료' if 'launched pid' in out else '확인 필요'} — {fam} / {mdl} ({out.strip().splitlines()[-1] if out.strip() else ''})",
                              foreground="#1a7f37" if "launched pid" in out else "#b45309")
 
-    # -- 5. DeepSeek ----------------------------------------------------
+    # -- 10. DeepSeek (paid API only) -------------------------------------
     def _deepseek(self):
         p = self.header_row("deepseek", self.t("deepseek_title"), [
-            ("채팅 연결", lambda: webbrowser.open(hub.DEEPSEEK_WEB)),
             ("연결 테스트", lambda: self.thread(self.deepseek_test)),
         ])
-        ttk.Label(p, text=self.t("deepseek_feature"), wraplength=760, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
-        ttk.Label(p, text="모델 선택:").grid(row=0, column=0, sticky="w", pady=3)
+        ttk.Label(p, text=self.t("deepseek_feature"), wraplength=760, foreground="#555").grid(
+            row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text="모델:").grid(row=1, column=0, sticky="w", pady=3)
         self.d_model = ttk.Combobox(p, values=[a for a, _ in hub.DEEPSEEK_MODELS], width=22, state="readonly")
         self.d_model.set("deepseek-chat")
-        self.d_model.grid(row=0, column=1, sticky="ew", padx=(4, 10), pady=3)
-        ttk.Label(p, text="API 키:").grid(row=0, column=2, sticky="w", pady=3)
+        self.d_model.grid(row=1, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Label(p, text="API Key:").grid(row=1, column=2, sticky="w", pady=3)
         self.d_key = ttk.Entry(p, show="*")
-        self.d_key.grid(row=0, column=3, sticky="ew", padx=(4, 8), pady=3)
-        ttk.Button(p, text="저장", command=lambda: self._save_simple("deepseek", self.d_key, self.d_status)).grid(row=0, column=4, sticky="w", pady=3)
-        ttk.Label(p, text="API 주소:").grid(row=1, column=0, sticky="w", pady=3)
-        ttk.Label(p, text=f"{hub.DEEPSEEK_BASE}  (유료 키 필요 — 무료는 웹 채팅)", foreground="#555").grid(row=1, column=1, columnspan=2, sticky="w", padx=(4, 10), pady=3)
-        ttk.Button(p, text="API 키 출력 (복사)", command=lambda: self.copy(self.d_key.get().strip() or hub.read_key("deepseek"), "DeepSeek API 키")).grid(row=1, column=3, sticky="w", pady=3)
-        ttk.Button(p, text="웹 접속 확인", command=lambda: self.thread(self.deepseek_web_check)).grid(row=1, column=4, sticky="w", pady=3)
+        self.d_key.grid(row=1, column=3, sticky="ew", padx=(4, 8), pady=3)
+        ttk.Button(p, text="저장", command=lambda: self._save_simple("deepseek", self.d_key, self.d_status)).grid(
+            row=1, column=4, sticky="w", pady=3)
+        ttk.Label(p, text="API 주소:").grid(row=2, column=0, sticky="w", pady=3)
+        ttk.Label(p, text=f"{hub.DEEPSEEK_BASE}  (유료 키 필요)", foreground="#555").grid(
+            row=2, column=1, columnspan=2, sticky="w", padx=(4, 10), pady=3)
+        ttk.Button(p, text="API 키 출력 (복사)",
+                   command=lambda: self.copy(self.d_key.get().strip() or hub.read_key("deepseek"), "DeepSeek API 키")).grid(
+            row=2, column=3, sticky="w", pady=3)
         p.columnconfigure(1, weight=1)
         p.columnconfigure(3, weight=1)
-        note = tk.Text(p, height=5, wrap="word", font=("", 9))
-        note.insert("1.0", hub.DEEPSEEK_NOTICE)
-        note.configure(state="disabled")
-        note.grid(row=2, column=0, columnspan=5, sticky="ew", pady=4)
         self.d_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
         self.d_status.grid(row=3, column=0, columnspan=5, sticky="w", pady=(4, 0))
 
@@ -1311,16 +1311,6 @@ class Buttons(tk.Tk):
                              foreground="#1a7f37" if ok else "#c0392b")
         if ok:
             self.set_active("deepseek", f"DeepSeek API {mid}")
-
-    def deepseek_web_check(self):
-        try:
-            req = urllib.request.Request(hub.DEEPSEEK_WEB, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                ok, info = r.status in (200, 301, 302, 303, 307), f"HTTP {r.status}"
-        except Exception as e:  # noqa: BLE001
-            ok, info = False, f"{type(e).__name__}: {e} (차단/네트워크 의심 — 안내문 참고)"
-        self.d_status.config(text=f"웹 채팅 {hub.DEEPSEEK_WEB} — {'접속 가능' if ok else '접속 실패'} ({info})",
-                             foreground="#1a7f37" if ok else "#c0392b")
 
     # -- 6. Local AI ----------------------------------------------------
     def _local(self):
