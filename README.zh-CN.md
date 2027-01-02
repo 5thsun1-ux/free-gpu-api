@@ -8,20 +8,39 @@
 的完整操作手册。实测结果（2026-12-26）：**约 68 tok/s**，首个 token 0.5–1.3 秒。
 
 
-## 📋 本仓库收录以下设置方法
+## 📋 本仓库包含的内容
+
+本仓库按 4 个系列组织。每个 API 系列的指南在开头都写明
+**数据条件（提示词训练 / 保留）**和 **OpenCode 的数据条件**。
+
+### 免费 API 系列
 
 1. **Gemini（免费 API）** — [docs/RUN_GEMINI.md](docs/RUN_GEMINI.md)
-2. **EXAONE（免费 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
-3. **Kaggle（免费租用 GPU）** — [本文档](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
-4. **Colab（免费租用 GPU）** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
-5. **DeepSeek（聊天 API 绕道）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
-6. **本地语言模型设置** — [local-ai/LOCAL_AI_AGENT_GUIDE.zh-CN.md](local-ai/LOCAL_AI_AGENT_GUIDE.zh-CN.md)
-7. **本地图像模型设置** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
-8. **本地视频模型设置** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
-9. **本地语音模型设置** — [universal-guides/tts.md](universal-guides/tts.md)
-10. **本地音乐模型设置** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
-11. **一键启动器**
-12. **Kaggle TPU v5e-8（免费租用 TPU）** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py`（按钮 GUI 1–6） · `tools/launch_all.py`（按优先级一次启动全部六项）
+2. **NVIDIA NIM（免费开发者）** — [docs/RUN_NVIDIA.md](docs/RUN_NVIDIA.md)
+3. **Groq（免费）** — [docs/RUN_GROQ.md](docs/RUN_GROQ.md)
+4. **OpenRouter（免费模型）** — [docs/RUN_OPENROUTER.md](docs/RUN_OPENROUTER.md)
+5. **Cloudflare Workers AI（免费）** — [docs/RUN_CLOUDFLARE.md](docs/RUN_CLOUDFLARE.md)
+6. **DeepSeek（网页聊天 API 绕行）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
+7. **EXAONE（免费 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
+
+### 租赁系列（免费租赁 GPU/TPU）
+
+1. **Kaggle（免费租赁 GPU）** — [README（本文件）](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
+2. **Kaggle TPU v5e-8（免费租赁 TPU）** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/`
+3. **Colab（免费租赁 GPU）** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
+
+### 模型自动配置系列（本地）
+
+1. **语言模型** — [local-ai/LOCAL_AI_AGENT_GUIDE.zh-CN.md](local-ai/LOCAL_AI_AGENT_GUIDE.zh-CN.md)
+2. **图像模型** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
+3. **视频模型** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
+4. **语音模型** — [universal-guides/tts.md](universal-guides/tts.md)
+5. **音乐模型** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+
+### 自动运行启动器系列
+
+1. **一键启动器** — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py` · `tools/launch_all.py`
+2. **编排启动器（Pool Gateway + GUI）** — [docs/POOL_GATEWAY.md](docs/POOL_GATEWAY.md) · [docs/MULTI_AGENT_PLAN.ko.md](docs/MULTI_AGENT_PLAN.ko.md) · `tools/pool_gateway.py` · `tools/pool_dashboard.py` · `tools/pool_config.json` · `examples/test_google_set.mjs`
 
 ### 🤖 将本仓库交给代理时
 

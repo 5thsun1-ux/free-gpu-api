@@ -8,20 +8,39 @@ Kaggle 무료 T4 GPU에서 **Strata** 엔진으로 **Qwen4-35B-A3B**(MoE)를 서
 검증 결과(2026-12-26): **약 68 tok/s**, 첫 토큰 0.5–1.3초.
 
 
-## 📋 이 저장소에는 아래의 설정방법이 저장 되어 있다
+## 📋 이 저장소에 들어 있는 것
+
+이 저장소는 4개 계열로 구성되어 있다. 모든 API 계열 지시서는 맨 앞에
+**데이터 조건(프롬프트 학습 / 보존)**과 **OpenCode 데이터 조건**을 적는다.
+
+### 무료 API 계열
 
 1. **제미니(무료 API)** — [docs/RUN_GEMINI.ko.md](docs/RUN_GEMINI.ko.md)
-2. **엑사원(무료 API)** — [docs/RUN_EXAONE.ko.md](docs/RUN_EXAONE.ko.md)
-3. **Kaggle(무료 임대 GPU)** — [이 문서](#2-초기-설정-한-번) · [docs/INSTALL_AND_USE_256K.ko.md](docs/INSTALL_AND_USE_256K.ko.md)
-4. **Colab(무료 임대 GPU)** — [docs/RUN_COLAB.ko.md](docs/RUN_COLAB.ko.md)
-5. **딥시크(채팅 API 우회)** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.ko.md](docs/DEEPSEEK.ko.md)
-6. **로컬 언어모델 세팅** — [local-ai/LOCAL_AI_AGENT_GUIDE.ko.md](local-ai/LOCAL_AI_AGENT_GUIDE.ko.md)
-7. **로컬 그림모델 세팅** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
-8. **로컬 영상모델 세팅** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
-9. **로컬 음성모델 세팅** — [universal-guides/tts.md](universal-guides/tts.md)
-10. **로컬 음악모델 세팅** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
-11. **원클릭 런처**
-12. **Kaggle TPU v5e-8 (무료 임대 TPU)** — [docs/KAGGLE_TPU.ko.md](docs/KAGGLE_TPU.ko.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.ko.md](docs/LAUNCHER.ko.md) · `tools/api_buttons.py` (버튼 GUI 1–6) · `tools/launch_all.py` (우선순위 1→6 한 번에)
+2. **엔비디아 NIM(무료 개발자)** — [docs/RUN_NVIDIA.ko.md](docs/RUN_NVIDIA.ko.md)
+3. **Groq(무료)** — [docs/RUN_GROQ.ko.md](docs/RUN_GROQ.ko.md)
+4. **OpenRouter(무료 모델)** — [docs/RUN_OPENROUTER.ko.md](docs/RUN_OPENROUTER.ko.md)
+5. **Cloudflare Workers AI(무료)** — [docs/RUN_CLOUDFLARE.ko.md](docs/RUN_CLOUDFLARE.ko.md)
+6. **딥시크(웹 채팅 API 우회)** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.ko.md](docs/DEEPSEEK.ko.md)
+7. **엑사원(무료 API)** — [docs/RUN_EXAONE.ko.md](docs/RUN_EXAONE.ko.md)
+
+### 임대 계열 (무료 임대 GPU/TPU)
+
+1. **Kaggle(무료 임대 GPU)** — [README (이 파일)](#2-초기-설정-한-번) · [docs/INSTALL_AND_USE_256K.ko.md](docs/INSTALL_AND_USE_256K.ko.md)
+2. **Kaggle TPU v5e-8(무료 임대 TPU)** — [docs/KAGGLE_TPU.ko.md](docs/KAGGLE_TPU.ko.md) · `kernels/kaggle-tpu-v5e8/`
+3. **Colab(무료 임대 GPU)** — [docs/RUN_COLAB.ko.md](docs/RUN_COLAB.ko.md)
+
+### 모델 자동 세팅 계열 (로컬)
+
+1. **언어 모델** — [local-ai/LOCAL_AI_AGENT_GUIDE.ko.md](local-ai/LOCAL_AI_AGENT_GUIDE.ko.md)
+2. **이미지 모델** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
+3. **동영상 모델** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
+4. **음성 모델** — [universal-guides/tts.md](universal-guides/tts.md)
+5. **음악 모델** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+
+### 자동실행 런처 계열
+
+1. **원클릭 런처** — [docs/LAUNCHER.ko.md](docs/LAUNCHER.ko.md) · `tools/api_buttons.py` · `tools/launch_all.py`
+2. **오케스트레이션 런처(Pool Gateway + GUI)** — [docs/POOL_GATEWAY.ko.md](docs/POOL_GATEWAY.ko.md) · [docs/MULTI_AGENT_PLAN.ko.md](docs/MULTI_AGENT_PLAN.ko.md) · `tools/pool_gateway.py` · `tools/pool_dashboard.py` · `tools/pool_config.json` · `examples/test_google_set.mjs`
 
 ### 🤖 에이전트에게 이 저장소를 주면
 

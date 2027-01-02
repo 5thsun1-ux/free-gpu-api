@@ -8,20 +8,39 @@ Kaggle の無料 T4 GPU 上で **Qwen4-35B-A3B**（MoE）を **Strata** エン�
 ための完全手順書です。検証結果（2026-12-26）：**約 68 tok/s**、初回トークン 0.5–1.3 秒。
 
 
-## 📋 このリポジトリに収録されている設定方法
+## 📋 このリポジトリに含まれるもの
 
-1. **Gemini（無料API）** — [docs/RUN_GEMINI.md](docs/RUN_GEMINI.md)
-2. **EXAONE（無料API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
-3. **Kaggle（無料レンタルGPU）** — [この文書](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
-4. **Colab（無料レンタルGPU）** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
-5. **DeepSeek（チャットAPI迂回）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
-6. **ローカル言語モデル設定** — [local-ai/LOCAL_AI_AGENT_GUIDE.ja.md](local-ai/LOCAL_AI_AGENT_GUIDE.ja.md)
-7. **ローカル画像モデル設定** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
-8. **ローカル動画モデル設定** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
-9. **ローカル音声モデル設定** — [universal-guides/tts.md](universal-guides/tts.md)
-10. **ローカル音楽モデル設定** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
-11. **ワンクリック・ランチャー**
-12. **Kaggle TPU v5e-8（無料レンタルTPU）** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/` — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py`（ボタンGUI 1–6） · `tools/launch_all.py`（優先順位で6つ一括）
+このリポジトリは4つのシリーズに分かれている。各 API シリーズのガイドは先頭に
+**データ条件（プロンプトの学習 / 保全）**と **OpenCode のデータ条件**を記載する。
+
+### 無料 API シリーズ
+
+1. **Gemini（無料 API）** — [docs/RUN_GEMINI.md](docs/RUN_GEMINI.md)
+2. **NVIDIA NIM（無料デベロッパー）** — [docs/RUN_NVIDIA.md](docs/RUN_NVIDIA.md)
+3. **Groq（無料）** — [docs/RUN_GROQ.md](docs/RUN_GROQ.md)
+4. **OpenRouter（無料モデル）** — [docs/RUN_OPENROUTER.md](docs/RUN_OPENROUTER.md)
+5. **Cloudflare Workers AI（無料）** — [docs/RUN_CLOUDFLARE.md](docs/RUN_CLOUDFLARE.md)
+6. **DeepSeek（Web チャット API バイパス）** — [5thsun1-ux/ds-free-api](https://github.com/5thsun1-ux/ds-free-api) · [docs/DEEPSEEK.md](docs/DEEPSEEK.md)
+7. **EXAONE（無料 API）** — [docs/RUN_EXAONE.md](docs/RUN_EXAONE.md)
+
+### 借用シリーズ（無料レンタル GPU/TPU）
+
+1. **Kaggle（無料レンタル GPU）** — [README（このファイル）](#2-initial-setup-once) · [docs/INSTALL_AND_USE_256K.md](docs/INSTALL_AND_USE_256K.md)
+2. **Kaggle TPU v5e-8（無料レンタル TPU）** — [docs/KAGGLE_TPU.md](docs/KAGGLE_TPU.md) · `kernels/kaggle-tpu-v5e8/`
+3. **Colab（無料レンタル GPU）** — [docs/RUN_COLAB.md](docs/RUN_COLAB.md)
+
+### モデル自動セットアップシリーズ（ローカル）
+
+1. **言語モデル** — [local-ai/LOCAL_AI_AGENT_GUIDE.ja.md](local-ai/LOCAL_AI_AGENT_GUIDE.ja.md)
+2. **画像モデル** — [universal-guides/image-studio.md](universal-guides/image-studio.md)
+3. **動画モデル** — [universal-guides/video-studio.md](universal-guides/video-studio.md)
+4. **音声モデル** — [universal-guides/tts.md](universal-guides/tts.md)
+5. **音楽モデル** — [universal-guides/ace-music.md](universal-guides/ace-music.md)
+
+### 自動実行ランチャーシリーズ
+
+1. **ワンクリックランチャー** — [docs/LAUNCHER.md](docs/LAUNCHER.md) · `tools/api_buttons.py` · `tools/launch_all.py`
+2. **オーケストレーションランチャー（Pool Gateway + GUI）** — [docs/POOL_GATEWAY.md](docs/POOL_GATEWAY.md) · [docs/MULTI_AGENT_PLAN.ko.md](docs/MULTI_AGENT_PLAN.ko.md) · `tools/pool_gateway.py` · `tools/pool_dashboard.py` · `tools/pool_config.json` · `examples/test_google_set.mjs`
 
 ### 🤖 エージェントにこのリポジトリを渡す場合
 
