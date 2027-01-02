@@ -133,6 +133,111 @@ STRINGS = {
                  "ko": "아래 주소를 눌러 키 발급 창으로 이동한 뒤, 발급받은 키를 API Key 칸에 넣고 [연결 테스트] → [저장] 하세요.",
                  "ja": "下のアドレスでキー発行ページを開き、キーを API キー欄に入れて [接続テスト] → [保存] してください。",
                  "zh-CN": "点击地址打开密钥页面，粘贴密钥，然后 [连接测试] → [保存]。", "zh-TW": "點擊位址開啟金鑰頁面，貼上金鑰，然後 [連接測試] → [儲存]。"},
+    "feat_data_title": {"en": "Data conditions — prompt training / retention", "ko": "데이터 조건 — 프롬프트 학습 / 보존",
+                        "ja": "データ条件 — プロンプト学習 / 保全", "zh-CN": "数据条件 — 提示词训练 / 保留",
+                        "zh-TW": "數據條件 — 提示詞訓練 / 保留"},
+    "feat_tier_title": {"en": "Top free tiers (no card needed)", "ko": "상시 무료 티어 (카드 없이 계속 사용)",
+                        "ja": "常時無料ティア（カード不要）", "zh-CN": "常时免费层（无需信用卡）", "zh-TW": "常時免費層（無需信用卡）"},
+    "feat_training": {"en": "Training:", "ko": "프롬프트 학습:", "ja": "プロンプト学習：", "zh-CN": "提示词训练：", "zh-TW": "提示詞訓練："},
+    "feat_retention": {"en": "Retention:", "ko": "보존:", "ja": "保全：", "zh-CN": "保留：", "zh-TW": "保留："},
+    "feat_free": {"en": "Free terms:", "ko": "무료 조건의 함정:", "ja": "無料条件の落とし穴：", "zh-CN": "免费条件陷阱：", "zh-TW": "免費條件陷阱："},
+    "feat_limit": {"en": "Limit:", "ko": "한도:", "ja": "上限：", "zh-CN": "配额：", "zh-TW": "配額："},
+    "feat_feature": {"en": "Feature:", "ko": "특징:", "ja": "特徴：", "zh-CN": "特点：", "zh-TW": "特點："},
+    "feat_note": {"en": "Figures change often — confirm on each provider's official docs before relying on them.",
+                  "ko": "수치는 자주 바뀝니다 — 믿기 전에 각 제공자 공식 문서를 확인하세요.",
+                  "ja": "数値は頻繁に変わります — 頼る前に各提供者の公式ドキュメントを確認してください。",
+                  "zh-CN": "数字经常变化 — 依赖前请确认各提供者的官方文档。", "zh-TW": "數字經常變化 — 依賴前請確認各提供者的官方文件。"},
+}
+
+# Right-hand feature sidebar data, per language.
+# Data table: (company, training, retention, free-terms catch)
+# Tier table: (company, limit, feature)
+FEATURE_DATA = {
+    "en": {
+        "data": [
+            ("Groq", "None by default (all tiers)", "No retention by default (abuse logs up to 30 days)", "ZDR for all customers — cleanest"),
+            ("Cloudflare Workers AI", "None (official)", "Standard inference not retained", "10,000 Neurons/day, then hard stop"),
+            ("Mistral", "API data not used for training", "Abuse monitoring 30 days (ZDR available)", "EU data residency; free mode API 402 reports"),
+            ("NVIDIA NIM", "Some sources: usable for training", "Not retained after session (some exceptions)", "Prototyping only — production needs paid plan"),
+            ("OpenRouter", "Depends on underlying provider", "Free models may be retained", "Without ZDR, free models default to retain + train"),
+            ("Google Gemini free", "Used to improve (Unpaid Services Terms)", "Prompt logging, human review", "Core of this pool, but avoid sensitive data"),
+        ],
+        "tier": [
+            ("Google Gemini", "Flash-Lite 15 RPM / 500 RPD, Gemma 30 RPM / 14,400 RPD", "Already in pool. Most generous"),
+            ("Groq", "gpt-oss-120b/20b, Qwen3.8-27B: 30 RPM / 1,000 RPD, 8K TPM / 200K TPD", "Very fast; numbers change often — check official docs"),
+            ("NVIDIA NIM", "About 40 RPM, 80+ models (Llama, Mistral, DeepSeek-R1…)", "integrate.api.nvidia.com/v1, OpenAI format, free developer program, prototyping only"),
+            ("Cloudflare Workers AI", "10,000 Neurons/day (all models, UTC 00:00 reset)", "Llama 3.3 70B, GPT-OSS 120B, Qwen 3.8, etc."),
+            ("OpenRouter (:free)", "20 RPM / 50 RPD (1,000/day after $10+ bought)", "Free-model router, auto failover"),
+        ],
+    },
+    "ko": {
+        "data": [
+            ("Groq", "기본 없음 (전 티어)", "기본 보존 없음 (남용 로그 최대 30일)", "ZDR 전 고객 가능. 가장 깨끗함"),
+            ("Cloudflare Workers AI", "없음 (공식 명시)", "표준 추론 보존 없음", "10,000 Neurons/일 후 하드 스톱"),
+            ("Mistral", "API 데이터 학습 안 함", "오남용 모니터링 30일 (ZDR 조정 가능)", "EU 데이터 레지던시. 무료 모드 API가 402인 보고 있음"),
+            ("NVIDIA NIM", "일부 출처: 학습 사용 가능", "세션 후 미보존 (일부 예외)", "프로토타이핑 전용 — 상용 사용 금지 조항"),
+            ("OpenRouter", "하위 제공자에 따라 다름", "무료 모델은 보존/학습 가능", "ZDR 설정 안 하면 기본이 \"보존 + 학습 가능\""),
+            ("Google Gemini 무료", "학습·개선에 사용 (Unpaid Services Terms)", "프롬프트·코드 로깅, 인간 리뷰 포함", "지금 풀의 주력이나 민감 데이터엔 부적합"),
+        ],
+        "tier": [
+            ("Google Gemini", "Flash-Lite 15 RPM/500 RPD, Gemma 30 RPM/14,400 RPD", "이미 풀에 있음. 가장 넉넉함"),
+            ("Groq", "gpt-oss-120b/20b, Qwen3.8-27B 등: 30 RPM / 1,000 RPD, 8K TPM / 200K TPD", "매우 빠름. 한도 수치가 출처마다 다르게 인용되니 공식 docs 확인 필요"),
+            ("NVIDIA NIM", "약 40 RPM, 80+ 모델 (Llama, Mistral, DeepSeek-R1…)", "integrate.api.nvidia.com/v1, OpenAI 호환. 무료 개발자 프로그램 가입으로만. 프로토타이핑용"),
+            ("Cloudflare Workers AI", "10,000 Neurons/일 (전 모델 합산, UTC 00:00 리셋)", "Llama 3.3 70B, GPT-OSS 120B, Qwen 3.8 등"),
+            ("OpenRouter (:free)", "20 RPM / 50 RPD (크레딧 $10+ 구매 시 1,000/일)", "무료 모델 라우터, 자동 failover"),
+        ],
+    },
+    "ja": {
+        "data": [
+            ("Groq", "デフォルトでなし（全ティア）", "デフォルトで保持なし（濫用ログ最大30日）", "ZDR は全顧客。最もクリーン"),
+            ("Cloudflare Workers AI", "なし（公式明記）", "標準推論は保持なし", "10,000 Neurons/日でハードストップ"),
+            ("Mistral", "API データは学習に不使用", "濫用モニタリング 30日（ZDR 調整可）", "EU データレジデンシー。無料モード API が 402 の報告あり"),
+            ("NVIDIA NIM", "一部出典：学習に使用可", "セッション後非保持（一部例外）", "プロトタイピング専用 — 本番利用は有料プラン"),
+            ("OpenRouter", "下位提供者次第", "無料モデルは保持/学習あり得る", "ZDR 未設定ならデフォルトで「保持＋学習可」"),
+            ("Google Gemini 無料", "学習・改善に使用（Unpaid Services Terms）", "プロンプト・コード記録、人間レビュー含む", "プールの主力だが機密データには不向き"),
+        ],
+        "tier": [
+            ("Google Gemini", "Flash-Lite 15 RPM/500 RPD、Gemma 30 RPM/14,400 RPD", "既にプールにあり。最も手厚い"),
+            ("Groq", "gpt-oss-120b/20b、Qwen3.8-27B 等：30 RPM / 1,000 RPD、8K TPM / 200K TPD", "非常に速い。上限数値は出典で異なる — 公式 docs を確認"),
+            ("NVIDIA NIM", "約 40 RPM、80+ モデル（Llama、Mistral、DeepSeek-R1…）", "integrate.api.nvidia.com/v1、OpenAI 互換。無料開発者プログラムのみ。プロトタイプ用"),
+            ("Cloudflare Workers AI", "10,000 Neurons/日（全モデル合算、UTC 00:00 リセット）", "Llama 3.3 70B、GPT-OSS 120B、Qwen 3.8 等"),
+            ("OpenRouter (:free)", "20 RPM / 50 RPD（$10+ 購入で 1,000/日）", "無料モデルルーター、自動 failover"),
+        ],
+    },
+    "zh-CN": {
+        "data": [
+            ("Groq", "默认无（所有层级）", "默认不保留（滥用日志最长 30 天）", "ZDR 对所有客户开放 — 最干净"),
+            ("Cloudflare Workers AI", "无（官方明示）", "标准推理不保留", "10,000 Neurons/日后硬停止"),
+            ("Mistral", "API 数据不用于训练", "滥用监测 30 天（可调 ZDR）", "欧盟数据驻留；免费模式 API 曾报 402"),
+            ("NVIDIA NIM", "部分来源：可用于训练", "会话后不保留（部分例外）", "仅供原型 — 正式使用需付费计划"),
+            ("OpenRouter", "取决于底层提供者", "免费模型可能保留/训练", "未开 ZDR 时免费模型默认为“保留+可训练”"),
+            ("Google Gemini 免费", "用于学习·改进（Unpaid Services Terms）", "提示词/代码记录，含人工审核", "本池主力，但不适合敏感数据"),
+        ],
+        "tier": [
+            ("Google Gemini", "Flash-Lite 15 RPM/500 RPD，Gemma 30 RPM/14,400 RPD", "已在池中。最宽松"),
+            ("Groq", "gpt-oss-120b/20b、Qwen3.8-27B 等：30 RPM / 1,000 RPD，8K TPM / 200K TPD", "非常快；上限数字各来源不同 — 查官方 docs"),
+            ("NVIDIA NIM", "约 40 RPM，80+ 模型（Llama、Mistral、DeepSeek-R1…）", "integrate.api.nvidia.com/v1，OpenAI 兼容。免费开发者计划。仅原型"),
+            ("Cloudflare Workers AI", "10,000 Neurons/日（全模型，UTC 00:00 重置）", "Llama 3.3 70B、GPT-OSS 120B、Qwen 3.8 等"),
+            ("OpenRouter (:free)", "20 RPM / 50 RPD（买 $10+ 后 1,000/日）", "免费模型路由器，自动 failover"),
+        ],
+    },
+    "zh-TW": {
+        "data": [
+            ("Groq", "預設無（所有層級）", "預設不保留（濫用日誌最長 30 天）", "ZDR 對所有客戶開放 — 最乾淨"),
+            ("Cloudflare Workers AI", "無（官方明示）", "標準推理不保留", "10,000 Neurons/日後硬停止"),
+            ("Mistral", "API 資料不用於訓練", "濫用監控 30 天（可調 ZDR）", "歐盟資料駐留；免費模式 API 曾報 402"),
+            ("NVIDIA NIM", "部分來源：可用於訓練", "會話後不保留（部分例外）", "僅供原型 — 正式使用需付費計劃"),
+            ("OpenRouter", "取決於底層提供者", "免費模型可能保留/訓練", "未開 ZDR 時免費模型預設為「保留+可訓練」"),
+            ("Google Gemini 免費", "用於學習·改進（Unpaid Services Terms）", "提示詞/程式碼記錄，含人工審核", "本池主力，但不適合敏感資料"),
+        ],
+        "tier": [
+            ("Google Gemini", "Flash-Lite 15 RPM/500 RPD，Gemma 30 RPM/14,400 RPD", "已在池中。最寬鬆"),
+            ("Groq", "gpt-oss-120b/20b、Qwen3.8-27B 等：30 RPM / 1,000 RPD，8K TPM / 200K TPD", "非常快；上限數字各來源不同 — 查官方 docs"),
+            ("NVIDIA NIM", "約 40 RPM，80+ 模型（Llama、Mistral、DeepSeek-R1…）", "integrate.api.nvidia.com/v1，OpenAI 相容。免費開發者計劃。僅原型"),
+            ("Cloudflare Workers AI", "10,000 Neurons/日（全模型，UTC 00:00 重置）", "Llama 3.3 70B、GPT-OSS 120B、Qwen 3.8 等"),
+            ("OpenRouter (:free)", "20 RPM / 50 RPD（買 $10+ 後 1,000/日）", "免費模型路由器，自動 failover"),
+        ],
+    },
 }
 
 COLAB_MODELS = [
@@ -233,8 +338,8 @@ class Buttons(tk.Tk):
         super().__init__()
         self.lang = self._load_lang()
         self.title(self.t("title"))
-        self.geometry("1280x940")
-        self.minsize(1120, 800)
+        self.geometry("1560x960")
+        self.minsize(1280, 820)
         self.active_key = None
         self.busy = False
         self.local_port = None
@@ -293,7 +398,16 @@ class Buttons(tk.Tk):
         lang_box.pack(anchor="e", pady=(2, 0))
         lang_box.bind("<<ComboboxSelected>>",
                       lambda e: self.set_lang(LANGS[[LANG_NAMES[l] for l in LANGS].index(lang_box.get())]))
-        self._build_scroll()
+        main = ttk.Frame(self)
+        main.pack(fill=tk.BOTH, expand=True)
+        main.columnconfigure(0, weight=3)
+        main.columnconfigure(1, weight=1, minsize=430)
+        left = ttk.Frame(main)
+        left.grid(row=0, column=0, sticky="nsew", padx=(0, 4))
+        right = ttk.Frame(main)
+        right.grid(row=0, column=1, sticky="nsew")
+        self._build_scroll(left)
+        self._features_sidebar(right)
         self._gemini()
         self._nvidia()
         self._groq()
@@ -316,13 +430,13 @@ class Buttons(tk.Tk):
         bar.pack(fill=tk.X, pady=(8, 0))
         ttk.Button(bar, text=self.t("stop"), command=self.stop_all).pack(side=tk.RIGHT, padx=(6, 0))
         ttk.Button(bar, text=self.t("close"), command=self.destroy).pack(side=tk.RIGHT)
-        ttk.Label(foot, wraplength=1240, foreground="#777",
+        ttk.Label(foot, wraplength=1000, foreground="#777",
                   text="버튼 값은 측정 시점의 컨텍스트(ctx)와 프리필 / 디코드(t/s)이며 실제 환경·플랫폼·메모리 상태에 따라 달라질 수 있습니다. "
                        "무료 등급은 연결이 끊기면 다음 모델로 전환하세요. 최대 컨텍스트는 컨텍스트를 크게 쓰는 대신 가속을 끕니다. "
                        "설정이 같은 모델은 버튼 하나로 통합됩니다. 모델·설정 변경은 자동으로 서버를 재시작해 적용됩니다.").pack(anchor="w", pady=(8, 0))
 
-    def _build_scroll(self):
-        outer = ttk.Frame(self, padding=8)
+    def _build_scroll(self, parent):
+        outer = ttk.Frame(parent, padding=8)
         outer.pack(fill=tk.BOTH, expand=True)
         self.canvas = tk.Canvas(outer, highlightthickness=0)
         sb = ttk.Scrollbar(outer, orient="vertical", command=self.canvas.yview)
@@ -333,6 +447,40 @@ class Buttons(tk.Tk):
         self.canvas.configure(yscrollcommand=sb.set)
         self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb.pack(side=tk.RIGHT, fill=tk.Y)
+
+    def _features_sidebar(self, parent):
+        """Right-hand panel: data conditions + top free-tier limits (5 languages)."""
+        outer = ttk.Frame(parent, padding=8)
+        outer.pack(fill=tk.BOTH, expand=True)
+        canvas = tk.Canvas(outer, highlightthickness=0)
+        sb = ttk.Scrollbar(outer, orient="vertical", command=canvas.yview)
+        body = ttk.Frame(canvas, padding=4)
+        win = canvas.create_window((0, 0), window=body, anchor="nw")
+        body.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(win, width=e.width))
+        canvas.configure(yscrollcommand=sb.set)
+        canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        sb.pack(side=tk.RIGHT, fill=tk.Y)
+
+        def block(title, rows, kind):
+            frame = ttk.LabelFrame(body, text=title, padding=6)
+            frame.pack(fill=tk.X, pady=(0, 8))
+            for row in rows:
+                ttk.Label(frame, text=row[0], font=("", 11, "bold")).pack(anchor="w", pady=(4, 1))
+                if kind == "data":
+                    pairs = ((self.t("feat_training"), row[1]), (self.t("feat_retention"), row[2]),
+                             (self.t("feat_free"), row[3]))
+                else:
+                    pairs = ((self.t("feat_limit"), row[1]), (self.t("feat_feature"), row[2]))
+                for head, val in pairs:
+                    ttk.Label(frame, text=f"{head} {val}", wraplength=400, foreground="#333").pack(
+                        anchor="w", pady=0)
+            return frame
+
+        data = FEATURE_DATA.get(self.lang, FEATURE_DATA["en"])
+        block(self.t("feat_data_title"), data["data"], "data")
+        block(self.t("feat_tier_title"), data["tier"], "tier")
+        ttk.Label(body, text=self.t("feat_note"), wraplength=400, foreground="#777").pack(anchor="w")
 
     def header_row(self, key, title, quick):
         """Name button (expand toggle) + quick action buttons, panel below.
@@ -401,7 +549,7 @@ class Buttons(tk.Tk):
             ("모델 연결 체크", lambda: self.thread(self.gemini_check)),
         ])
         # Row 0: key URL button + note
-        ttk.Label(p, text=self.t("gemini_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("gemini_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Button(p, text=GEMINI_KEY_URL, command=lambda: webbrowser.open(GEMINI_KEY_URL)).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(p, text="아래 주소를 눌러 키 발급 창으로 이동한 뒤, 발급받은 키를 API Key 칸에 넣고 [연결 테스트] → [저장] 하세요.",
@@ -427,7 +575,7 @@ class Buttons(tk.Tk):
         ttk.Label(p, text="제미나이 무료 버전은 서버 용량이 남은 곳에 자동으로 배정하는 방식이라 연결이 안 될 때가 있습니다. "
                            "그럴 때는 [모델 연결 체크]로 지금 실제로 응답하는 모델을 확인하고 그 모델로 바꾸세요. "
                            "모델 연결 체크는 확인된 모델들을 하나씩 호출하므로 수 분 걸리고 무료 티어 호출량을 많이 씁니다. 잘 연결될 때는 누르지 마세요.",
-                  wraplength=1240, foreground="#555").grid(row=3, column=0, columnspan=5, sticky="w", pady=(6, 2))
+                  wraplength=1000, foreground="#555").grid(row=3, column=0, columnspan=5, sticky="w", pady=(6, 2))
         self.g_model_btns = {}
         grid = ttk.Frame(p)
         grid.grid(row=4, column=0, columnspan=5, sticky="ew", pady=2)
@@ -535,7 +683,7 @@ class Buttons(tk.Tk):
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(p, text=self.t("key_hint"), wraplength=560, foreground="#555").grid(
             row=0, column=2, columnspan=4, sticky="w", padx=(8, 0), pady=(0, 4))
-        ttk.Label(p, text=self.t(feature_key), wraplength=1240, foreground="#555").grid(
+        ttk.Label(p, text=self.t(feature_key), wraplength=1000, foreground="#555").grid(
             row=1, column=0, columnspan=5, sticky="w", pady=(2, 6))
         ttk.Label(p, text=self.t("api_addr")).grid(row=2, column=0, sticky="w", pady=3)
         base_entry = ttk.Entry(p)
@@ -652,7 +800,7 @@ class Buttons(tk.Tk):
             (self.t("connect_test"), lambda: self.thread(self.exaone_test)),
             (self.t("save"), self.exaone_save),
         ])
-        ttk.Label(p, text=self.t("exaone_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("exaone_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Button(p, text=EXAONE_DOC_URL, command=lambda: webbrowser.open(EXAONE_DOC_URL)).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(p, text="제공 모델은 딱 하나(k-exaone_v2.5)입니다. 키는 ~/.config/opencode/exaone.key에만 저장됩니다.",
@@ -701,7 +849,7 @@ class Buttons(tk.Tk):
             ("연결 신청", lambda: self.thread(self.kaggle_apply)),
             ("상태 새로고침", lambda: self.thread(self.kaggle_refresh)),
         ])
-        ttk.Label(p, text=self.t("kaggle_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("kaggle_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.k_quota = ttk.Label(p, text="쿼터: —", foreground="#555")
         self.k_quota.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Label(p, text="커널:").grid(row=1, column=0, sticky="w", pady=3)
@@ -830,7 +978,7 @@ class Buttons(tk.Tk):
             ("연결 신청", lambda: self.thread(self.colab_apply)),
             ("상태 새로고침", lambda: self.thread(self.colab_refresh)),
         ])
-        ttk.Label(p, text=self.t("colab_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("colab_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.c_status = ttk.Label(p, text=self.t("status_unchecked"), foreground="#b45309")
         self.c_status.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.c_time = ttk.Label(p, text="세션 시간: —", foreground="#555")
@@ -927,7 +1075,7 @@ class Buttons(tk.Tk):
             ("채팅 연결", lambda: webbrowser.open(hub.DEEPSEEK_WEB)),
             ("연결 테스트", lambda: self.thread(self.deepseek_test)),
         ])
-        ttk.Label(p, text=self.t("deepseek_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("deepseek_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Label(p, text="모델 선택:").grid(row=0, column=0, sticky="w", pady=3)
         self.d_model = ttk.Combobox(p, values=[a for a, _ in hub.DEEPSEEK_MODELS], width=22, state="readonly")
         self.d_model.set("deepseek-chat")
@@ -985,7 +1133,7 @@ class Buttons(tk.Tk):
             ("중지", self.stop_local),
             ("상태 확인", lambda: self.thread(self.local_status)),
         ])
-        ttk.Label(p, text=self.t("local_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("local_feature"), wraplength=1000, foreground="#555").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
         providers, _ = hub.load_providers()
         self.l_engine = ttk.Combobox(p, values=[n for n, pp in providers.items()
                                                 if (pp.get("baseURL") or "").startswith(("http://127.0.0.1", "http://localhost"))],
