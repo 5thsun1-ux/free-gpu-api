@@ -10,6 +10,7 @@
 
 | 문서 | 내용 |
 |---|---|
+| [USAGE.ko.md](USAGE.ko.md) | API와 로컬의 교차 활용: 오케스트레이션, 상태 정리 후 복귀, RAM 내리기, 미디어 컨트롤, API 판정 |
 | [MODEL_SPECS.ko.md](MODEL_SPECS.ko.md) | 공급자별 모델 표: 입력 / 출력 / 컨텍스트 / RPM / TPM / RPD (라이브 확인) |
 | [POOL_GATEWAY.ko.md](POOL_GATEWAY.ko.md) | Pool Gateway + 대시보드 GUI: 라우트, 쿼터, 측정 결과 |
 | [MULTI_AGENT_PLAN.ko.md](MULTI_AGENT_PLAN.ko.md) | 멀티 에이전트 자원 운용 계획 (한국어 전용) |

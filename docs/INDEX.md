@@ -11,6 +11,7 @@ Organized 2027-01-02. `RUN_*` files are the canonical how-to guides;
 
 | Doc | What |
 |---|---|
+| [USAGE.md](USAGE.md) | How to cross-use APIs and local: orchestration, recovery, RAM unload, media control, API judgement |
 | [MODEL_SPECS.md](MODEL_SPECS.md) | Per-provider model tables: input / output / context / RPM / TPM / RPD, live-verified |
 | [POOL_GATEWAY.md](POOL_GATEWAY.md) | Pool Gateway + dashboard GUI: routes, quotas, measured results |
 | [MULTI_AGENT_PLAN.ko.md](MULTI_AGENT_PLAN.ko.md) | Multi-agent resource plan (Korean only) |
