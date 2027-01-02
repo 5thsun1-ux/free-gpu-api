@@ -8,10 +8,12 @@
   사용하지 않는다**(모든 티어). Zero Data Retention을 전 고객이 켤 수 있다.
 - **보존**: 영구 보존 없음. 장애 조사/남용 의심 로그는 최대 30일.
 - **용도**: 무료 플랜은 빌드·테스트용. 카드 불필요.
-- **한도**(모델별, 무료): `openai/gpt-oss-120b`, `openai/gpt-oss-20b`,
-  `qwen/qwen3.8-27b`는 약 **30 RPM / 1,000 RPD**, 8,000 TPM / 200,000 TPD.
-  다른 모델은 더 타이트하다(예: 10 RPM / 100 RPD). 공식 rate-limits 페이지
-  기준으로 확인한다 — 수치가 자주 바뀐다.
+- **한도**(모델별, 무료 플랜): `openai/gpt-oss-120b`, `openai/gpt-oss-20b`,
+  `qwen/qwen3.8-27b`는 **10 RPM / 100 RPD**, 8,000 TPM / 200,000 TPD.
+  `openai/gpt-oss-safeguard-20b`는 3 RPM / 2,000 TPM, `allam-2-7b`는
+  6,000 TPM / 100 RPD. `docs/models` 가격표는 유료 Developer Plan 기준이다 —
+  무료 플랜은 같은 엔드포인트를 무료 한도 안에서 쓴다(핑으로 HTTP 200 확인).
+  공식 rate-limits 페이지 기준으로 확인한다 — 수치가 자주 바뀐다.
 
 ## OpenCode 데이터 조건
 

@@ -10,10 +10,13 @@
 - **Retention**: no permanent retention; troubleshooting / suspected-abuse
   logs may be kept up to 30 days.
 - **Use**: free plan is for building and testing; no credit card required.
-- **Limits** (per model, free plan): about **30 RPM / 1,000 RPD** for
+- **Limits** (per model, Free Plan): **10 RPM / 100 RPD** for
   `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`;
-  8,000 TPM / 200,000 TPD. Other models are tighter (e.g. 10 RPM / 100 RPD).
-  Check the official rate-limits page — figures change.
+  8,000 TPM / 200,000 TPD. `openai/gpt-oss-safeguard-20b` is 3 RPM / 2,000
+  TPM and `allam-2-7b` is 6,000 TPM / 100 RPD. The `docs/models` price list
+  is the paid Developer Plan — the Free Plan uses the same endpoints within
+  its free limits (ping-verified HTTP 200). Check the official rate-limits
+  page — figures change.
 
 ## OpenCode data conditions
 

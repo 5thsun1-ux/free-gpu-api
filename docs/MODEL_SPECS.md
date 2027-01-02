@@ -35,15 +35,17 @@ Input: text+image · Output: text (decision models are judgement-only)
 
 ## Groq (free, 5)
 
-Input: text · Output: text
+Input: text · Output: text. **Free Plan** limits (ping-verified 2027-01-02:
+all models HTTP 200, response header `x-ratelimit-limit-requests` = RPD 100).
+The per-1M prices in `docs/models` are the **paid Developer Plan**.
 
 | Model | Context | Max output | RPM | TPM | RPD |
 |---|---|---|---|---|---|
-| openai/gpt-oss-120b | 131,072 | 32,768 | 30 | 8,000 | 1,000 |
-| openai/gpt-oss-20b | 131,072 | 32,768 | 30 | 8,000 | 1,000 |
-| qwen/qwen3.8-27b | 131,072 | 32,768 | 30 | 8,000 | 1,000 |
-| openai/gpt-oss-safeguard-20b | 131,072 | 32,768 | 30* | 8,000* | 1,000* |
-| allam-2-7b | 4,096 | 4,096 | 10 | 1,200 | 100 |
+| openai/gpt-oss-120b | 131,072 | 32,768 | 10 | 8,000 | 100 |
+| openai/gpt-oss-20b | 131,072 | 32,768 | 10 | 8,000 | 100 |
+| qwen/qwen3.8-27b | 131,072 | 32,768 | 10 | 8,000 | 100 |
+| openai/gpt-oss-safeguard-20b | 131,072 | 32,768 | 3 | 2,000 | 100 |
+| allam-2-7b | 4,096 | 4,096 | 10* | 6,000 | 100 |
 
 (Whisper, Orpheus and Prompt Guard are audio/guard models, excluded from chat.)
 

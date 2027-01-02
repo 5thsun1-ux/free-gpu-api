@@ -233,29 +233,36 @@
       "models": {
         "openai/gpt-oss-120b": {
           "id": "openai/gpt-oss-120b",
-          "rpm": 30,
+          "rpm": 10,
           "tpm": 8000,
-          "rpd": 1000,
+          "rpd": 100,
           "timeout": 30
         },
         "openai/gpt-oss-20b": {
           "id": "openai/gpt-oss-20b",
-          "rpm": 30,
+          "rpm": 10,
           "tpm": 8000,
-          "rpd": 1000,
+          "rpd": 100,
           "timeout": 30
         },
         "qwen/qwen3.8-27b": {
           "id": "qwen/qwen3.8-27b",
-          "rpm": 30,
+          "rpm": 10,
           "tpm": 8000,
-          "rpd": 1000,
+          "rpd": 100,
           "timeout": 30
         },
         "allam-2-7b": {
           "id": "allam-2-7b",
           "rpm": 10,
-          "tpm": 1200,
+          "tpm": 6000,
+          "rpd": 100,
+          "timeout": 30
+        },
+        "openai/gpt-oss-safeguard-20b": {
+          "id": "openai/gpt-oss-safeguard-20b",
+          "rpm": 3,
+          "tpm": 2000,
           "rpd": 100,
           "timeout": 30
         }
@@ -413,6 +420,7 @@
         "gemini/gemini-3.5-flash-lite",
         "groq/openai/gpt-oss-120b",
         "groq/qwen/qwen3.8-27b",
+        "groq/openai/gpt-oss-safeguard-20b",
         "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/qwen/qwen4-35b-a3b",
         "openrouter/openrouter/free",
@@ -445,6 +453,7 @@
         "gemini/gemini-flash-latest",
         "groq/openai/gpt-oss-120b",
         "groq/qwen/qwen3.8-27b",
+        "groq/openai/gpt-oss-safeguard-20b",
         "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/qwen/qwen4-35b-a3b",
         "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
@@ -482,6 +491,7 @@
         "gemini/gemini-flash-latest",
         "groq/openai/gpt-oss-120b",
         "groq/qwen/qwen3.8-27b",
+        "groq/openai/gpt-oss-safeguard-20b",
         "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/qwen/qwen4-35b-a3b",
         "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
