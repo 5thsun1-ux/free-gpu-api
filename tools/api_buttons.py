@@ -704,14 +704,56 @@ class Buttons(tk.Tk):
         status.grid(row=4, column=0, columnspan=5, sticky="w", pady=(4, 0))
         self.cloud[key] = {"base": base_entry, "model": model_box, "key": key_entry,
                            "status": status, "models": models}
+        return p
 
     def _nvidia(self):
         self._cloud_panel("nvidia", "nvidia_title", "nvidia_feature", hub.NVIDIA_KEY_URL,
                           hub.NVIDIA_BASE, hub.NVIDIA_MODELS)
 
     def _groq(self):
-        self._cloud_panel("groq", "groq_title", "groq_feature", hub.GROQ_KEY_URL,
-                          hub.GROQ_BASE, hub.GROQ_MODELS)
+        p = self._cloud_panel("groq", "groq_title", "groq_feature", hub.GROQ_KEY_URL,
+                              hub.GROQ_BASE, hub.GROQ_MODELS)
+        # Free Plan also includes TTS / STT / prompt-guard models (non-chat).
+        ttk.Label(p, text="Free Plan media / guard:").grid(row=5, column=0, sticky="w", pady=(6, 3))
+        ttk.Button(p, text="TTS 테스트 (Orpheus EN)", command=lambda: self.thread(self.groq_tts_test)).grid(
+            row=5, column=1, sticky="w", pady=(6, 3))
+        ttk.Button(p, text="전사 테스트 (Whisper turbo)", command=lambda: self.thread(self.groq_stt_test)).grid(
+            row=5, column=2, sticky="w", pady=(6, 3))
+        ttk.Button(p, text="Prompt Guard 테스트", command=lambda: self.thread(self.groq_guard_test)).grid(
+            row=5, column=3, sticky="w", pady=(6, 3))
+        self.g_media_status = ttk.Label(p, text="Orpheus는 콘솔 플레이그라운드에서 약관 수락 후 사용 가능", foreground="#555")
+        self.g_media_status.grid(row=6, column=0, columnspan=5, sticky="w", pady=(2, 0))
+
+    def groq_tts_test(self):
+        w = self.cloud["groq"]
+        key = w["key"].get().strip() or hub.read_key("groq")
+        if not key:
+            self.g_media_status.config(text=self.t("key_missing"), foreground="#c0392b")
+            return
+        ok, info = hub.probe_tts(w["base"].get().strip() or hub.GROQ_BASE, key,
+                                 hub.GROQ_TTS_MODELS[0][0], hub.GROQ_TTS_MODELS[0][1])
+        self.g_media_status.config(text=f"Orpheus EN: {'OK' if ok else 'FAIL'} — {info}",
+                                   foreground="#1a7f37" if ok else "#c0392b")
+
+    def groq_stt_test(self):
+        w = self.cloud["groq"]
+        key = w["key"].get().strip() or hub.read_key("groq")
+        if not key:
+            self.g_media_status.config(text=self.t("key_missing"), foreground="#c0392b")
+            return
+        ok, info = hub.probe_transcribe(w["base"].get().strip() or hub.GROQ_BASE, key, "whisper-large-v3-turbo")
+        self.g_media_status.config(text=f"Whisper turbo: {'OK' if ok else 'FAIL'} — {info}",
+                                   foreground="#1a7f37" if ok else "#c0392b")
+
+    def groq_guard_test(self):
+        w = self.cloud["groq"]
+        key = w["key"].get().strip() or hub.read_key("groq")
+        if not key:
+            self.g_media_status.config(text=self.t("key_missing"), foreground="#c0392b")
+            return
+        ok, info = hub.probe_chat(w["base"].get().strip() or hub.GROQ_BASE, key, hub.GROQ_GUARD_MODELS[0])
+        self.g_media_status.config(text=f"Prompt Guard 22M: {'OK' if ok else 'FAIL'} — {info}",
+                                   foreground="#1a7f37" if ok else "#c0392b")
 
     def _openrouter(self):
         self._cloud_panel("openrouter", "openrouter_title", "openrouter_feature",

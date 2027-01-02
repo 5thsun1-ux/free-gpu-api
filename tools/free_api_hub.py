@@ -245,6 +245,66 @@ def probe_chat(base_url, key, model_id, timeout=20):
     return False, "HTTP 429"
 
 
+GROQ_GUARD_MODELS = ["meta-llama/llama-prompt-guard-2-22m", "meta-llama/llama-prompt-guard-2-86m"]
+GROQ_TTS_MODELS = [("canopylabs/orpheus-v1-english", "autumn"), ("canopylabs/orpheus-arabic-saudi", "adham")]
+GROQ_STT_MODELS = ["whisper-large-v3", "whisper-large-v3-turbo"]
+
+
+def probe_tts(base_url, key, model, voice="autumn", timeout=60):
+    """Groq TTS (/audio/speech). 400 'requires terms acceptance' until the org
+    admin accepts the model terms in the console playground."""
+    body = {"model": model, "input": "Hello, this is a free tier test.",
+            "voice": voice, "response_format": "wav"}
+    req = urllib.request.Request(base_url.rstrip("/") + "/audio/speech",
+                                 data=json.dumps(body).encode(),
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                                 method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = r.read()
+            return r.status == 200 and r.headers.get_content_type().startswith("audio"), \
+                   f"HTTP {r.status} ({len(data)} bytes)"
+    except urllib.error.HTTPError as e:
+        return False, f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:160]}"
+    except Exception as e:  # noqa: BLE001
+        return False, f"{type(e).__name__}: {e}"
+
+
+def _sine_wav(seconds=1.0, rate=44100):
+    import math, struct
+    frames = b"".join(struct.pack("<h", int(8000 * math.sin(2 * math.pi * 440 * i / rate)))
+                      for i in range(int(rate * seconds)))
+    return (b"RIFF" + struct.pack("<I", 36 + len(frames)) + b"WAVEfmt " +
+            struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16) +
+            b"data" + struct.pack("<I", len(frames)) + frames)
+
+
+def probe_transcribe(base_url, key, model="whisper-large-v3-turbo", timeout=60):
+    """Groq STT (/audio/transcriptions) with a generated 1s sine-wave WAV."""
+    boundary = "----groqhubprobe"
+    parts = [
+        b"--" + boundary.encode() + b"\r\n" +
+        f'Content-Disposition: form-data; name="model"\r\n\r\n'.encode() + model.encode() + b"\r\n",
+        b"--" + boundary.encode() + b"\r\n" +
+        b'Content-Disposition: form-data; name="file"; filename="test.wav"\r\nContent-Type: audio/wav\r\n\r\n' +
+        _sine_wav(),
+        b"\r\n--" + boundary.encode() + b"--\r\n",
+    ]
+    req = urllib.request.Request(base_url.rstrip("/") + "/audio/transcriptions",
+                                 data=b"".join(parts),
+                                 headers={"Authorization": f"Bearer {key}",
+                                          "Content-Type": f"multipart/form-data; boundary={boundary}"},
+                                 method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            j = json.loads(r.read())
+            return r.status == 200, f"HTTP {r.status} text={j.get('text')!r}"
+    except urllib.error.HTTPError as e:
+        return False, f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:160]}"
+    except Exception as e:  # noqa: BLE001
+        return False, f"{type(e).__name__}: {e}"
+
+
 def probe_models(base_url, key, timeout=20):
     status, data = http_json("GET", base_url.rstrip("/") + "/models", key, timeout=timeout)
     ids = [d.get("id") for d in data.get("data") or []]

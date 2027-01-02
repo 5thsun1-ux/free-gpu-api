@@ -45,7 +45,18 @@
 | openai/gpt-oss-safeguard-20b | 131,072 | 32,768 | 3 | 2,000 | 100 |
 | allam-2-7b | 4,096 | 4,096 | 10* | 6,000 | 100 |
 
-(Whisper·Orpheus·Prompt Guard는 음성/가드 모델이라 채팅 목록에서 제외.)
+(Whisper·Orpheus·Prompt Guard는 아래 미디어/가드 표 참고.)
+
+### Groq 무료 플랜 미디어·가드 (채팅 아님)
+
+| 모델 | 종류 | 컨텍스트 | RPM | TPM | RPD | 비고 |
+|---|---|---|---|---|---|---|
+| canopylabs/orpheus-v1-english | TTS | 4,000 | 10 | 1,200 | 100 | 콘솔 플레이그라운드 약관 수락 후 사용 가능 (400 확인됨) |
+| canopylabs/orpheus-arabic-saudi | TTS | 4,000 | 10 | 1,200 | 100 | 위와 동일 |
+| meta-llama/llama-prompt-guard-2-22m | 프롬프트 가드 | 512 | 10 | 15,000 | 100 | 채팅 엔드포인트로 응답 확인됨 |
+| meta-llama/llama-prompt-guard-2-86m | 프롬프트 가드 | 512 | 10 | 15,000 | 100 | 위와 동일 |
+| whisper-large-v3 | STT | — | 10 | — | 100 | ASH 1.8K / ASD 7.2K |
+| whisper-large-v3-turbo | STT | — | 10 | — | 100 | ASH 1.8K / ASD 7.2K, 핑 200 확인됨 |
 
 ## NVIDIA NIM (무료 개발자, 12개)
 

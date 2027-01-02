@@ -47,7 +47,18 @@ The per-1M prices in `docs/models` are the **paid Developer Plan**.
 | openai/gpt-oss-safeguard-20b | 131,072 | 32,768 | 3 | 2,000 | 100 |
 | allam-2-7b | 4,096 | 4,096 | 10* | 6,000 | 100 |
 
-(Whisper, Orpheus and Prompt Guard are audio/guard models, excluded from chat.)
+(See the media/guard table below for Whisper, Orpheus and Prompt Guard.)
+
+### Groq Free Plan media / guard (non-chat)
+
+| Model | Kind | Context | RPM | TPM | RPD | Note |
+|---|---|---|---|---|---|---|
+| canopylabs/orpheus-v1-english | TTS | 4,000 | 10 | 1,200 | 100 | Needs terms acceptance in console playground (400 confirmed) |
+| canopylabs/orpheus-arabic-saudi | TTS | 4,000 | 10 | 1,200 | 100 | Same as above |
+| meta-llama/llama-prompt-guard-2-22m | Prompt guard | 512 | 10 | 15,000 | 100 | Responds via chat endpoint (verified) |
+| meta-llama/llama-prompt-guard-2-86m | Prompt guard | 512 | 10 | 15,000 | 100 | Same as above |
+| whisper-large-v3 | STT | — | 10 | — | 100 | ASH 1.8K / ASD 7.2K |
+| whisper-large-v3-turbo | STT | — | 10 | — | 100 | ASH 1.8K / ASD 7.2K, ping 200 verified |
 
 ## NVIDIA NIM (free developer, 12)
 
