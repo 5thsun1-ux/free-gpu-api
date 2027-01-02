@@ -157,7 +157,6 @@ FEATURE_DATA = {
         "data": [
             ("Groq", "None by default (all tiers)", "No retention by default (abuse logs up to 30 days)", "ZDR for all customers — cleanest"),
             ("Cloudflare Workers AI", "None (official)", "Standard inference not retained", "10,000 Neurons/day, then hard stop"),
-            ("Mistral", "API data not used for training", "Abuse monitoring 30 days (ZDR available)", "EU data residency; free mode API 402 reports"),
             ("NVIDIA NIM", "Some sources: usable for training", "Not retained after session (some exceptions)", "Prototyping only — production needs paid plan"),
             ("OpenRouter", "Depends on underlying provider", "Free models may be retained", "Without ZDR, free models default to retain + train"),
             ("Google Gemini free", "Used to improve (Unpaid Services Terms)", "Prompt logging, human review", "Core of this pool, but avoid sensitive data"),
@@ -165,7 +164,7 @@ FEATURE_DATA = {
         "tier": [
             ("Google Gemini", "Flash-Lite 15 RPM / 500 RPD, Gemma 30 RPM / 14,400 RPD", "Already in pool. Most generous"),
             ("Groq", "gpt-oss-120b/20b, Qwen3.8-27B: 30 RPM / 1,000 RPD, 8K TPM / 200K TPD", "Very fast; numbers change often — check official docs"),
-            ("NVIDIA NIM", "About 40 RPM, 80+ models (Llama, Mistral, DeepSeek-R1…)", "integrate.api.nvidia.com/v1, OpenAI format, free developer program, prototyping only"),
+            ("NVIDIA NIM", "About 40 RPM, 80+ models (Llama, DeepSeek-R1…)", "integrate.api.nvidia.com/v1, OpenAI format, free developer program, prototyping only"),
             ("Cloudflare Workers AI", "10,000 Neurons/day (all models, UTC 00:00 reset)", "Llama 3.3 70B, GPT-OSS 120B, Qwen 3.8, etc."),
             ("OpenRouter (:free)", "20 RPM / 50 RPD (1,000/day after $10+ bought)", "Free-model router, auto failover"),
         ],
@@ -174,7 +173,6 @@ FEATURE_DATA = {
         "data": [
             ("Groq", "기본 없음 (전 티어)", "기본 보존 없음 (남용 로그 최대 30일)", "ZDR 전 고객 가능. 가장 깨끗함"),
             ("Cloudflare Workers AI", "없음 (공식 명시)", "표준 추론 보존 없음", "10,000 Neurons/일 후 하드 스톱"),
-            ("Mistral", "API 데이터 학습 안 함", "오남용 모니터링 30일 (ZDR 조정 가능)", "EU 데이터 레지던시. 무료 모드 API가 402인 보고 있음"),
             ("NVIDIA NIM", "일부 출처: 학습 사용 가능", "세션 후 미보존 (일부 예외)", "프로토타이핑 전용 — 상용 사용 금지 조항"),
             ("OpenRouter", "하위 제공자에 따라 다름", "무료 모델은 보존/학습 가능", "ZDR 설정 안 하면 기본이 \"보존 + 학습 가능\""),
             ("Google Gemini 무료", "학습·개선에 사용 (Unpaid Services Terms)", "프롬프트·코드 로깅, 인간 리뷰 포함", "지금 풀의 주력이나 민감 데이터엔 부적합"),
@@ -182,7 +180,7 @@ FEATURE_DATA = {
         "tier": [
             ("Google Gemini", "Flash-Lite 15 RPM/500 RPD, Gemma 30 RPM/14,400 RPD", "이미 풀에 있음. 가장 넉넉함"),
             ("Groq", "gpt-oss-120b/20b, Qwen3.8-27B 등: 30 RPM / 1,000 RPD, 8K TPM / 200K TPD", "매우 빠름. 한도 수치가 출처마다 다르게 인용되니 공식 docs 확인 필요"),
-            ("NVIDIA NIM", "약 40 RPM, 80+ 모델 (Llama, Mistral, DeepSeek-R1…)", "integrate.api.nvidia.com/v1, OpenAI 호환. 무료 개발자 프로그램 가입으로만. 프로토타이핑용"),
+            ("NVIDIA NIM", "약 40 RPM, 80+ 모델 (Llama, DeepSeek-R1…)", "integrate.api.nvidia.com/v1, OpenAI 호환. 무료 개발자 프로그램 가입으로만. 프로토타이핑용"),
             ("Cloudflare Workers AI", "10,000 Neurons/일 (전 모델 합산, UTC 00:00 리셋)", "Llama 3.3 70B, GPT-OSS 120B, Qwen 3.8 등"),
             ("OpenRouter (:free)", "20 RPM / 50 RPD (크레딧 $10+ 구매 시 1,000/일)", "무료 모델 라우터, 자동 failover"),
         ],
@@ -191,7 +189,6 @@ FEATURE_DATA = {
         "data": [
             ("Groq", "デフォルトでなし（全ティア）", "デフォルトで保持なし（濫用ログ最大30日）", "ZDR は全顧客。最もクリーン"),
             ("Cloudflare Workers AI", "なし（公式明記）", "標準推論は保持なし", "10,000 Neurons/日でハードストップ"),
-            ("Mistral", "API データは学習に不使用", "濫用モニタリング 30日（ZDR 調整可）", "EU データレジデンシー。無料モード API が 402 の報告あり"),
             ("NVIDIA NIM", "一部出典：学習に使用可", "セッション後非保持（一部例外）", "プロトタイピング専用 — 本番利用は有料プラン"),
             ("OpenRouter", "下位提供者次第", "無料モデルは保持/学習あり得る", "ZDR 未設定ならデフォルトで「保持＋学習可」"),
             ("Google Gemini 無料", "学習・改善に使用（Unpaid Services Terms）", "プロンプト・コード記録、人間レビュー含む", "プールの主力だが機密データには不向き"),
@@ -199,7 +196,7 @@ FEATURE_DATA = {
         "tier": [
             ("Google Gemini", "Flash-Lite 15 RPM/500 RPD、Gemma 30 RPM/14,400 RPD", "既にプールにあり。最も手厚い"),
             ("Groq", "gpt-oss-120b/20b、Qwen3.8-27B 等：30 RPM / 1,000 RPD、8K TPM / 200K TPD", "非常に速い。上限数値は出典で異なる — 公式 docs を確認"),
-            ("NVIDIA NIM", "約 40 RPM、80+ モデル（Llama、Mistral、DeepSeek-R1…）", "integrate.api.nvidia.com/v1、OpenAI 互換。無料開発者プログラムのみ。プロトタイプ用"),
+            ("NVIDIA NIM", "約 40 RPM、80+ モデル（Llama、DeepSeek-R1…）", "integrate.api.nvidia.com/v1、OpenAI 互換。無料開発者プログラムのみ。プロトタイプ用"),
             ("Cloudflare Workers AI", "10,000 Neurons/日（全モデル合算、UTC 00:00 リセット）", "Llama 3.3 70B、GPT-OSS 120B、Qwen 3.8 等"),
             ("OpenRouter (:free)", "20 RPM / 50 RPD（$10+ 購入で 1,000/日）", "無料モデルルーター、自動 failover"),
         ],
@@ -208,7 +205,6 @@ FEATURE_DATA = {
         "data": [
             ("Groq", "默认无（所有层级）", "默认不保留（滥用日志最长 30 天）", "ZDR 对所有客户开放 — 最干净"),
             ("Cloudflare Workers AI", "无（官方明示）", "标准推理不保留", "10,000 Neurons/日后硬停止"),
-            ("Mistral", "API 数据不用于训练", "滥用监测 30 天（可调 ZDR）", "欧盟数据驻留；免费模式 API 曾报 402"),
             ("NVIDIA NIM", "部分来源：可用于训练", "会话后不保留（部分例外）", "仅供原型 — 正式使用需付费计划"),
             ("OpenRouter", "取决于底层提供者", "免费模型可能保留/训练", "未开 ZDR 时免费模型默认为“保留+可训练”"),
             ("Google Gemini 免费", "用于学习·改进（Unpaid Services Terms）", "提示词/代码记录，含人工审核", "本池主力，但不适合敏感数据"),
@@ -216,7 +212,7 @@ FEATURE_DATA = {
         "tier": [
             ("Google Gemini", "Flash-Lite 15 RPM/500 RPD，Gemma 30 RPM/14,400 RPD", "已在池中。最宽松"),
             ("Groq", "gpt-oss-120b/20b、Qwen3.8-27B 等：30 RPM / 1,000 RPD，8K TPM / 200K TPD", "非常快；上限数字各来源不同 — 查官方 docs"),
-            ("NVIDIA NIM", "约 40 RPM，80+ 模型（Llama、Mistral、DeepSeek-R1…）", "integrate.api.nvidia.com/v1，OpenAI 兼容。免费开发者计划。仅原型"),
+            ("NVIDIA NIM", "约 40 RPM，80+ 模型（Llama、DeepSeek-R1…）", "integrate.api.nvidia.com/v1，OpenAI 兼容。免费开发者计划。仅原型"),
             ("Cloudflare Workers AI", "10,000 Neurons/日（全模型，UTC 00:00 重置）", "Llama 3.3 70B、GPT-OSS 120B、Qwen 3.8 等"),
             ("OpenRouter (:free)", "20 RPM / 50 RPD（买 $10+ 后 1,000/日）", "免费模型路由器，自动 failover"),
         ],
@@ -225,7 +221,6 @@ FEATURE_DATA = {
         "data": [
             ("Groq", "預設無（所有層級）", "預設不保留（濫用日誌最長 30 天）", "ZDR 對所有客戶開放 — 最乾淨"),
             ("Cloudflare Workers AI", "無（官方明示）", "標準推理不保留", "10,000 Neurons/日後硬停止"),
-            ("Mistral", "API 資料不用於訓練", "濫用監控 30 天（可調 ZDR）", "歐盟資料駐留；免費模式 API 曾報 402"),
             ("NVIDIA NIM", "部分來源：可用於訓練", "會話後不保留（部分例外）", "僅供原型 — 正式使用需付費計劃"),
             ("OpenRouter", "取決於底層提供者", "免費模型可能保留/訓練", "未開 ZDR 時免費模型預設為「保留+可訓練」"),
             ("Google Gemini 免費", "用於學習·改進（Unpaid Services Terms）", "提示詞/程式碼記錄，含人工審核", "本池主力，但不適合敏感資料"),
@@ -233,7 +228,7 @@ FEATURE_DATA = {
         "tier": [
             ("Google Gemini", "Flash-Lite 15 RPM/500 RPD，Gemma 30 RPM/14,400 RPD", "已在池中。最寬鬆"),
             ("Groq", "gpt-oss-120b/20b、Qwen3.8-27B 等：30 RPM / 1,000 RPD，8K TPM / 200K TPD", "非常快；上限數字各來源不同 — 查官方 docs"),
-            ("NVIDIA NIM", "約 40 RPM，80+ 模型（Llama、Mistral、DeepSeek-R1…）", "integrate.api.nvidia.com/v1，OpenAI 相容。免費開發者計劃。僅原型"),
+            ("NVIDIA NIM", "約 40 RPM，80+ 模型（Llama、DeepSeek-R1…）", "integrate.api.nvidia.com/v1，OpenAI 相容。免費開發者計劃。僅原型"),
             ("Cloudflare Workers AI", "10,000 Neurons/日（全模型，UTC 00:00 重置）", "Llama 3.3 70B、GPT-OSS 120B、Qwen 3.8 等"),
             ("OpenRouter (:free)", "20 RPM / 50 RPD（買 $10+ 後 1,000/日）", "免費模型路由器，自動 failover"),
         ],
