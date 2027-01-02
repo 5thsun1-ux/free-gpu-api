@@ -14,7 +14,7 @@ probe (`ok`, max_tokens 16) confirmed 8 models answering.
 | Key | `~/.config/opencode/gemini.key` (referenced as `{file:~/.config/opencode/gemini.key}`) |
 | Auth | `Authorization: Bearer <key>` |
 
-## Models (16 registered in OpenCode)
+## Models (19 registered in OpenCode)
 
 Alias = model ID: `gemini/<model name>`. Default:
 `gemini/gemini-flash-lite-latest`.
@@ -39,6 +39,9 @@ are more restricted, and your own project page is the final word.
 | `gemini-3.5-flash-lite` | text, image | text | 1M | 15 | 250,000 | 500 | 6.2 s OK | 500 RPD |
 | `gemini-3.5-flash` | text, image | text | 1M | 5 | 250,000 | 20 | slow OK | 26.9 s; intermittent (empty/timeout on retest) |
 | `gemma-4-31b-it` | text, image | text | 256K | 30 | 16,000 | 14,400 | 8.2 s OK | open weights; 14,400 RPD automation-friendly, but only 16K TPM |
+| `gemini-3.7-flash` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) | * Flash-tier limits assumed |
+| `gemini-4-helium` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) | * Flash-tier limits assumed; distinct from `gemini-helium` |
+| `gemini-flash-latest` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) | * Flash-tier limits assumed; was 503 on 2026-12-31 |
 
 ### Registered but failed/not confirmed at probe time
 
@@ -63,8 +66,8 @@ Free-tier capacity is assigned per minute, so these can recover later.
   `gemini-3.1-pro-preview-customtools`, `gemini-4-carbon`, `gemini-4-neon`,
   `gemini-pro-latest`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`,
   `gemini-omni-flash-preview`
-- **503 high demand**: `gemini-flash-latest`, `gemini-3.7-flash` (timeout
-  on retest)
+- **503 high demand on 2026-12-31** (recovered and probe-OK on 2027-01-02):
+  `gemini-flash-latest`, `gemini-3.7-flash`
 
 ## Request rule — ask within the model's spec
 

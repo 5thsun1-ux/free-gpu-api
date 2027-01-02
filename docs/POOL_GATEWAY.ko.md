@@ -33,9 +33,9 @@ OpenCode에서: `/agent pool-orchestrator` (전체 큐) 또는 모델 `pool/quic
 
 | 라우트 | 체인 |
 |---|---|
-| `orchestrator` | Flash-Lite 4종(500 RPD씩) → Flash 7종(20 RPD씩, 어려운 계획 폴백) |
-| `worker` | Flash-Lite 4종 → Gemma 31B → Gemma 26B → Kaggle GPU → Kaggle TPU → Colab → 로컬 → DeepSeek 웹 |
-| `verifier` | Flash-Lite 4종 → Gemma 31B → Gemma 26B → Kaggle GPU → Kaggle TPU → Colab → 로컬 → DeepSeek 웹 |
+| `orchestrator` | Flash-Lite 4종(500 RPD씩) → Groq 3종 → NVIDIA NIM 3종 → OpenRouter 2종 → Cloudflare 2종 → Flash 10종(20 RPD씩, 어려운 계획 폴백) |
+| `worker` | Flash-Lite 4종 → Gemma 31B → Gemma 26B → Groq / NVIDIA NIM / OpenRouter / Cloudflare → Kaggle GPU → Kaggle TPU → Colab → 로컬 → DeepSeek 웹 |
+| `verifier` | Flash-Lite 4종 → Gemma 31B → Gemma 26B → Groq / NVIDIA NIM / OpenRouter / Cloudflare → Kaggle GPU → Kaggle TPU → Colab → 로컬 → DeepSeek 웹 |
 | `quick` | Flash-Lite 4종만 (단발, 서브에이전트 없음) |
 | `burst` | Kaggle GPU → Kaggle TPU → Colab → DeepSeek 웹 |
 

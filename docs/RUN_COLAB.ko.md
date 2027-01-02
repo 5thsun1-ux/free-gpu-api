@@ -5,6 +5,15 @@
 Colab 무료 T4, **Inkling-2-Mini `SQ-10`을 256K 컨텍스트**로 서빙합니다(실측
 20.37–20.58 tok/s, TTFT 약 1초). Qwen4는 Colab의 12 GiB RAM에 너무 빠듯합니다.
 
+## 실측 (2026-12-27)
+
+| | |
+|---|---|
+| 모델 | `inkling-2-mini` / `SQ-10` (10.47 GB, VRAM 100%, FP8 KV + 호스트 KV 오프로드 4.29 GiB) |
+| 속도 | 256K에서 20.37–20.58 tok/s, TTFT 약 1초 |
+| 장문 컨텍스트 | 43,265 토큰 프롬프트, TTFT 113.49초, 암호문 회상 성공 |
+| GPU | 12,999 MiB / 15,360 MiB |
+
 ## 1. CLI 설치 (한 번)
 
 ```powershell
@@ -44,7 +53,7 @@ venv로 동작하고, 토큰은 OS 키링에 저장됩니다.
 .\.venv\Scripts\python.exe colab\update_opencode_colab.py <PUBLIC_URL> <API_KEY> inkling-2-mini-sq-10
 ```
 
-또는 GUI: `tools/api_buttons.py` → 4 · Colab → **연결 신청**(2–4단계 자동).
+또는 GUI: `tools/api_buttons.py` → 9 · Colab → **연결 신청**(2–4단계 자동).
 
 ## ToS (정직하게)
 

@@ -35,9 +35,9 @@ orchestrator launches.
 
 | Route | Chain |
 |---|---|
-| `orchestrator` | Flash-Lite x4 (500 RPD each) -> Flash x7 (20 RPD each, hard-planning fallback) |
-| `worker` | Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web |
-| `verifier` | Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web |
+| `orchestrator` | Flash-Lite x4 (500 RPD each) -> Groq x3 -> NVIDIA NIM x3 -> OpenRouter x2 -> Cloudflare x2 -> Flash x10 (20 RPD each, hard-planning fallback) |
+| `worker` | Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Groq / NVIDIA NIM / OpenRouter / Cloudflare -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web |
+| `verifier` | Flash-Lite x4 -> Gemma 31B -> Gemma 26B -> Groq / NVIDIA NIM / OpenRouter / Cloudflare -> Kaggle GPU -> Kaggle TPU -> Colab -> local -> DeepSeek web |
 | `quick` | Flash-Lite x4 only (single-shot, no subagents) |
 | `burst` | Kaggle GPU -> Kaggle TPU -> Colab -> DeepSeek web |
 
@@ -62,8 +62,9 @@ orchestrator launches.
   it pauses pinging; a disconnect pops up a dialog and re-checks only on
   confirmation.
 - 1 Orchestration: Flash-Lite / Flash / local / DeepSeek (OpenCode)
-- 2 Worker: decision / language 4-tier (Gemma -> rentals -> local -> DeepSeek) /
-  media (incl. transcription)
+- 2 Worker: decision (Gemini decision + OpenRouter /decisions deciders) / language 4-tier
+  (Gemma -> free APIs -> rentals -> local -> DeepSeek) / media (incl. transcription,
+  OpenRouter Nano Omni / Super VL)
 - 3 Independent verifier: Flash-Lite (then 31b/26b) -> rentals -> DeepSeek -> local
 - 4 Rentals: Kaggle GPU / Colab / DeepSeek web / TPU cards. Each **Connect
   button toggles** (1st click connects, 2nd disconnects). Mode: **language /

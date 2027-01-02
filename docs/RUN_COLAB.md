@@ -5,6 +5,15 @@
 Colab free T4, **Inkling-2-Mini `SQ-10` at 256K context** (verified
 20.37–20.58 tok/s, TTFT ~1 s). Qwen4 is too tight for Colab's 12 GiB RAM.
 
+## Verified (2026-12-27)
+
+| | |
+|---|---|
+| Model | `inkling-2-mini` / `SQ-10` (10.47 GB, 100% VRAM, FP8 KV + 4.29 GiB host KV offload) |
+| Speed | 20.37–20.58 tok/s at 256K, TTFT ~1 s |
+| Long context | 43,265-token prompt, TTFT 113.49 s, passphrase recalled |
+| GPU | 12,999 MiB / 15,360 MiB |
+
 ## 1. Install the CLI (once)
 
 ```powershell
@@ -44,7 +53,7 @@ Read `PUBLIC_URL` / `API_KEY`, then:
 .\.venv\Scripts\python.exe colab\update_opencode_colab.py <PUBLIC_URL> <API_KEY> inkling-2-mini-sq-10
 ```
 
-Or GUI: `tools/api_buttons.py` → 4 · Colab → **연결 신청** (does steps 2–4).
+Or GUI: `tools/api_buttons.py` → 9 · Colab → **연결 신청** (does steps 2–4).
 
 ## ToS (honest)
 

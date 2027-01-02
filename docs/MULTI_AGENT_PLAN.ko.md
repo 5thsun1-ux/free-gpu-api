@@ -8,9 +8,10 @@
 | 순위 | 계열 | 한도 | 비고 |
 |---|---|---|---|
 | **1** | **Gemini Flash-Lite 4종** | 500 RPD × 4 = 2,000/일, 15 RPM / 250K TPM | 평시 주력. 1M 문맥 |
-| **2** | **Gemini Flash 7종** | 20 RPD × 7 = 140/일, 5 RPM / 250K TPM | 어려운 계획 폴백. 프리뷰 모델이라 느리고 가끔 503 |
-| **3** | **로컬** | 무제한 | `pool_config.json` 체인에 기기별로 추가 |
-| **4** | **OpenCode DeepSeek 1214** | 벤더 쿼터 | 게이트웨이 밖, 고급 계획 한정 수동 전환 |
+| **2** | **무료 API 10종** | Groq 10 RPM/100 RPD · NVIDIA 40 RPM/10,000 RPD · OpenRouter 20 RPM/50 RPD · Cloudflare 10,000 Neurons/일 | Flash-Lite 소진 후, Flash보다 먼저 쓴다 |
+| **3** | **Gemini Flash 10종** | 20 RPD × 10 = 200/일, 5 RPM / 250K TPM | 어려운 계획 폴백. 프리뷰 모델이라 느리고 가끔 503 |
+| **4** | **로컬** | 무제한 | `pool_config.json` 체인에 기기별로 추가 |
+| **5** | **OpenCode DeepSeek 1214** | 벤더 쿼터 | 게이트웨이 밖, 고급 계획 한정 수동 전환 |
 
 - RPD 리셋: **태평양 자정 = 한국시간 17:00**.
 - Flash 계열 140회뿐이므로 대화형으로 소모하지 않는다. 게이트웨이가 Lite
@@ -24,7 +25,10 @@
 |---|---|---|---|
 | **판정** | `gemini-decision-1/2` | 200 RPM / 50K TPM / 10,000 RPD × 2 | 모델 목록에만 있고 `generateContent`·OpenAI 채팅 모두 **404** → 채팅 라우트 제외, 별도 엔드포인트 필요 |
 | **전사(STT)** | `gemini-transcribe-1` | 30 RPM / 100K TPM / 300 RPD | 오디오 전용, 툴로 노출 |
-| **언어 워커** | Flash-Lite 4종 → Gemma 31B → 26B | 2,000 + 28,800/일 | Gemma는 16K TPM + 503 잦음 → Flash-Lite 우선 |
+| **언어 워커** | Flash-Lite 4종 → Gemma 31B → 26B → 무료 API(Groq/NVIDIA/OpenRouter/Cloudflare) | 2,000 + 28,800/일 + 무료 API 한도 | Gemma는 16K TPM + 503 잦음 → Flash-Lite 우선 |
+| **판정 (OpenRouter)** | pplx-decider v1.3 / flash, span-01-lite | `:free`, cost 0 | `/api/v1/decisions` 전용 (채팅 아님). 대시보드 워커 판정 칸 |
+| **미디어 (OpenRouter)** | Nemotron 3 Nano Omni, Super VL | `:free` | 음성/이미지/영상 → 텍스트. 대시보드 워커 미디어 칸 |
+| **미디어/가드 (Groq)** | Orpheus TTS, Whisper STT, Prompt Guard | 10 RPM / 100 RPD | Orpheus는 콘솔 약관 수락 후. 런처 Groq 패널에 테스트 버튼 |
 
 ### 2-2. 로컬 — Google 모델이 맞지 않는 분야 전담
 | 분야 | 자원 | 용도 |
@@ -53,7 +57,8 @@ GUI에 있다. 각 임대 카드는 **언어 모델 / 미디어 모델** 모드�
 ## 3. 독립 검증 / 심판 체인
 
 ```
-Flash-Lite 4종 → Gemma 31B → Gemma 26B → 임대(Kaggle→TPU→Colab) → 로컬 → DeepSeek 웹
+Flash-Lite 4종 → Gemma 31B → Gemma 26B → 무료 API(Groq→NVIDIA→OpenRouter→Cloudflare)
+→ 임대(Kaggle→TPU→Colab) → 로컬 → DeepSeek 웹
 (게이트웨이 밖: OpenCode DeepSeek 1214는 고급 계획 한정 수동 전환)
 ```
 

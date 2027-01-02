@@ -20,7 +20,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 This writes the `gemini` provider (`baseURL`
 `https://generativelanguage.googleapis.com/v1beta/openai`, key via
-`{file:~/.config/opencode/gemini.key}`) with **16 models**, sets the
+`{file:~/.config/opencode/gemini.key}`) with **19 models**, sets the
 default model to `gemini/gemini-flash-lite-latest`, and probes the chat
 models one at a time (minimum 3 s spacing and at least `60/RPM` of the
 model just probed, 429 retry).
@@ -70,7 +70,7 @@ Not on the free tier (2026-12-31): 404 `gemini-2.5-flash-lite`,
 
 ## 4. Use in OpenCode
 
-Restart OpenCode, then pick any of the 16 models under the `gemini`
+Restart OpenCode, then pick any of the 19 models under the `gemini`
 provider (e.g. `gemini/gemini-flash-lite-latest`,
 `gemini/gemini-3-flash-preview`, `gemini/gemini-3.1-flash-lite`,
 `gemini/gemma-4-31b-it`). Input: chat models take **text + image**;

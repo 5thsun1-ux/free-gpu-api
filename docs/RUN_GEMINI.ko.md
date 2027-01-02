@@ -18,7 +18,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 ```
 
 `gemini` 제공자(`baseURL` `https://generativelanguage.googleapis.com/v1beta/openai`,
-키 `{file:~/.config/opencode/gemini.key}`)에 **16개 모델**을 쓰고, 기본
+키 `{file:~/.config/opencode/gemini.key}`)에 **19개 모델**을 쓰고, 기본
 모델을 `gemini/gemini-flash-lite-latest`로 지정한 뒤 채팅 모델을 하나씩
 확인합니다 (최소 3초 간격 + 직전 모델의 `60/RPM` 이상, 429 재시도).
 
@@ -50,6 +50,9 @@ $env:PYTHONIOENCODING = 'utf-8'
 | `gemini-3.5-flash-lite` | text, image | text | 1M | 15 | 250,000 | 500 | 6.2초 OK |
 | `gemini-3.5-flash` | text, image | text | 1M | 5 | 250,000 | 20 | 느린 OK (26.9초; 간헐적) |
 | `gemma-4-31b-it` | text, image | text | 256K | 30 | 16,000 | 14,400 | 8.2초 OK |
+| `gemini-3.7-flash` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) |
+| `gemini-4-helium` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) |
+| `gemini-flash-latest` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) |
 | `gemini-3.6-flash` | text, image | text | 1M | 5 | 250,000 | 20 | 200이지만 느리고 빈 응답, 이후 타임아웃 |
 | `gemma-4-26b-a4b-it` | text, image | text | 256K | 30 | 16,000 | 14,400 | 503 과부하 |
 | `gemini-3.8-flash` | text, image | text | 1M | 5 | 250,000 | 20 | 503 과부하 |
@@ -63,11 +66,12 @@ $env:PYTHONIOENCODING = 'utf-8'
 `gemini-2.5-pro`, `gemini-4-argon`; 429 `gemini-3.1-pro-preview`,
 `gemini-3.1-pro-preview-customtools`, `gemini-4-carbon`, `gemini-4-neon`,
 `gemini-pro-latest`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`,
-`gemini-omni-flash-preview`; 503 `gemini-flash-latest`, `gemini-3.7-flash`.
+`gemini-omni-flash-preview`. (`gemini-flash-latest`, `gemini-3.7-flash`는
+2026-12-31에 503이었으나 2027-01-02 확인 요청으로 복구됨.)
 
 ## 4. OpenCode에서 사용
 
-OpenCode를 다시 시작하고 `gemini` 제공자 아래 16개 모델 중 아무거나
+OpenCode를 다시 시작하고 `gemini` 제공자 아래 19개 모델 중 아무거나
 고르세요 (예: `gemini/gemini-flash-lite-latest`,
 `gemini/gemini-3-flash-preview`, `gemini/gemini-3.1-flash-lite`,
 `gemini/gemma-4-31b-it`). 입력: 채팅 모델은 **text + image**, 판정 모델은

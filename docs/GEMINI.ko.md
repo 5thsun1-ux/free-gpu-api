@@ -14,7 +14,7 @@ Google의 **OpenAI 호환** 엔드포인트로 무료 등급 제미나이입니�
 | 키 | `~/.config/opencode/gemini.key` (`{file:~/.config/opencode/gemini.key}`로 참조) |
 | 인증 | `Authorization: Bearer <key>` |
 
-## 모델 (OpenCode에 16개 등록)
+## 모델 (OpenCode에 19개 등록)
 
 별칭 = 모델 ID: `gemini/<모델명>`. 기본값:
 `gemini/gemini-flash-lite-latest`.
@@ -39,6 +39,9 @@ Google의 **OpenAI 호환** 엔드포인트로 무료 등급 제미나이입니�
 | `gemini-3.5-flash-lite` | text, image | text | 1M | 15 | 250,000 | 500 | 6.2초 OK | 500 RPD |
 | `gemini-3.5-flash` | text, image | text | 1M | 5 | 250,000 | 20 | 느린 OK | 26.9초; 재확인 시 빈 응답/타임아웃 |
 | `gemma-4-31b-it` | text, image | text | 256K | 30 | 16,000 | 14,400 | 8.2초 OK | 오픈 웨이트; RPD 14,400으로 자동화에 유리하지만 TPM은 16K뿐 |
+| `gemini-3.7-flash` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) | * Flash 티어 한도 추정치 |
+| `gemini-4-helium` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) | * Flash 티어 한도 추정치; `gemini-helium`과 별개 모델 |
+| `gemini-flash-latest` | text, image | text | 1M | 5* | 250,000* | 20* | 200 OK (2027-01-02) | * Flash 티어 한도 추정치; 2026-12-31엔 503이었음 |
 
 ### 등록했지만 확인 요청 시 실패/미확인
 
@@ -63,8 +66,8 @@ Google의 **OpenAI 호환** 엔드포인트로 무료 등급 제미나이입니�
   `gemini-3.1-pro-preview-customtools`, `gemini-4-carbon`, `gemini-4-neon`,
   `gemini-pro-latest`, `gemini-omni-1.1-flash`, `gemini-omni-1.2-flash`,
   `gemini-omni-flash-preview`
-- **503 과부하**: `gemini-flash-latest`, `gemini-3.7-flash` (재확인 시
-  타임아웃)
+- **503 과부하 (2026-12-31)**: `gemini-flash-latest`, `gemini-3.7-flash`
+  (2027-01-02 확인 요청으로 복구됨)
 
 ## 요청 원칙 — 모델 스펙에 맞춰 API를 요구한다
 
