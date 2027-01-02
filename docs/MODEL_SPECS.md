@@ -88,7 +88,7 @@ specialists. build.nvidia.com's "Free Endpoint" count (28) includes
 site-only microservices (e.g. cosmos3-nano, rfd4-proteina, Studio Voice)
 absent from `/models`.
 
-## OpenRouter (:free, 13 + router)
+## OpenRouter (:free, 14 + router)
 
 Input/output, context and max output are live `/models` measurements.
 All `:free` models share the same limits.
@@ -108,6 +108,7 @@ All `:free` models share the same limits.
 | ~recursive/flint-latest:free | text | 262,144 | 235,929 | 20 | — | 50 |
 | prime-intellect/intellect-4:free | text | 1,048,576 | 131,072 | 20 | — | 50 |
 | liquid/lfm-3-1.7b:free | text | 262,144 | 8,192 | 20 | — | 50 |
+| particle-ai/particle-1:free | text+image | 1,048,576 | 943,718 | 20 | — | 50 |
 
 (Tool-only `scaledown/toolcall:free` excluded. Free models may retain/train without ZDR.)
 

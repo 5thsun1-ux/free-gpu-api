@@ -86,7 +86,7 @@ build.nvidia.com의 "Free Endpoint" 28개는 사이트 전용 마이크로서비
 (예: cosmos3-nano, rfd4-proteina, Studio Voice)를 포함해 `/models`와
 수는 다르다.
 
-## OpenRouter (:free, 13개 + 라우터 1개)
+## OpenRouter (:free, 14개 + 라우터 1개)
 
 입력/출력·컨텍스트·최대 출력은 라이브 `/models` 실측값. 한도는 전 `:free` 동일.
 
@@ -105,6 +105,7 @@ build.nvidia.com의 "Free Endpoint" 28개는 사이트 전용 마이크로서비
 | ~recursive/flint-latest:free | 텍스트 | 262,144 | 235,929 | 20 | — | 50 |
 | prime-intellect/intellect-4:free | 텍스트 | 1,048,576 | 131,072 | 20 | — | 50 |
 | liquid/lfm-3-1.7b:free | 텍스트 | 262,144 | 8,192 | 20 | — | 50 |
+| particle-ai/particle-1:free | 텍스트+이미지 | 1,048,576 | 943,718 | 20 | — | 50 |
 
 (도구 전용 `scaledown/toolcall:free`는 채팅 목록에서 제외. 무료 모델은 ZDR 미설정 시 보존·학습 가능.)
 

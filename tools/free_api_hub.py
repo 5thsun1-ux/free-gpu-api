@@ -67,7 +67,8 @@ OPENROUTER_MODELS = ["openrouter/free", "google/gemma-4-31b-it:free",
                      "recursive/flint-v1.1:free", "prime-intellect/intellect-4:free",
                      "~recursive/flint-latest:free", "liquid/lfm-3-1.7b:free",
                      "nvidia/nemotron-3.5-super-vl:free", "~z-ai/glm-latest:free",
-                     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"]
+                     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+                     "particle-ai/particle-1:free"]
 CLOUDFLARE_MODELS = ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
 
 
