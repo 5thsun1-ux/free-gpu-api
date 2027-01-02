@@ -232,6 +232,15 @@ STRINGS = {
     "free_cloudflare_btn": {"en": "Cloudflare\nGPT-OSS 120B · Llama 70B", "ko": "Cloudflare\nGPT-OSS 120B · Llama 70B",
                             "ja": "Cloudflare\nGPT-OSS 120B · Llama 70B", "zh-CN": "Cloudflare\nGPT-OSS 120B · Llama 70B",
                             "zh-TW": "Cloudflare\nGPT-OSS 120B · Llama 70B"},
+    "or_decider_btn": {"en": "OpenRouter decider\n{model} · /decisions", "ko": "OpenRouter 판정\n{model} · /decisions",
+                       "ja": "OpenRouter 判定\n{model} · /decisions", "zh-CN": "OpenRouter 判定\n{model} · /decisions",
+                       "zh-TW": "OpenRouter 判定\n{model} · /decisions"},
+    "or_media_btn": {"en": "OpenRouter Nano Omni\nAudio+image+video → text", "ko": "OpenRouter Nano Omni\n음성+이미지+영상 → 텍스트",
+                     "ja": "OpenRouter Nano Omni\n音声+画像+動画 → テキスト", "zh-CN": "OpenRouter Nano Omni\n音频+图像+视频 → 文本",
+                     "zh-TW": "OpenRouter Nano Omni\n音訊+圖像+視頻 → 文字"},
+    "or_super_vl_btn": {"en": "OpenRouter Super VL\nText+image+video → text", "ko": "OpenRouter Super VL\n텍스트+이미지+영상 → 텍스트",
+                        "ja": "OpenRouter Super VL\nテキスト+画像+動画 → テキスト", "zh-CN": "OpenRouter Super VL\n文本+图像+视频 → 文本",
+                        "zh-TW": "OpenRouter Super VL\n文本+圖像+視頻 → 文字"},
     "ds_usage": {"en": "Quota/usage: session-based · no daily/weekly cap (blocking risk)",
                  "ko": "한도/사용량: 세션 기반 · 일일/주간 한도 없음 (차단 위험)",
                  "ja": "上限/使用量：セッション制 · 日/週の上限なし（ブロックの危険）",
@@ -695,6 +704,12 @@ class Dashboard(tk.Tk):
         self.btn(f, self.t("decision_btn", n=1), lambda: self.thread(self.probe_yesno, "gemini/gemini-decision-1", "decision-1"), 1, 0)
         self.btn(f, self.t("decision_btn", n=2), lambda: self.thread(self.probe_yesno, "gemini/gemini-decision-2", "decision-2"), 2, 0)
         self.btn(f, self.t("local_decision_btn"), lambda: self.thread(self.check_local), 3, 0)
+        self.btn(f, self.t("or_decider_btn", model="pplx-decider-v1.3:free"),
+                 lambda: self.thread(self.probe_decisions, "perplexity/pplx-decider-v1.3:free", "pplx-decider"), 4, 0)
+        self.btn(f, self.t("or_decider_btn", model="pplx-decider-flash-v1.3:free"),
+                 lambda: self.thread(self.probe_decisions, "perplexity/pplx-decider-flash-v1.3:free", "pplx-decider-flash"), 5, 0)
+        self.btn(f, self.t("or_decider_btn", model="span-01-lite:free"),
+                 lambda: self.thread(self.probe_decisions, "respan/span-01-lite:free", "span-01-lite"), 6, 0)
         # 언어 모델 4계층
         self.btn(f, self.t("lang1_btn"), lambda: self.thread(self.probe_ref, "gemini/gemini-flash-lite-latest", "Worker Flash-Lite"), 1, 1)
         self.btn(f, self.t("lang2_btn"), lambda: self.thread(self.check_burst), 2, 1)
@@ -704,13 +719,17 @@ class Dashboard(tk.Tk):
         self.btn(f, self.t("media_burst_btn"), lambda: self.thread(self.check_burst), 1, 2)
         self.btn(f, self.t("media_local_btn"), lambda: self.thread(self.check_media), 2, 2)
         self.btn(f, self.t("transcribe_btn"), lambda: self.thread(self.check_transcribe), 3, 2)
+        self.btn(f, self.t("or_media_btn"),
+                 lambda: self.thread(self.probe_ref, "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "OpenRouter Nano Omni"), 4, 2)
+        self.btn(f, self.t("or_super_vl_btn"),
+                 lambda: self.thread(self.probe_ref, "openrouter/nvidia/nemotron-3.5-super-vl:free", "OpenRouter Super VL"), 5, 2)
         # 무료 API (게이트웨이 체인에 편입된 4개)
-        self.label(f, self.t("free_api_hdr"), 5, 0, color="#111", font=("", 10, "bold"), colspan=3)
-        self.btn(f, self.t("free_groq_btn"), lambda: self.thread(self.probe_ref, "groq/openai/gpt-oss-120b", "Groq"), 6, 0)
-        self.btn(f, self.t("free_nvidia_btn"), lambda: self.thread(self.probe_ref, "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b", "NVIDIA NIM"), 6, 1)
-        self.btn(f, self.t("free_openrouter_btn"), lambda: self.thread(self.probe_ref, "openrouter/openrouter/free", "OpenRouter"), 6, 2)
-        self.btn(f, self.t("free_cloudflare_btn"), lambda: self.thread(self.probe_ref, "cloudflare/@cf/openai/gpt-oss-120b", "Cloudflare"), 7, 0)
-        self.w_status = self.label(f, self.t("worker_note"), 8, 0, "#555", colspan=3, wraplength=400)
+        self.label(f, self.t("free_api_hdr"), 7, 0, color="#111", font=("", 10, "bold"), colspan=3)
+        self.btn(f, self.t("free_groq_btn"), lambda: self.thread(self.probe_ref, "groq/openai/gpt-oss-120b", "Groq"), 8, 0)
+        self.btn(f, self.t("free_nvidia_btn"), lambda: self.thread(self.probe_ref, "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b", "NVIDIA NIM"), 8, 1)
+        self.btn(f, self.t("free_openrouter_btn"), lambda: self.thread(self.probe_ref, "openrouter/openrouter/free", "OpenRouter"), 8, 2)
+        self.btn(f, self.t("free_cloudflare_btn"), lambda: self.thread(self.probe_ref, "cloudflare/@cf/openai/gpt-oss-120b", "Cloudflare"), 9, 0)
+        self.w_status = self.label(f, self.t("worker_note"), 10, 0, "#555", colspan=3, wraplength=400)
 
     def check_transcribe(self):
         """gemini-transcribe-1 (audio-only): native generateContent reachability."""
@@ -732,6 +751,31 @@ class Dashboard(tk.Tk):
             self.ui(self.w_status.config, text=f"전사 모델: HTTP {exc.code} (연결 안 됨)", foreground=OFF)
         except Exception as exc:
             self.log(f"전사 모델 확인 실패: {exc}")
+
+    def probe_decisions(self, model_id: str, label: str):
+        """OpenRouter 판정 모델: /api/v1/decisions (noul 질문)로 확률을 확인한다."""
+        try:
+            key = pg.resolve_key("{file:~/.config/opencode/openrouter.key}")
+            if not key:
+                self.log(f"{label}: OpenRouter 키 없음")
+                return
+            payload = {"model": model_id, "state": "하늘은 파란가요?",
+                       "questions": {"is_blue": {"type": "noul", "instructions": "하늘은 파란가요?"}}}
+            req = urllib.request.Request(
+                "https://openrouter.ai/api/v1/decisions",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"}, method="POST")
+            with urllib.request.urlopen(req, timeout=45) as r:
+                data = json.loads(r.read())
+            ans = (data.get("answers") or {}).get("is_blue") or {}
+            prob = ans.get("noul")
+            self.log(f"{label} ({model_id}): 연결됨 — noul 확률: {prob}")
+            self.ui(self.w_status.config, text=f"{label} 연결됨 — 확률 {prob}", foreground=OK)
+        except urllib.error.HTTPError as exc:
+            self.log(f"{label} ({model_id}): HTTP {exc.code} — {pg.read_limited(exc).decode('utf-8', 'replace')[:120]}")
+            self.ui(self.w_status.config, text=f"{label}: HTTP {exc.code} (연결 안 됨)", foreground=OFF)
+        except Exception as exc:
+            self.log(f"{label} 확인 실패: {exc}")
 
     def deepseek_both(self):
         """언어 4계층 마지막: DeepSeek 웹(18081) 확인 + 오픈코드 모델 ID 복사."""

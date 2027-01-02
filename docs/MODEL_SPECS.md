@@ -112,6 +112,10 @@ All `:free` models share the same limits.
 
 (Tool-only `scaledown/toolcall:free` excluded. Free models may retain/train without ZDR.)
 
+Decision models (non-chat, use `/api/v1/decisions` — ping 200 verified):
+`perplexity/pplx-decider-v1.3:free`, `perplexity/pplx-decider-flash-v1.3:free`,
+`respan/span-01-lite:free`. They are buttons in the dashboard worker decision column.
+
 ## Cloudflare Workers AI (free allocation, 2 registered)
 
 Input: text+image · Output: text. Shared limit: **10,000 Neurons/day**

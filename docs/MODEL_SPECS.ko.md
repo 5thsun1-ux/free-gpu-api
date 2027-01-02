@@ -109,6 +109,9 @@ build.nvidia.com의 "Free Endpoint" 28개는 사이트 전용 마이크로서비
 
 (도구 전용 `scaledown/toolcall:free`는 채팅 목록에서 제외. 무료 모델은 ZDR 미설정 시 보존·학습 가능.)
 
+판정 모델(채팅 아님, `/api/v1/decisions` 사용 — 핑 200 확인): `perplexity/pplx-decider-v1.3:free`,
+`perplexity/pplx-decider-flash-v1.3:free`, `respan/span-01-lite:free`. 대시보드 워커 판정 칸에 버튼으로 들어 있다.
+
 ## Cloudflare Workers AI (무료 할당, 등록 2개)
 
 입력: 텍스트+이미지 · 출력: 텍스트. 한도는 전 모델 합산 **10,000 Neurons/일**
