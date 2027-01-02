@@ -45,7 +45,7 @@
 
 (Whisper·Orpheus·Prompt Guard는 음성/가드 모델이라 채팅 목록에서 제외.)
 
-## NVIDIA NIM (무료 개발자, 11개)
+## NVIDIA NIM (무료 개발자, 12개)
 
 입력: 텍스트 (VL 표시 모델은 텍스트+이미지) · 출력: 텍스트
 
@@ -62,8 +62,16 @@
 | minimaxai/minimax-m3.1-flash | 131,072 | 32,768 | 40 | — | 10,000 |
 | stepfun-ai/step-5-preview | 131,072 | 32,768 | 40 | — | 10,000 |
 | poolside/laguna-xs-2.1 | 262,144 (설정값) | 32,768 | 40 | — | 10,000 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning | 262,144 (설정값) | 32,768 | 40 | — | 10,000 |
 
 (임베딩·가드·판정·번역 모델은 채팅 목록에서 제외. 프로토타이핑 전용.)
+
+`/models` 전체 33개 중 채팅 확인 12개, 응답 없음(180초 타임아웃 ×2) 3개
+(`moonshotai/kimi-k3.1-pro`, `nvidia/nemotron-3.5-bolt-e4b`,
+`nvidia/riva-translate-4b-instruct-v2`), 죽음(404/400) 3개, 비채팅 전용 15개.
+build.nvidia.com의 "Free Endpoint" 28개는 사이트 전용 마이크로서비스
+(예: cosmos3-nano, rfd4-proteina, Studio Voice)를 포함해 `/models`와
+수는 다르다.
 
 ## OpenRouter (:free, 13개 + 라우터 1개)
 

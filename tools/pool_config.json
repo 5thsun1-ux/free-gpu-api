@@ -301,6 +301,12 @@
           "rpm": 40,
           "rpd": 10000,
           "timeout": 60
+        },
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
+          "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+          "rpm": 40,
+          "rpd": 10000,
+          "timeout": 60
         }
       }
     },
@@ -441,6 +447,7 @@
         "groq/qwen/qwen3.8-27b",
         "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/qwen/qwen4-35b-a3b",
+        "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         "openrouter/openrouter/free",
         "openrouter/google/gemma-4-31b-it:free",
         "cloudflare/@cf/openai/gpt-oss-120b",
@@ -477,6 +484,7 @@
         "groq/qwen/qwen3.8-27b",
         "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/qwen/qwen4-35b-a3b",
+        "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         "openrouter/openrouter/free",
         "openrouter/google/gemma-4-31b-it:free",
         "cloudflare/@cf/openai/gpt-oss-120b",

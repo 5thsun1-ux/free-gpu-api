@@ -47,7 +47,7 @@ Input: text · Output: text
 
 (Whisper, Orpheus and Prompt Guard are audio/guard models, excluded from chat.)
 
-## NVIDIA NIM (free developer, 11)
+## NVIDIA NIM (free developer, 12)
 
 Input: text (VL = text+image) · Output: text
 
@@ -64,8 +64,16 @@ Input: text (VL = text+image) · Output: text
 | minimaxai/minimax-m3.1-flash | 131,072 | 32,768 | 40 | — | 10,000 |
 | stepfun-ai/step-5-preview | 131,072 | 32,768 | 40 | — | 10,000 |
 | poolside/laguna-xs-2.1 | 262,144 (config) | 32,768 | 40 | — | 10,000 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning | 262,144 (config) | 32,768 | 40 | — | 10,000 |
 
 (Embedding, guard, decision and translation models excluded. Prototyping only.)
+
+Of all 33 `/models` entries: 12 chat-verified, 3 unresponsive (180s timeout ×2:
+`moonshotai/kimi-k3.1-pro`, `nvidia/nemotron-3.5-bolt-e4b`,
+`nvidia/riva-translate-4b-instruct-v2`), 3 dead (404/400), 15 non-chat
+specialists. build.nvidia.com's "Free Endpoint" count (28) includes
+site-only microservices (e.g. cosmos3-nano, rfd4-proteina, Studio Voice)
+absent from `/models`.
 
 ## OpenRouter (:free, 13 + router)
 

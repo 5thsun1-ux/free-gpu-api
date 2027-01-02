@@ -58,7 +58,8 @@ NVIDIA_MODELS = ["nvidia/nemotron-3.5-lightning-30b-a3b",
                  "thinkingmachines/inkling-2-mini", "google/gemma-3-12b-it",
                  "z-ai/glm-5.3-flash", "minimaxai/minimax-m3.1-flash",
                  "stepfun-ai/step-5-preview", "poolside/laguna-xs-2.1",
-                 "thinkingmachines/inkling-2-small"]
+                 "thinkingmachines/inkling-2-small",
+                 "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"]
 OPENROUTER_MODELS = ["openrouter/free", "google/gemma-4-31b-it:free",
                      "google/gemma-4-26b-a4b-it:free",
                      "nvidia/nemotron-3.5-lightning:free",
