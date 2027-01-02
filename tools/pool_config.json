@@ -204,6 +204,122 @@
         }
       },
       "fromProvider": "deepseek-web"
+    },
+    "groq": {
+      "kind": "cloud",
+      "baseURL": "https://api.groq.com/openai/v1",
+      "apiKey": "{file:~/.config/opencode/groq.key}",
+      "models": {
+        "openai/gpt-oss-120b": {
+          "id": "openai/gpt-oss-120b",
+          "rpm": 30,
+          "tpm": 8000,
+          "rpd": 1000,
+          "timeout": 30
+        },
+        "openai/gpt-oss-20b": {
+          "id": "openai/gpt-oss-20b",
+          "rpm": 30,
+          "tpm": 8000,
+          "rpd": 1000,
+          "timeout": 30
+        },
+        "qwen/qwen3.8-27b": {
+          "id": "qwen/qwen3.8-27b",
+          "rpm": 30,
+          "tpm": 8000,
+          "rpd": 1000,
+          "timeout": 30
+        },
+        "allam-2-7b": {
+          "id": "allam-2-7b",
+          "rpm": 10,
+          "tpm": 1200,
+          "rpd": 100,
+          "timeout": 30
+        }
+      }
+    },
+    "nvidia": {
+      "kind": "cloud",
+      "baseURL": "https://integrate.api.nvidia.com/v1",
+      "apiKey": "{file:~/.config/opencode/nvidia.key}",
+      "models": {
+        "nvidia/nemotron-3.5-lightning-30b-a3b": {
+          "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "rpm": 40,
+          "rpd": 10000,
+          "timeout": 60
+        },
+        "qwen/qwen4-35b-a3b": {
+          "id": "qwen/qwen4-35b-a3b",
+          "rpm": 40,
+          "rpd": 10000,
+          "timeout": 60
+        },
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+          "id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "rpm": 40,
+          "rpd": 10000,
+          "timeout": 60
+        },
+        "z-ai/glm-5.3-flash": {
+          "id": "z-ai/glm-5.3-flash",
+          "rpm": 40,
+          "rpd": 10000,
+          "timeout": 60
+        }
+      }
+    },
+    "openrouter": {
+      "kind": "cloud",
+      "baseURL": "https://openrouter.ai/api/v1",
+      "apiKey": "{file:~/.config/opencode/openrouter.key}",
+      "models": {
+        "openrouter/free": {
+          "id": "openrouter/free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "google/gemma-4-31b-it:free": {
+          "id": "google/gemma-4-31b-it:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "google/gemma-4-26b-a4b-it:free": {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        },
+        "nvidia/nemotron-3.5-lightning:free": {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "rpm": 20,
+          "rpd": 50,
+          "timeout": 60
+        }
+      }
+    },
+    "cloudflare": {
+      "kind": "cloud",
+      "baseURL": "https://api.cloudflare.com/client/v4/accounts/c53c7b600aacaca0a8496025c91e7239/ai/v1",
+      "apiKey": "{file:~/.config/opencode/cloudflare.key}",
+      "models": {
+        "@cf/openai/gpt-oss-120b": {
+          "id": "@cf/openai/gpt-oss-120b",
+          "rpm": 0,
+          "rpd": 0,
+          "timeout": 60
+        },
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+          "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "rpm": 0,
+          "rpd": 0,
+          "timeout": 60
+        }
+      }
     }
   },
   "routes": {
@@ -232,6 +348,14 @@
         "gemini/gemini-3.5-flash-lite",
         "gemini/gemma-4-31b-it",
         "gemini/gemma-4-26b-a4b-it",
+        "groq/openai/gpt-oss-120b",
+        "groq/qwen/qwen3.8-27b",
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/qwen/qwen4-35b-a3b",
+        "openrouter/openrouter/free",
+        "openrouter/google/gemma-4-31b-it:free",
+        "cloudflare/@cf/openai/gpt-oss-120b",
+        "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
         "kaggle-qwen4/qwen4-35b-a3b",
         "kaggle-tpu/muse-glimmer",
         "colab-inkling/inkling-2-mini",
@@ -250,6 +374,14 @@
         "gemini/gemini-3.5-flash-lite",
         "gemini/gemma-4-31b-it",
         "gemini/gemma-4-26b-a4b-it",
+        "groq/openai/gpt-oss-120b",
+        "groq/qwen/qwen3.8-27b",
+        "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/qwen/qwen4-35b-a3b",
+        "openrouter/openrouter/free",
+        "openrouter/google/gemma-4-31b-it:free",
+        "cloudflare/@cf/openai/gpt-oss-120b",
+        "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
         "kaggle-qwen4/qwen4-35b-a3b",
         "kaggle-tpu/muse-glimmer",
         "colab-inkling/inkling-2-mini",

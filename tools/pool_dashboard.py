@@ -48,6 +48,201 @@ LITE_MODELS = [
 DEEPSEEK_OPENCODE = "opencode/deepseek-v4.1-flash-free"
 OK, WAIT, OFF = "#1a7f37", "#b45309", "#c0392b"
 
+LANG_FILE = Path.home() / ".config" / "opencode" / "pool_dashboard_lang.json"
+LANGS = ["en", "ko", "ja", "zh-CN", "zh-TW"]
+LANG_NAMES = {"en": "English", "ko": "한국어", "ja": "日本語", "zh-CN": "简体中文", "zh-TW": "繁體中文"}
+
+# UI strings: key -> {lang: text}. Missing keys fall back to English, then the key.
+STRINGS = {
+    "app_title": {"en": "AI Pool Control — Orchestration · Worker · Verifier · Rental GPU/TPU",
+                  "ko": "AI 풀 컨트롤 — 오케스트레이션 · 워커 · 심판 · 임대 GPU/TPU",
+                  "ja": "AI プール コントロール — オーケストレーション · ワーカー · 判定 · 借用 GPU/TPU",
+                  "zh-CN": "AI 池控制 — 编排 · 工作者 · 判定 · 租赁 GPU/TPU",
+                  "zh-TW": "AI 池控制 — 編排 · 工作者 · 判定 · 租賃 GPU/TPU"},
+    "gateway": {"en": "Gateway", "ko": "게이트웨이", "ja": "ゲートウェイ", "zh-CN": "网关", "zh-TW": "閘道"},
+    "port": {"en": "Port:", "ko": "포트:", "ja": "ポート：", "zh-CN": "端口：", "zh-TW": "端口："},
+    "start": {"en": "▶ Start (gateway + OpenCode register)", "ko": "▶ 가동 (게이트웨이 + OpenCode 등록)",
+              "ja": "▶ 起動（ゲートウェイ + OpenCode 登録）", "zh-CN": "▶ 启动（网关 + OpenCode 注册）", "zh-TW": "▶ 啟動（閘道 + OpenCode 註冊）"},
+    "stop": {"en": "■ Stop", "ko": "■ 정지", "ja": "■ 停止", "zh-CN": "■ 停止", "zh-TW": "■ 停止"},
+    "register_opencode": {"en": "Register OpenCode", "ko": "OpenCode 등록", "ja": "OpenCode 登録",
+                          "zh-CN": "注册 OpenCode", "zh-TW": "註冊 OpenCode"},
+    "refresh": {"en": "Refresh", "ko": "새로고침", "ja": "更新", "zh-CN": "刷新", "zh-TW": "重新整理"},
+    "auto_refresh": {"en": "60s auto-refresh (unattended)", "ko": "60초 자동 새로고침 (무인 작업용)",
+                     "ja": "60秒自動更新（無人作業用）", "zh-CN": "60 秒自动刷新（无人值守）", "zh-TW": "60 秒自動重新整理（無人值守）"},
+    "gw_checking": {"en": "Gateway: checking…", "ko": "게이트웨이: 확인 중…", "ja": "ゲートウェイ：確認中…",
+                    "zh-CN": "网关：检查中…", "zh-TW": "閘道：檢查中…"},
+    "gw_running": {"en": "Gateway: running ({url})", "ko": "게이트웨이: 실행 중 ({url})", "ja": "ゲートウェイ：実行中 ({url})",
+                   "zh-CN": "网关：运行中 ({url})", "zh-TW": "閘道：執行中 ({url})"},
+    "gw_off": {"en": "Gateway: off — ▶ Start", "ko": "게이트웨이: 꺼짐 — ▶ 가동", "ja": "ゲートウェイ：停止 — ▶ 起動",
+               "zh-CN": "网关：已关闭 — ▶ 启动", "zh-TW": "閘道：已關閉 — ▶ 啟動"},
+    "endpoint": {"en": "OpenCode receives: {url}  ·  bind: {bind}", "ko": "OpenCode가 받는 주소: {url}  ·  bind: {bind}",
+                 "ja": "OpenCode が受信するアドレス：{url}  ·  bind: {bind}",
+                 "zh-CN": "OpenCode 接收地址：{url}  ·  bind: {bind}", "zh-TW": "OpenCode 接收地址：{url}  ·  bind: {bind}"},
+    "endpoint_planned": {"en": "OpenCode registration address (planned): {url}  ·  bind: {bind}",
+                         "ko": "OpenCode 등록 주소(예정): {url}  ·  bind: {bind}",
+                         "ja": "OpenCode 登録アドレス（予定）：{url}  ·  bind: {bind}",
+                         "zh-CN": "OpenCode 注册地址（计划）：{url}  ·  bind: {bind}",
+                         "zh-TW": "OpenCode 註冊地址（預計）：{url}  ·  bind: {bind}"},
+    "orch_title": {"en": "1 · Orchestration — Flash-Lite → Flash (fallback) → Local → DeepSeek (OpenCode)",
+                   "ko": "1 · 오케스트레이션  —  Flash-Lite → Flash(폴백) → 로컬 → DeepSeek(오픈코드)",
+                   "ja": "1 · オーケストレーション — Flash-Lite → Flash（フォールバック）→ ローカル → DeepSeek（OpenCode）",
+                   "zh-CN": "1 · 编排 — Flash-Lite → Flash（回退）→ 本地 → DeepSeek（OpenCode）",
+                   "zh-TW": "1 · 編排 — Flash-Lite → Flash（回退）→ 本地 → DeepSeek（OpenCode）"},
+    "lite_btn": {"en": "Gemini Flash-Lite 4\n500 RPD × 4 = 2,000/day (1st)", "ko": "Gemini Flash-Lite 4종\n500 RPD × 4 = 2,000/일 (1순위)",
+                 "ja": "Gemini Flash-Lite 4種\n500 RPD × 4 = 2,000/日（1番目）",
+                 "zh-CN": "Gemini Flash-Lite 4 种\n500 RPD × 4 = 2,000/日（第一）",
+                 "zh-TW": "Gemini Flash-Lite 4 種\n500 RPD × 4 = 2,000/日（第一）"},
+    "flash_btn": {"en": "Gemini Flash 7\n20 RPD × 7 = 140/day (hard-plan fallback)", "ko": "Gemini Flash 7종\n20 RPD × 7 = 140/일 (어려운 계획 폴백)",
+                  "ja": "Gemini Flash 7種\n20 RPD × 7 = 140/日（難易な計画のフォールバック）",
+                  "zh-CN": "Gemini Flash 7 种\n20 RPD × 7 = 140/日（难计划回退）",
+                  "zh-TW": "Gemini Flash 7 種\n20 RPD × 7 = 140/日（難計劃回退）"},
+    "local_btn": {"en": "Local (Amperite / Basalt)\nNo quota — local tier", "ko": "로컬 (Amperite / Basalt)\n쿼터 없음 — 로컬 티어",
+                  "ja": "ローカル（Amperite / Basalt）\nクォータなし — ローカル層",
+                  "zh-CN": "本地（Amperite / Basalt）\n无配额 — 本地层", "zh-TW": "本地（Amperite / Basalt）\n無配額 — 本地層"},
+    "ds_opencode_btn": {"en": "DeepSeek (OpenCode)\nHard plans only · outside gateway", "ko": "DeepSeek (OpenCode)\n고급 계획 한정 · 게이트웨이 밖",
+                        "ja": "DeepSeek（OpenCode）\n上級計画限定 · ゲートウェイ外",
+                        "zh-CN": "DeepSeek（OpenCode）\n高级计划限定 · 网关外", "zh-TW": "DeepSeek（OpenCode）\n高級計劃限定 · 閘道外"},
+    "orch_chain": {"en": "Chain: Flash-Lite 4 → Flash 7 (hard-plan fallback) → (local tier: add in pool_config.json) → DeepSeek is a manual switch · single-shot: pool/quick",
+                   "ko": "체인: Flash-Lite 4종 → Flash 7종(어려운 계획 폴백) → (로컬 티어: pool_config.json에서 추가) → DeepSeek은 수동 전환 · 단발은 pool/quick",
+                   "ja": "チェーン：Flash-Lite 4種 → Flash 7種（難易な計画のフォールバック）→ （ローカル層：pool_config.json で追加）→ DeepSeek は手動切替 · 単発は pool/quick",
+                   "zh-CN": "链：Flash-Lite 4 种 → Flash 7 种（难计划回退）→ （本地层：在 pool_config.json 中添加）→ DeepSeek 手动切换 · 单发用 pool/quick",
+                   "zh-TW": "鏈：Flash-Lite 4 種 → Flash 7 種（難計劃回退）→ （本地層：在 pool_config.json 中添加）→ DeepSeek 手動切換 · 單發用 pool/quick"},
+    "current": {"en": "Current: —", "ko": "현재 사용 중: —", "ja": "現在：—", "zh-CN": "当前：—", "zh-TW": "當前：—"},
+    "worker_title": {"en": "2 · Worker — Decision / Language (4 tiers) / Media", "ko": "2 · 워커  —  판정 / 언어 모델 (4계층) / 미디어",
+                     "ja": "2 · ワーカー — 判定 / 言語モデル（4層） / メディア",
+                     "zh-CN": "2 · 工作者 — 判定 / 语言模型（4 层） / 媒体",
+                     "zh-TW": "2 · 工作者 — 判定 / 語言模型（4 層） / 媒體"},
+    "decision_hdr": {"en": "Decision models AI", "ko": "판정 모델 AI", "ja": "判定モデル AI", "zh-CN": "判定模型 AI", "zh-TW": "判定模型 AI"},
+    "lang_hdr": {"en": "Language models AI — 4 tiers", "ko": "언어 모델 AI — 4계층", "ja": "言語モデル AI — 4層",
+                 "zh-CN": "语言模型 AI — 4 层", "zh-TW": "語言模型 AI — 4 層"},
+    "media_hdr": {"en": "Media models AI", "ko": "미디어 모델 AI", "ja": "メディアモデル AI", "zh-CN": "媒体模型 AI", "zh-TW": "媒體模型 AI"},
+    "decision_btn": {"en": "gemini-{n}\n10,000/day · YES/NO check", "ko": "gemini-{n}\n10,000/일 · YES/NO 확인",
+                     "ja": "gemini-{n}\n10,000/日 · YES/NO 確認", "zh-CN": "gemini-{n}\n10,000/日 · YES/NO 确认",
+                     "zh-TW": "gemini-{n}\n10,000/日 · YES/NO 確認"},
+    "local_decision_btn": {"en": "Local decision\nAmperite / Basalt", "ko": "로컬 판정\nAmperite / Basalt",
+                           "ja": "ローカル判定\nAmperite / Basalt", "zh-CN": "本地判定\nAmperite / Basalt",
+                           "zh-TW": "本地判定\nAmperite / Basalt"},
+    "lang1_btn": {"en": "1 · Flash-Lite 4 → Gemma 31b/26b\n2,000/day + 28,800/day", "ko": "1 · Flash-Lite 4종 → Gemma 31b/26b\n2,000/일 + 28,800/일",
+                  "ja": "1 · Flash-Lite 4種 → Gemma 31b/26b\n2,000/日 + 28,800/日",
+                  "zh-CN": "1 · Flash-Lite 4 种 → Gemma 31b/26b\n2,000/日 + 28,800/日",
+                  "zh-TW": "1 · Flash-Lite 4 種 → Gemma 31b/26b\n2,000/日 + 28,800/日"},
+    "lang2_btn": {"en": "2 · Kaggle → TPU → Colab\nBurst / extra capacity", "ko": "2 · Kaggle → TPU → Colab\n버스트 / 추가 자원",
+                  "ja": "2 · Kaggle → TPU → Colab\nバースト / 追加リソース",
+                  "zh-CN": "2 · Kaggle → TPU → Colab\n突发 / 额外资源", "zh-TW": "2 · Kaggle → TPU → Colab\n爆發 / 額外資源"},
+    "lang3_btn": {"en": "3 · Local language model\nAmperite / Basalt", "ko": "3 · 로컬 언어모델\nAmperite / Basalt",
+                  "ja": "3 · ローカル言語モデル\nAmperite / Basalt", "zh-CN": "3 · 本地语言模型\nAmperite / Basalt",
+                  "zh-TW": "3 · 本地語言模型\nAmperite / Basalt"},
+    "lang4_btn": {"en": "4 · DeepSeek (OpenCode / Web)\nDedicated account · 18081", "ko": "4 · DeepSeek (오픈코드 / 웹)\n전용 계정 · 18081",
+                  "ja": "4 · DeepSeek（OpenCode / Web）\n専用アカウント · 18081",
+                  "zh-CN": "4 · DeepSeek（OpenCode / Web）\n专用帐户 · 18081", "zh-TW": "4 · DeepSeek（OpenCode / Web）\n專用帳戶 · 18081"},
+    "media_burst_btn": {"en": "Kaggle → TPU → Colab\nMedia render", "ko": "Kaggle → TPU → Colab\n미디어 렌더",
+                        "ja": "Kaggle → TPU → Colab\nメディアレンダリング",
+                        "zh-CN": "Kaggle → TPU → Colab\n媒体渲染", "zh-TW": "Kaggle → TPU → Colab\n媒體渲染"},
+    "media_local_btn": {"en": "Local image/video/TTS/music\nComfyUI · Wan · TTS · ACE", "ko": "로컬 이미지/영상/TTS/음악\nComfyUI · Wan · TTS · ACE",
+                        "ja": "ローカル画像/動画/TTS/音楽\nComfyUI · Wan · TTS · ACE",
+                        "zh-CN": "本地图像/视频/TTS/音乐\nComfyUI · Wan · TTS · ACE",
+                        "zh-TW": "本地圖像/視頻/TTS/音樂\nComfyUI · Wan · TTS · ACE"},
+    "transcribe_btn": {"en": "gemini-transcribe-1\nTranscription (STT) · audio only", "ko": "gemini-transcribe-1\n전사 (STT) · 오디오 전용",
+                       "ja": "gemini-transcribe-1\n文字起こし（STT）· 音声専用",
+                       "zh-CN": "gemini-transcribe-1\n转录（STT）· 仅音频", "zh-TW": "gemini-transcribe-1\n轉錄（STT）· 僅音訊"},
+    "free_api_hdr": {"en": "Free APIs", "ko": "무료 API", "ja": "無料 API", "zh-CN": "免费 API", "zh-TW": "免費 API"},
+    "worker_note": {"en": "Decision models: chat API not supported (404 confirmed) · media is called via the tool layer",
+                    "ko": "판정 모델은 채팅 API 미지원(404) 확인됨 · 미디어는 툴 계층에서 호출",
+                    "ja": "判定モデルはチャット API 未対応（404 確認済み）· メディアはツール層から呼び出す",
+                    "zh-CN": "判定模型不支持聊天 API（已确认 404）· 媒体通过工具层调用",
+                    "zh-TW": "判定模型不支援聊天 API（已確認 404）· 媒體透過工具層呼叫"},
+    "verifier_title": {"en": "3 · Independent verification / judge chain — Flash-Lite → Rentals → DeepSeek (OpenCode) → Local",
+                       "ko": "3 · 독립 검증 / 심판 체인 — Flash-Lite → 임대 → DeepSeek(오픈코드) → 로컬",
+                       "ja": "3 · 独立検証 / 判定チェーン — Flash-Lite → 借用 → DeepSeek（OpenCode）→ ローカル",
+                       "zh-CN": "3 · 独立验证 / 判定链 — Flash-Lite → 租赁 → DeepSeek（OpenCode）→ 本地",
+                       "zh-TW": "3 · 獨立驗證 / 判定鏈 — Flash-Lite → 租賃 → DeepSeek（OpenCode）→ 本地"},
+    "v1_btn": {"en": "1 · Gemini Flash-Lite 4\nthen gemma-4-31b → 26b-a4b", "ko": "1 · Gemini Flash-Lite 4종\n소진 시 gemma-4-31b → 26b-a4b",
+               "ja": "1 · Gemini Flash-Lite 4種\n次に gemma-4-31b → 26b-a4b",
+               "zh-CN": "1 · Gemini Flash-Lite 4 种\n随后 gemma-4-31b → 26b-a4b",
+               "zh-TW": "1 · Gemini Flash-Lite 4 種\n隨後 gemma-4-31b → 26b-a4b"},
+    "v2_btn": {"en": "2 · Rental models\nKaggle → TPU → Colab", "ko": "2 · 임대 모델\nKaggle → TPU → Colab",
+               "ja": "2 · 借用モデル\nKaggle → TPU → Colab", "zh-CN": "2 · 租赁模型\nKaggle → TPU → Colab",
+               "zh-TW": "2 · 租賃模型\nKaggle → TPU → Colab"},
+    "v3_btn": {"en": "3 · OpenCode DeepSeek 1214\nHard plans only", "ko": "3 · OpenCode DeepSeek 1214\n고급 계획 한정",
+               "ja": "3 · OpenCode DeepSeek 1214\n上級計画限定", "zh-CN": "3 · OpenCode DeepSeek 1214\n高级计划限定",
+               "zh-TW": "3 · OpenCode DeepSeek 1214\n高級計劃限定"},
+    "v4_btn": {"en": "4 · Local language model\nWhen all else fails", "ko": "4 · 로컬 언어모델\n모두 끊겼을 때",
+               "ja": "4 · ローカル言語モデル\nすべて切断された時", "zh-CN": "4 · 本地语言模型\n全部断开时", "zh-TW": "4 · 本地語言模型\n全部斷開時"},
+    "verifier_active": {"en": "verifier active: —", "ko": "verifier active: —", "ja": "verifier active: —",
+                        "zh-CN": "verifier active: —", "zh-TW": "verifier active: —"},
+    "rent_title": {"en": "4 · Rentals — every rental comes empty. Connect → install model → use",
+                   "ko": "4 · 하단 접속 — 임대할 때마다 비워서 나옵니다. 접속 → 모델 설치·업로드 → 사용",
+                   "ja": "4 · 下部接続 — 借用は毎回空の状態で出てきます。接続 → モデルインストール → 使用",
+                   "zh-CN": "4 · 底部连接 — 每次租赁都是空的。连接 → 安装模型 → 使用",
+                   "zh-TW": "4 · 底部連接 — 每次租賃都是空的。連接 → 安裝模型 → 使用"},
+    "triple_queue": {"en": "Triple queue (Kaggle GPU + Colab + TPU) — keep first success only",
+                     "ko": "3중 동시 큐 (Kaggle GPU + Colab + TPU) — 첫 성공만 유지",
+                     "ja": "3重同時キュー（Kaggle GPU + Colab + TPU）— 最初の成功のみ維持",
+                     "zh-CN": "三重同时队列（Kaggle GPU + Colab + TPU）— 只保留第一个成功",
+                     "zh-TW": "三重同時佇列（Kaggle GPU + Colab + TPU）— 只保留第一個成功"},
+    "not_run": {"en": "Not run", "ko": "미실행", "ja": "未実行", "zh-CN": "未运行", "zh-TW": "未執行"},
+    "status_unchecked": {"en": "Status: unchecked", "ko": "상태: 미확인", "ja": "状態：未確認", "zh-CN": "状态：未确认", "zh-TW": "狀態：未確認"},
+    "quota_dash": {"en": "Quota/usage: —", "ko": "한도/사용량: —", "ja": "上限/使用量：—", "zh-CN": "配额/用量：—", "zh-TW": "配額/用量：—"},
+    "connect": {"en": "Connect", "ko": "접속", "ja": "接続", "zh-CN": "连接", "zh-TW": "連接"},
+    "disconnect": {"en": "Disconnect", "ko": "접속 해제", "ja": "切断", "zh-CN": "断开连接", "zh-TW": "斷開連接"},
+    "refresh_status": {"en": "Refresh status", "ko": "상태 새로고침", "ja": "状態を更新", "zh-CN": "刷新状态", "zh-TW": "刷新狀態"},
+    "install_upload": {"en": "Install · upload model", "ko": "모델 설치·업로드", "ja": "モデルをインストール · アップロード",
+                       "zh-CN": "安装 · 上传模型", "zh-TW": "安裝 · 上傳模型"},
+    "mode": {"en": "Mode:", "ko": "모드:", "ja": "モード：", "zh-CN": "模式：", "zh-TW": "模式："},
+    "lang_mode": {"en": "Language model", "ko": "언어 모델", "ja": "言語モデル", "zh-CN": "语言模型", "zh-TW": "語言模型"},
+    "media_mode": {"en": "Media model", "ko": "미디어 모델", "ja": "メディアモデル", "zh-CN": "媒体模型", "zh-TW": "媒體模型"},
+    "oauth_login": {"en": "OAuth login", "ko": "OAuth 로그인", "ja": "OAuth ログイン", "zh-CN": "OAuth 登录", "zh-TW": "OAuth 登入"},
+    "persona": {"en": "Persona auth", "ko": "Persona 인증", "ja": "Persona 認証", "zh-CN": "Persona 认证", "zh-TW": "Persona 認證"},
+    "ds_start": {"en": "Connect (start server)", "ko": "접속(서버 시작)", "ja": "接続（サーバー開始）", "zh-CN": "连接（启动服务器）", "zh-TW": "連接（啟動伺服器）"},
+    "kaggle_proc": {"en": "Language: push kernel → QUEUED wait → PUBLIC_URL/API_KEY → OpenCode update · Media: ComfyUI + model download → tunnel",
+                    "ko": "언어: 커널 푸시 → QUEUED 대기 → PUBLIC_URL/API_KEY → OpenCode 갱신 · 미디어: ComfyUI + 모델 다운로드 → 터널",
+                    "ja": "言語：カーネル push → QUEUED 待機 → PUBLIC_URL/API_KEY → OpenCode 更新 · メディア：ComfyUI + モデルDL → トンネル",
+                    "zh-CN": "语言：推送内核 → QUEUED 等待 → PUBLIC_URL/API_KEY → OpenCode 更新 · 媒体：ComfyUI + 下载模型 → 隧道",
+                    "zh-TW": "語言：推送核心 → QUEUED 等待 → PUBLIC_URL/API_KEY → OpenCode 更新 · 媒體：ComfyUI + 下載模型 → 隧道"},
+    "colab_proc": {"en": "Language: T4 session → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode update · Media: ComfyUI setup → tunnel",
+                   "ko": "언어: T4 세션 → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode 갱신 · 미디어: ComfyUI 셋업 → 터널",
+                   "ja": "言語：T4 セッション → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode 更新 · メディア：ComfyUI セットアップ → トンネル",
+                   "zh-CN": "语言：T4 会话 → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode 更新 · 媒体：ComfyUI 设置 → 隧道",
+                   "zh-TW": "語言：T4 會話 → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode 更新 · 媒體：ComfyUI 設定 → 隧道"},
+    "ds_proc": {"en": "Steps: 1) dedicated account login (browser) → 2) start deepseek-free-api server → 3) check 18081 /v1",
+                "ko": "설치 절차: 1) 전용 계정 로그인(브라우저) → 2) deepseek-free-api 서버 시작 → 3) 18081 /v1 확인",
+                "ja": "手順：1) 専用アカウントログイン（ブラウザ）→ 2) deepseek-free-api サーバー開始 → 3) 18081 /v1 確認",
+                "zh-CN": "安装步骤：1) 专用帐户登录（浏览器）→ 2) 启动 deepseek-free-api 服务器 → 3) 检查 18081 /v1",
+                "zh-TW": "安裝步驟：1) 專用帳戶登入（瀏覽器）→ 2) 啟動 deepseek-free-api 伺服器 → 3) 檢查 18081 /v1"},
+    "tpu_proc": {"en": "Language: TpuV5E8 push → wait → serve_tpu downloads model · vLLM-TPU starts → tunnel · Media needs CUDA (not supported on TPU)",
+                 "ko": "언어: TpuV5E8 푸시 → 대기 → serve_tpu 모델 다운로드·vLLM-TPU 기동 → 터널 · 미디어는 CUDA 필요 (TPU 미지원)",
+                 "ja": "言語：TpuV5E8 push → 待機 → serve_tpu でモデルDL · vLLM-TPU 起動 → トンネル · メディアは CUDA 必須（TPU 非対応）",
+                 "zh-CN": "语言：TpuV5E8 推送 → 等待 → serve_tpu 下载模型 · vLLM-TPU 启动 → 隧道 · 媒体需要 CUDA（TPU 不支持）",
+                 "zh-TW": "語言：TpuV5E8 推送 → 等待 → serve_tpu 下載模型 · vLLM-TPU 啟動 → 隧道 · 媒體需要 CUDA（TPU 不支援）"},
+    "log_title": {"en": "Log", "ko": "로그", "ja": "ログ", "zh-CN": "日志", "zh-TW": "日誌"},
+    "free_api_check": {"en": "{name} check", "ko": "{name} 확인", "ja": "{name} 確認", "zh-CN": "{name} 检查", "zh-TW": "{name} 檢查"},
+    "paused": {"en": "All APIs confirmed OK — auto-refresh paused (resume with manual Refresh)",
+               "ko": "모든 API 연결 확인됨 — 자동 새로고침 일시정지 중 (수동 새로고침으로 재개)",
+               "ja": "すべての API 接続を確認 — 自動更新を一時停止中（手動更新で再開）",
+               "zh-CN": "所有 API 连接已确认 — 自动刷新已暂停（手动刷新恢复）",
+               "zh-TW": "所有 API 連接已確認 — 自動重新整理已暫停（手動重新整理恢復）"},
+    "free_groq_btn": {"en": "Groq\nGPT-OSS 120B · fastest", "ko": "Groq\nGPT-OSS 120B · 최속", "ja": "Groq\nGPT-OSS 120B · 最速",
+                      "zh-CN": "Groq\nGPT-OSS 120B · 最快", "zh-TW": "Groq\nGPT-OSS 120B · 最快"},
+    "free_nvidia_btn": {"en": "NVIDIA NIM\nNemotron Lightning / Qwen4", "ko": "NVIDIA NIM\nNemotron Lightning / Qwen4",
+                        "ja": "NVIDIA NIM\nNemotron Lightning / Qwen4", "zh-CN": "NVIDIA NIM\nNemotron Lightning / Qwen4",
+                        "zh-TW": "NVIDIA NIM\nNemotron Lightning / Qwen4"},
+    "free_openrouter_btn": {"en": "OpenRouter\nfree router · Gemma 4", "ko": "OpenRouter\nfree 라우터 · Gemma 4",
+                            "ja": "OpenRouter\nfree ルーター · Gemma 4", "zh-CN": "OpenRouter\nfree 路由器 · Gemma 4",
+                            "zh-TW": "OpenRouter\nfree 路由器 · Gemma 4"},
+    "free_cloudflare_btn": {"en": "Cloudflare\nGPT-OSS 120B · Llama 70B", "ko": "Cloudflare\nGPT-OSS 120B · Llama 70B",
+                            "ja": "Cloudflare\nGPT-OSS 120B · Llama 70B", "zh-CN": "Cloudflare\nGPT-OSS 120B · Llama 70B",
+                            "zh-TW": "Cloudflare\nGPT-OSS 120B · Llama 70B"},
+    "ds_usage": {"en": "Quota/usage: session-based · no daily/weekly cap (blocking risk)",
+                 "ko": "한도/사용량: 세션 기반 · 일일/주간 한도 없음 (차단 위험)",
+                 "ja": "上限/使用量：セッション制 · 日/週の上限なし（ブロックの危険）",
+                 "zh-CN": "配额/用量：会话制 · 无日/周上限（封号风险）", "zh-TW": "配額/用量：會話制 · 無日/週上限（封號風險）"},
+    "orch_active": {"en": "Orchestrator active: {v}", "ko": "오케스트레이터 active: {v}", "ja": "オーケストレーター active: {v}",
+                    "zh-CN": "编排 active: {v}", "zh-TW": "編排 active: {v}"},
+    "verifier_active_v": {"en": "verifier active: {v}", "ko": "verifier active: {v}", "ja": "verifier active: {v}",
+                          "zh-CN": "verifier active: {v}", "zh-TW": "verifier active: {v}"},
+    "none": {"en": "none", "ko": "없음", "ja": "なし", "zh-CN": "无", "zh-TW": "無"},
+}
+
 
 def lan_ip() -> str:
     try:
@@ -292,7 +487,8 @@ def run_cli(exe, args, timeout=60) -> str:
 class Dashboard(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("AI 풀 컨트롤 — 오케스트레이션 · 워커 · 심판 · 임대 GPU/TPU")
+        self.lang = self._load_lang()
+        self.title(self.t("app_title"))
         self.geometry("1220x960")
         self.minsize(1020, 760)
         try:
@@ -308,16 +504,54 @@ class Dashboard(tk.Tk):
         self._alerted: set[str] = set()        # upstreams already popped up for
         self._connected: dict[str, bool] = {"kaggle-qwen4": False, "colab-inkling": False,
                                             "kaggle-tpu": False, "deepseek-web": False}
+        self._tick_started = False
         self._build_scroll()
         self._build()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self._load_settings()
         self.after(400, lambda: self.thread(self.refresh_all))
 
-    def set_conn_btn(self, btn, alias: str, on_text: str = "접속 해제", off_text: str = "접속"):
+    # ---- i18n ------------------------------------------------------------- #
+    @staticmethod
+    def _load_lang() -> str:
+        try:
+            lang = json.loads(LANG_FILE.read_text(encoding="utf-8")).get("lang")
+            if lang in LANGS:
+                return lang
+        except Exception:
+            pass
+        return "ko"
+
+    def _save_lang(self):
+        try:
+            LANG_FILE.parent.mkdir(parents=True, exist_ok=True)
+            LANG_FILE.write_text(json.dumps({"lang": self.lang}, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+
+    def t(self, key: str, **fmt) -> str:
+        s = STRINGS.get(key, {})
+        text = s.get(self.lang) or s.get("en") or key
+        return text.format(**fmt) if fmt else text
+
+    def set_lang(self, lang: str):
+        if lang in LANGS and lang != self.lang:
+            self.lang = lang
+            self._save_lang()
+            self._rebuild()
+
+    def _rebuild(self):
+        """Rebuild all sections in the current language (log panel is recreated)."""
+        self.title(self.t("app_title"))
+        for w in self.inner.winfo_children():
+            w.destroy()
+        self._build()
+
+    def set_conn_btn(self, btn, alias: str, on_text: str = None, off_text: str = None):
         """접속 버튼을 접속/접속 해제 토글 상태로 갱신한다."""
         if btn is not None:
-            self.ui(btn.config, text=on_text if self._connected.get(alias) else off_text)
+            self.ui(btn.config, text=(on_text or self.t("disconnect")) if self._connected.get(alias)
+                    else (off_text or self.t("connect")))
 
     # ---- layout helpers -------------------------------------------------- #
     def _build_scroll(self):
@@ -380,24 +614,31 @@ class Dashboard(tk.Tk):
     def _build(self):
         top = ttk.Frame(self.inner)
         top.pack(fill="x", pady=(2, 1))
-        ttk.Label(top, text="게이트웨이", font=("", 12, "bold")).pack(side="left", padx=(0, 6))
+        ttk.Label(top, text=self.t("gateway"), font=("", 12, "bold")).pack(side="left", padx=(0, 6))
         ttk.Label(top, text="IP:").pack(side="left")
         self.host_var = tk.StringVar(value="127.0.0.1")
         ip_box = ttk.Combobox(top, textvariable=self.host_var, width=14, state="readonly",
                               values=["127.0.0.1", "0.0.0.0"] + ([lan_ip()] if lan_ip() else []))
         ip_box.pack(side="left", padx=(4, 8))
-        ttk.Label(top, text="포트:").pack(side="left")
+        ttk.Label(top, text=self.t("port")).pack(side="left")
         self.port_var = tk.StringVar(value="8095")
         ttk.Entry(top, textvariable=self.port_var, width=7).pack(side="left", padx=(4, 10))
-        ttk.Button(top, text="▶ 가동 (게이트웨이 + OpenCode 등록)", command=lambda: self.thread(self.gateway_start)).pack(side="left", padx=3)
-        ttk.Button(top, text="■ 정지", command=self.gateway_stop).pack(side="left", padx=3)
-        ttk.Button(top, text="OpenCode 등록", command=lambda: self.thread(self.register_opencode)).pack(side="left", padx=3)
-        ttk.Button(top, text="새로고침", command=lambda: self.thread(self.refresh_all, True)).pack(side="left", padx=3)
+        ttk.Button(top, text=self.t("start"), command=lambda: self.thread(self.gateway_start)).pack(side="left", padx=3)
+        ttk.Button(top, text=self.t("stop"), command=self.gateway_stop).pack(side="left", padx=3)
+        ttk.Button(top, text=self.t("register_opencode"), command=lambda: self.thread(self.register_opencode)).pack(side="left", padx=3)
+        ttk.Button(top, text=self.t("refresh"), command=lambda: self.thread(self.refresh_all, True)).pack(side="left", padx=3)
         self.auto_refresh = tk.BooleanVar(value=False)
-        ttk.Checkbutton(top, text="60초 자동 새로고침 (무인 작업용)", variable=self.auto_refresh,
+        ttk.Checkbutton(top, text=self.t("auto_refresh"), variable=self.auto_refresh,
                         command=self._auto_toggle).pack(side="left", padx=6)
-        self.after(60000, self._tick_auto)
-        self.gw_status = ttk.Label(top, text="게이트웨이: 확인 중…", foreground=WAIT, font=("", 10, "bold"))
+        lang_box = ttk.Combobox(top, values=[LANG_NAMES[l] for l in LANGS], width=12, state="readonly")
+        lang_box.set(LANG_NAMES[self.lang])
+        lang_box.pack(side="right", padx=(8, 0))
+        lang_box.bind("<<ComboboxSelected>>",
+                      lambda e: self.set_lang(LANGS[[LANG_NAMES[l] for l in LANGS].index(lang_box.get())]))
+        if not self._tick_started:
+            self._tick_started = True
+            self.after(60000, self._tick_auto)
+        self.gw_status = ttk.Label(top, text=self.t("gw_checking"), foreground=WAIT, font=("", 10, "bold"))
         self.gw_status.pack(side="right", padx=(8, 0))
         self.endpoint_label = ttk.Label(self.inner, text="", foreground="#555")
         self.endpoint_label.pack(fill="x", pady=(0, 2))
@@ -431,39 +672,45 @@ class Dashboard(tk.Tk):
 
     # ---- orchestration --------------------------------------------------- #
     def _orchestration(self):
-        f = self.section("1 · 오케스트레이션  —  Flash-Lite → Flash(폴백) → 로컬 → DeepSeek(오픈코드)")
+        f = self.section(self.t("orch_title"))
         f.columnconfigure(0, weight=1); f.columnconfigure(1, weight=1)
         f.columnconfigure(2, weight=1); f.columnconfigure(3, weight=1)
-        self.o_lite_btn = self.btn(f, "Gemini Flash-Lite 4종\n500 RPD × 4 = 2,000/일 (1순위)", lambda: self.thread(self.probe_ref, "gemini/gemini-flash-lite-latest", "Flash-Lite"), 0, 0)
-        self.o_flash_btn = self.btn(f, "Gemini Flash 7종\n20 RPD × 7 = 140/일 (어려운 계획 폴백)", lambda: self.thread(self.probe_ref, "gemini/gemini-3-flash-preview", "Flash"), 0, 1)
-        self.o_local_btn = self.btn(f, "로컬 (Amperite / Basalt)\n쿼터 없음 — 로컬 티어", lambda: self.thread(self.check_local), 0, 2)
-        self.btn(f, "DeepSeek (OpenCode)\n고급 계획 한정 · 게이트웨이 밖", self.deepseek_opencode_click, 0, 3)
-        self.o_status = self.label(f, "체인: Flash-Lite 4종 → Flash 7종(어려운 계획 폴백) → (로컬 티어: pool_config.json에서 추가) → DeepSeek은 수동 전환 · 단발은 pool/quick", 1, 0, "#555", colspan=4)
-        self.o_active = self.label(f, "현재 사용 중: —", 2, 0, WAIT, colspan=4)
+        self.o_lite_btn = self.btn(f, self.t("lite_btn"), lambda: self.thread(self.probe_ref, "gemini/gemini-flash-lite-latest", "Flash-Lite"), 0, 0)
+        self.o_flash_btn = self.btn(f, self.t("flash_btn"), lambda: self.thread(self.probe_ref, "gemini/gemini-3-flash-preview", "Flash"), 0, 1)
+        self.o_local_btn = self.btn(f, self.t("local_btn"), lambda: self.thread(self.check_local), 0, 2)
+        self.btn(f, self.t("ds_opencode_btn"), self.deepseek_opencode_click, 0, 3)
+        self.o_status = self.label(f, self.t("orch_chain"), 1, 0, "#555", colspan=4)
+        self.o_active = self.label(f, self.t("current"), 2, 0, WAIT, colspan=4)
 
     # ---- worker ----------------------------------------------------------- #
     def _worker(self):
         """판정 / 언어(4계층: Gemma → 임대 → 로컬 → DeepSeek) / 미디어."""
-        f = self.section("2 · 워커  —  판정 / 언어 모델 (4계층) / 미디어")
+        f = self.section(self.t("worker_title"))
         for c in range(3):
             f.columnconfigure(c, weight=1)
-        self.label(f, "판정 모델 AI", 0, 0, color="#111", font=("", 10, "bold"))
-        self.label(f, "언어 모델 AI — 4계층", 0, 1, color="#111", font=("", 10, "bold"))
-        self.label(f, "미디어 모델 AI", 0, 2, color="#111", font=("", 10, "bold"))
+        self.label(f, self.t("decision_hdr"), 0, 0, color="#111", font=("", 10, "bold"))
+        self.label(f, self.t("lang_hdr"), 0, 1, color="#111", font=("", 10, "bold"))
+        self.label(f, self.t("media_hdr"), 0, 2, color="#111", font=("", 10, "bold"))
         # 판정
-        self.btn(f, "gemini-decision-1\n10,000/일 · YES/NO 확인", lambda: self.thread(self.probe_yesno, "gemini/gemini-decision-1", "decision-1"), 1, 0)
-        self.btn(f, "gemini-decision-2\n10,000/일 · YES/NO 확인", lambda: self.thread(self.probe_yesno, "gemini/gemini-decision-2", "decision-2"), 2, 0)
-        self.btn(f, "로컬 판정\nAmperite / Basalt", lambda: self.thread(self.check_local), 3, 0)
+        self.btn(f, self.t("decision_btn", n=1), lambda: self.thread(self.probe_yesno, "gemini/gemini-decision-1", "decision-1"), 1, 0)
+        self.btn(f, self.t("decision_btn", n=2), lambda: self.thread(self.probe_yesno, "gemini/gemini-decision-2", "decision-2"), 2, 0)
+        self.btn(f, self.t("local_decision_btn"), lambda: self.thread(self.check_local), 3, 0)
         # 언어 모델 4계층
-        self.btn(f, "1 · Flash-Lite 4종 → Gemma 31b/26b\n2,000/일 + 28,800/일", lambda: self.thread(self.probe_ref, "gemini/gemini-flash-lite-latest", "Worker Flash-Lite"), 1, 1)
-        self.btn(f, "2 · Kaggle → TPU → Colab\n버스트 / 추가 자원", lambda: self.thread(self.check_burst), 2, 1)
-        self.btn(f, "3 · 로컬 언어모델\nAmperite / Basalt", lambda: self.thread(self.check_local), 3, 1)
-        self.btn(f, "4 · DeepSeek (오픈코드 / 웹)\n전용 계정 · 18081", lambda: self.thread(self.deepseek_both), 4, 1)
+        self.btn(f, self.t("lang1_btn"), lambda: self.thread(self.probe_ref, "gemini/gemini-flash-lite-latest", "Worker Flash-Lite"), 1, 1)
+        self.btn(f, self.t("lang2_btn"), lambda: self.thread(self.check_burst), 2, 1)
+        self.btn(f, self.t("lang3_btn"), lambda: self.thread(self.check_local), 3, 1)
+        self.btn(f, self.t("lang4_btn"), lambda: self.thread(self.deepseek_both), 4, 1)
         # 미디어
-        self.btn(f, "Kaggle → TPU → Colab\n미디어 렌더", lambda: self.thread(self.check_burst), 1, 2)
-        self.btn(f, "로컬 이미지/영상/TTS/음악\nComfyUI · Wan · TTS · ACE", lambda: self.thread(self.check_media), 2, 2)
-        self.btn(f, "gemini-transcribe-1\n전사 (STT) · 오디오 전용", lambda: self.thread(self.check_transcribe), 3, 2)
-        self.w_status = self.label(f, "판정 모델은 채팅 API 미지원(404) 확인됨 · 미디어는 툴 계층에서 호출", 5, 0, "#555", colspan=3, wraplength=400)
+        self.btn(f, self.t("media_burst_btn"), lambda: self.thread(self.check_burst), 1, 2)
+        self.btn(f, self.t("media_local_btn"), lambda: self.thread(self.check_media), 2, 2)
+        self.btn(f, self.t("transcribe_btn"), lambda: self.thread(self.check_transcribe), 3, 2)
+        # 무료 API (게이트웨이 체인에 편입된 4개)
+        self.label(f, self.t("free_api_hdr"), 5, 0, color="#111", font=("", 10, "bold"), colspan=3)
+        self.btn(f, self.t("free_groq_btn"), lambda: self.thread(self.probe_ref, "groq/openai/gpt-oss-120b", "Groq"), 6, 0)
+        self.btn(f, self.t("free_nvidia_btn"), lambda: self.thread(self.probe_ref, "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b", "NVIDIA NIM"), 6, 1)
+        self.btn(f, self.t("free_openrouter_btn"), lambda: self.thread(self.probe_ref, "openrouter/openrouter/free", "OpenRouter"), 6, 2)
+        self.btn(f, self.t("free_cloudflare_btn"), lambda: self.thread(self.probe_ref, "cloudflare/@cf/openai/gpt-oss-120b", "Cloudflare"), 7, 0)
+        self.w_status = self.label(f, self.t("worker_note"), 8, 0, "#555", colspan=3, wraplength=400)
 
     def check_transcribe(self):
         """gemini-transcribe-1 (audio-only): native generateContent reachability."""
@@ -495,13 +742,13 @@ class Dashboard(tk.Tk):
 
     # ---- bottom connection cards ----------------------------------------- #
     def _connections(self):
-        f = self.section("4 · 하단 접속 — 임대할 때마다 비워서 나옵니다. 접속 → 모델 설치·업로드 → 사용")
+        f = self.section(self.t("rent_title"))
         f.columnconfigure(0, weight=1); f.columnconfigure(1, weight=1)
         rent_row = ttk.Frame(f)
         rent_row.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 4))
-        ttk.Button(rent_row, text="3중 동시 큐 (Kaggle GPU + Colab + TPU) — 첫 성공만 유지",
+        ttk.Button(rent_row, text=self.t("triple_queue"),
                    command=lambda: self.thread(self.rent_all)).pack(side="left", padx=3)
-        self.rent_status = ttk.Label(rent_row, text="미실행", foreground="#555")
+        self.rent_status = ttk.Label(rent_row, text=self.t("not_run"), foreground="#555")
         self.rent_status.pack(side="left", padx=6)
         self._kaggle_card(f, 1)   # row 1, col 0
         self._colab_card(f, 1)    # row 1, col 1
@@ -518,23 +765,23 @@ class Dashboard(tk.Tk):
 
     def _mode_row(self, c, row):
         """언어 모델 / 미디어 모델 선택. 미디어 선택 시 종류 콤보 활성화."""
-        ttk.Label(c, text="모드:").grid(row=row, column=0, padx=3, pady=2, sticky="w")
-        mode = ttk.Combobox(c, values=["언어 모델", "미디어 모델"], width=14, state="readonly")
-        mode.set("언어 모델"); mode.grid(row=row, column=1, padx=3, pady=2, sticky="ew")
+        ttk.Label(c, text=self.t("mode")).grid(row=row, column=0, padx=3, pady=2, sticky="w")
+        mode = ttk.Combobox(c, values=[self.t("lang_mode"), self.t("media_mode")], width=14, state="readonly")
+        mode.set(self.t("lang_mode")); mode.grid(row=row, column=1, padx=3, pady=2, sticky="ew")
         kind = ttk.Combobox(c, values=list(MEDIA_KINDS), width=16, state="disabled")
         kind.set(next(iter(MEDIA_KINDS))); kind.grid(row=row, column=2, padx=3, pady=2, sticky="ew")
-        mode.bind("<<ComboboxSelected>>", lambda e, k=kind, m=mode: k.configure(state="readonly" if m.get() == "미디어 모델" else "disabled"))
+        mode.bind("<<ComboboxSelected>>", lambda e, k=kind, m=mode: k.configure(state="readonly" if m.get() == self.t("media_mode") else "disabled"))
         return mode, kind
 
     def _kaggle_card(self, parent, row):
         c = self._card(parent, row, 0, "Kaggle GPU · Qwen4-35B-A3B (T4)  [30h/주 · 세션 12h]")
-        self.k_status = self.label(c, "상태: 미확인", 0, 0, WAIT, colspan=3, wraplength=400)
-        self.k_usage = self.label(c, "한도/사용량: —", 1, 0, "#555", colspan=3, wraplength=400)
-        self.k_conn_btn = self.btn(c, "접속", lambda: self.thread(self.kaggle_toggle), 2, 0)
-        self.btn(c, "상태 새로고침", lambda: self.thread(self.kaggle_refresh), 2, 1)
-        self.btn(c, "모델 설치·업로드", lambda: self.thread(self.kaggle_upload), 2, 2)
+        self.k_status = self.label(c, self.t("status_unchecked"), 0, 0, WAIT, colspan=3, wraplength=400)
+        self.k_usage = self.label(c, self.t("quota_dash"), 1, 0, "#555", colspan=3, wraplength=400)
+        self.k_conn_btn = self.btn(c, self.t("connect"), lambda: self.thread(self.kaggle_toggle), 2, 0)
+        self.btn(c, self.t("refresh_status"), lambda: self.thread(self.kaggle_refresh), 2, 1)
+        self.btn(c, self.t("install_upload"), lambda: self.thread(self.kaggle_upload), 2, 2)
         self.k_mode, self.k_media_kind = self._mode_row(c, 3)
-        self.label(c, "언어: 커널 푸시 → QUEUED 대기 → PUBLIC_URL/API_KEY → OpenCode 갱신 · 미디어: ComfyUI + 모델 다운로드 → 터널", 4, 0, "#555", colspan=3, wraplength=400)
+        self.label(c, self.t("kaggle_proc"), 4, 0, "#555", colspan=3, wraplength=400)
         self.k_family = ttk.Combobox(c, values=list(hub.STRATA_FAMILIES), width=18, state="readonly")
         self.k_family.set("qwen4-35b-a3b"); self.k_family.grid(row=5, column=0, padx=3, pady=2, sticky="ew")
         self.k_model = ttk.Combobox(c, values=hub.STRATA_FAMILIES["qwen4-35b-a3b"], width=18, state="readonly")
@@ -543,13 +790,13 @@ class Dashboard(tk.Tk):
 
     def _colab_card(self, parent, row):
         c = self._card(parent, row, 1, "Colab · Inkling-2-Mini (T4)  [무료 · 세션 최대 12h]")
-        self.c_status = self.label(c, "상태: 미확인", 0, 0, WAIT, colspan=3, wraplength=400)
-        self.c_usage = self.label(c, "한도/사용량: —", 1, 0, "#555", colspan=3, wraplength=400)
-        self.c_conn_btn = self.btn(c, "접속", lambda: self.thread(self.colab_toggle), 2, 0)
-        self.btn(c, "상태 새로고침", lambda: self.thread(self.colab_refresh), 2, 1)
-        self.btn(c, "OAuth 로그인", self.colab_login, 2, 2)
+        self.c_status = self.label(c, self.t("status_unchecked"), 0, 0, WAIT, colspan=3, wraplength=400)
+        self.c_usage = self.label(c, self.t("quota_dash"), 1, 0, "#555", colspan=3, wraplength=400)
+        self.c_conn_btn = self.btn(c, self.t("connect"), lambda: self.thread(self.colab_toggle), 2, 0)
+        self.btn(c, self.t("refresh_status"), lambda: self.thread(self.colab_refresh), 2, 1)
+        self.btn(c, self.t("oauth_login"), self.colab_login, 2, 2)
         self.c_mode, self.c_media_kind = self._mode_row(c, 3)
-        self.label(c, "언어: T4 세션 → serve_strata_colab → PUBLIC_URL/API_KEY → OpenCode 갱신 · 미디어: ComfyUI 셋업 → 터널", 4, 0, "#555", colspan=3, wraplength=400)
+        self.label(c, self.t("colab_proc"), 4, 0, "#555", colspan=3, wraplength=400)
         self.c_family = ttk.Combobox(c, values=list(hub.STRATA_FAMILIES), width=18, state="readonly")
         self.c_family.set("inkling-2-mini"); self.c_family.grid(row=5, column=0, padx=3, pady=2, sticky="ew")
         self.c_model = ttk.Combobox(c, values=hub.STRATA_FAMILIES["inkling-2-mini"], width=18, state="readonly")
@@ -558,24 +805,24 @@ class Dashboard(tk.Tk):
 
     def _ds_card(self, parent, row):
         c = self._card(parent, row, 0, "DeepSeek 웹 · ds-free-api (18081)  [전용 계정만]")
-        self.ds_status = self.label(c, "상태: 미확인", 0, 0, WAIT, colspan=3, wraplength=400)
-        self.ds_usage = self.label(c, "한도/사용량: 세션 기반 · 일일/주간 한도 없음 (차단 위험)", 1, 0, "#555", colspan=3, wraplength=400)
-        self.ds_conn_btn = self.btn(c, "접속(서버 시작)", lambda: self.thread(self.ds_toggle), 2, 0)
-        self.btn(c, "상태 새로고침", lambda: self.thread(self.check_deepseek_web), 2, 1)
-        self.label(c, "설치 절차: 1) 전용 계정 로그인(브라우저) → 2) deepseek-free-api 서버 시작 → 3) 18081 /v1 확인", 3, 0, "#555", colspan=3, wraplength=400)
+        self.ds_status = self.label(c, self.t("status_unchecked"), 0, 0, WAIT, colspan=3, wraplength=400)
+        self.ds_usage = self.label(c, self.t("ds_usage"), 1, 0, "#555", colspan=3, wraplength=400)
+        self.ds_conn_btn = self.btn(c, self.t("ds_start"), lambda: self.thread(self.ds_toggle), 2, 0)
+        self.btn(c, self.t("refresh_status"), lambda: self.thread(self.check_deepseek_web), 2, 1)
+        self.label(c, self.t("ds_proc"), 3, 0, "#555", colspan=3, wraplength=400)
 
     def _tpu_card(self, parent, row):
         c = self._card(parent, row, 1, "Kaggle TPU v5e-8 · Muse Glimmer 30B  [20h/주 · 세션 9h]")
-        self.t_status = self.label(c, "상태: 미확인", 0, 0, WAIT, colspan=3, wraplength=400)
-        self.t_usage = self.label(c, "한도/사용량: —", 1, 0, "#555", colspan=3, wraplength=400)
-        self.t_conn_btn = self.btn(c, "접속", lambda: self.thread(self.tpu_toggle), 2, 0)
-        self.btn(c, "상태 새로고침", lambda: self.thread(self.tpu_refresh), 2, 1)
-        self.btn(c, "Persona 인증", lambda: webbrowser.open("https://www.kaggle.com/settings"), 2, 2)
+        self.t_status = self.label(c, self.t("status_unchecked"), 0, 0, WAIT, colspan=3, wraplength=400)
+        self.t_usage = self.label(c, self.t("quota_dash"), 1, 0, "#555", colspan=3, wraplength=400)
+        self.t_conn_btn = self.btn(c, self.t("connect"), lambda: self.thread(self.tpu_toggle), 2, 0)
+        self.btn(c, self.t("refresh_status"), lambda: self.thread(self.tpu_refresh), 2, 1)
+        self.btn(c, self.t("persona"), lambda: webbrowser.open("https://www.kaggle.com/settings"), 2, 2)
         self.t_mode, self.t_media_kind = self._mode_row(c, 3)
-        self.label(c, "언어: TpuV5E8 푸시 → 대기 → serve_tpu 모델 다운로드·vLLM-TPU 기동 → 터널 · 미디어는 CUDA 필요 (TPU 미지원)", 4, 0, "#555", colspan=3, wraplength=400)
+        self.label(c, self.t("tpu_proc"), 4, 0, "#555", colspan=3, wraplength=400)
 
     def _log_panel(self):
-        f = self.section("로그")
+        f = self.section(self.t("log_title"))
         self.log_text = tk.Text(f, height=3, wrap="word", font=("Consolas", 9))
         sb = ttk.Scrollbar(f, orient="vertical", command=self.log_text.yview)
         self.log_text.configure(yscrollcommand=sb.set)
@@ -583,15 +830,15 @@ class Dashboard(tk.Tk):
         sb.pack(side="right", fill="y")
 
     def _verifier(self):
-        f = self.section("3 · 독립 검증 / 심판 체인 — Flash-Lite → 임대 → DeepSeek(오픈코드) → 로컬")
+        f = self.section(self.t("verifier_title"))
         for c in range(4):
             f.columnconfigure(c, weight=1)
-        self.btn(f, "1 · Gemini Flash-Lite 4종\n소진 시 gemma-4-31b → 26b-a4b",
+        self.btn(f, self.t("v1_btn"),
                  lambda: self.thread(self.probe_ref, "gemini/gemini-flash-lite-latest", "Verifier Flash-Lite"), 0, 0)
-        self.btn(f, "2 · 임대 모델\nKaggle → TPU → Colab", lambda: self.thread(self.check_burst), 0, 1)
-        self.btn(f, "3 · OpenCode DeepSeek 1214\n고급 계획 한정", self.deepseek_opencode_click, 0, 2)
-        self.btn(f, "4 · 로컬 언어모델\n모두 끊겼을 때", lambda: self.thread(self.check_local), 0, 3)
-        self.v_active = self.label(f, "verifier active: —", 1, 0, WAIT, colspan=4)
+        self.btn(f, self.t("v2_btn"), lambda: self.thread(self.check_burst), 0, 1)
+        self.btn(f, self.t("v3_btn"), self.deepseek_opencode_click, 0, 2)
+        self.btn(f, self.t("v4_btn"), lambda: self.thread(self.check_local), 0, 3)
+        self.v_active = self.label(f, self.t("verifier_active"), 1, 0, WAIT, colspan=4)
 
     @staticmethod
     def _sync_combo(family_box, model_box):
@@ -736,7 +983,7 @@ class Dashboard(tk.Tk):
             ok = bool(info.get("reachable"))
             self._known_ok["deepseek-web"] = ok
             self._connected["deepseek-web"] = ok
-            self.set_conn_btn(self.ds_conn_btn, "deepseek-web", off_text="접속(서버 시작)")
+            self.set_conn_btn(self.ds_conn_btn, "deepseek-web", off_text=self.t("ds_start"))
             self.ui(self.ds_status.config, text=f"상태: {'활성화중' if ok else '대기중 — 서버 꺼짐 (18081)'}",
                     foreground=OK if ok else WAIT)
             self.log(f"DeepSeek 웹: {'활성화' if ok else '꺼짐'} ({info.get('error') or 'OK'})")
@@ -776,17 +1023,17 @@ class Dashboard(tk.Tk):
         try:
             port = int(self.port_var.get())
             if http_ok(f"http://{self.endpoint_host()}:{port}/health", timeout=2):
-                self.ui(self.gw_status.config, text=f"게이트웨이: 실행 중 ({self.gateway_url()})", foreground=OK)
-                self.ui(self.endpoint_label.config, text=f"OpenCode가 받는 주소: {self.gateway_url()}  ·  bind: {self.bind_host()}:{port}")
+                self.ui(self.gw_status.config, text=self.t("gw_running", url=self.gateway_url()), foreground=OK)
+                self.ui(self.endpoint_label.config, text=self.t("endpoint", url=self.gateway_url(), bind=f"{self.bind_host()}:{port}"))
             else:
-                self.ui(self.gw_status.config, text="게이트웨이: 꺼짐 — ▶ 가동", foreground=OFF)
-                self.ui(self.endpoint_label.config, text=f"OpenCode 등록 주소(예정): {self.gateway_url()}  ·  bind: {self.bind_host()}:{port}")
+                self.ui(self.gw_status.config, text=self.t("gw_off"), foreground=OFF)
+                self.ui(self.endpoint_label.config, text=self.t("endpoint_planned", url=self.gateway_url(), bind=f"{self.bind_host()}:{port}"))
             gw = self._gw()
             if self.auto_refresh.get() and self._auto_paused and not force:
                 snap = gw.status_snapshot()
-                self.ui(self.o_active.config, text=f"오케스트레이터 active: {snap['routes']['orchestrator']['active'] or '없음'}")
-                self.ui(self.v_active.config, text=f"verifier active: {snap['routes']['verifier']['active'] or '없음'}")
-                self.log("모든 API 연결 확인됨 — 자동 새로고침 일시정지 중 (수동 새로고침으로 재개)")
+                self.ui(self.o_active.config, text=self.t("orch_active", v=snap['routes']['orchestrator']['active'] or self.t("none")))
+                self.ui(self.v_active.config, text=self.t("verifier_active_v", v=snap['routes']['verifier']['active'] or self.t("none")))
+                self.log(self.t("paused"))
                 return
             transitions: list[str] = []
             for alias, up in (gw.config.get("upstreams") or {}).items():
@@ -801,8 +1048,8 @@ class Dashboard(tk.Tk):
                     self._alerted.discard(alias)
                 self._known_ok[alias] = ok
             snap = gw.status_snapshot()
-            self.ui(self.o_active.config, text=f"오케스트레이터 active: {snap['routes']['orchestrator']['active'] or '없음'}")
-            self.ui(self.v_active.config, text=f"verifier active: {snap['routes']['verifier']['active'] or '없음'}")
+            self.ui(self.o_active.config, text=self.t("orch_active", v=snap['routes']['orchestrator']['active'] or self.t("none")))
+            self.ui(self.v_active.config, text=self.t("verifier_active_v", v=snap['routes']['verifier']['active'] or self.t("none")))
             if self._known_ok and all(self._known_ok.values()):
                 self._auto_paused = True
                 self.log("모든 API 연결됨 — 자동 새로고침 일시정지")
@@ -921,7 +1168,7 @@ class Dashboard(tk.Tk):
         self.ui(self.k_status.config, text="상태: RUNNING — 터널 URL 미확인", foreground=WAIT)
 
     def kaggle_connect(self):
-        if self.k_mode.get() == "미디어 모델":
+        if self.k_mode.get() == self.t("media_mode"):
             self.kaggle_media_connect(self.k_media_kind.get())
             return
         kernel = self._kaggle_kernel()
@@ -1039,7 +1286,7 @@ class Dashboard(tk.Tk):
         self.ui(self.c_status.config, text="상태: 서버 시작 타임아웃 — 새로고침으로 확인", foreground=OFF)
 
     def colab_connect(self):
-        if self.c_mode.get() == "미디어 모델":
+        if self.c_mode.get() == self.t("media_mode"):
             self.colab_media_connect(self.c_media_kind.get())
             return
         self.ui(self.c_status.config, text="상태: 접속 대기중 — 세션 확인…", foreground=WAIT)
@@ -1119,7 +1366,7 @@ class Dashboard(tk.Tk):
             self.log("DeepSeek 웹 프로세스 없음")
         self.ds_proc = None
         self._connected["deepseek-web"] = False
-        self.set_conn_btn(self.ds_conn_btn, "deepseek-web", off_text="접속(서버 시작)")
+        self.set_conn_btn(self.ds_conn_btn, "deepseek-web", off_text=self.t("ds_start"))
         self.check_deepseek_web()
 
     # ---- TPU --------------------------------------------------------------- #
@@ -1176,7 +1423,7 @@ class Dashboard(tk.Tk):
         self.log("TPU 접속 해제 — 커널 삭제 요청")
 
     def tpu_connect(self):
-        if self.t_mode.get() == "미디어 모델":
+        if self.t_mode.get() == self.t("media_mode"):
             self.log("TPU는 CUDA 미디어(ComfyUI) 미지원 — 언어 모델로 접속합니다.")
             self.ui(self.t_status.config, text="상태: 미디어 미지원 — 언어 모델로 접속 중…", foreground=WAIT)
         try:

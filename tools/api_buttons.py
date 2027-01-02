@@ -30,6 +30,111 @@ BASE = Path(__file__).resolve().parent
 GEMINI_KEY_URL = "https://aistudio.google.com/app/api-keys"
 EXAONE_DOC_URL = "https://docs.exaone.ai/ko/docs/overview"
 
+LANG_FILE = Path.home() / ".config" / "opencode" / "api_buttons_lang.json"
+LANGS = ["en", "ko", "ja", "zh-CN", "zh-TW"]
+LANG_NAMES = {"en": "English", "ko": "한국어", "ja": "日本語", "zh-CN": "简体中文", "zh-TW": "繁體中文"}
+
+# key -> {lang: text}. Missing keys fall back to English, then the key.
+STRINGS = {
+    "title": {"en": "Free API Launcher — click a button to connect", "ko": "Free API 런처 — 버튼을 누르면 바로 연결합니다",
+              "ja": "Free API ランチャー — ボタンを押すとすぐ接続します", "zh-CN": "Free API 启动器 — 点击按钮立即连接",
+              "zh-TW": "Free API 啟動器 — 點擊按鈕立即連接"},
+    "subtitle": {"en": "Click a button to load it. Only one at a time — others release automatically.",
+                 "ko": "버튼을 누르면 바로 로드합니다. 한 번에 하나만 — 다른 버튼은 자동으로 풀립니다.",
+                 "ja": "ボタンを押すとすぐ読み込みます。同時に1つだけ — 他のボタンは自動で解除されます。",
+                 "zh-CN": "点击按钮立即加载。同时只能一个 — 其他按钮会自动释放。", "zh-TW": "點擊按鈕立即載入。同時只能一個 — 其他按鈕會自動釋放。"},
+    "selected_none": {"en": "Selected: none", "ko": "선택: 없음", "ja": "選択：なし", "zh-CN": "已选：无", "zh-TW": "已選：無"},
+    "server_stopped": {"en": "Server: stopped — click a button to connect", "ko": "서버: 중지됨 — 버튼을 누르면 해당 방식으로 연결됩니다",
+                       "ja": "サーバー：停止中 — ボタンを押すとその方式で接続されます",
+                       "zh-CN": "服务器：已停止 — 点击按钮按对应方式连接", "zh-TW": "伺服器：已停止 — 點擊按鈕按對應方式連接"},
+    "free_ram": {"en": "Free RAM: —", "ko": "여유 RAM: —", "ja": "空き RAM：—", "zh-CN": "空闲 RAM：—", "zh-TW": "閒置 RAM：—"},
+    "free_ram_unknown": {"en": "Free RAM: unknown", "ko": "여유 RAM: 미확인", "ja": "空き RAM：不明", "zh-CN": "空闲 RAM：未知", "zh-TW": "閒置 RAM：未知"},
+    "stop": {"en": "Stop", "ko": "중지", "ja": "停止", "zh-CN": "停止", "zh-TW": "停止"},
+    "close": {"en": "Close", "ko": "닫기", "ja": "閉じる", "zh-CN": "关闭", "zh-TW": "關閉"},
+    "connect_test": {"en": "Connection test", "ko": "연결 테스트", "ja": "接続テスト", "zh-CN": "连接测试", "zh-TW": "連接測試"},
+    "save": {"en": "Save", "ko": "저장", "ja": "保存", "zh-CN": "保存", "zh-TW": "儲存"},
+    "load_key": {"en": "Load key", "ko": "키 불러오기", "ja": "キーを読み込む", "zh-CN": "加载密钥", "zh-TW": "載入金鑰"},
+    "api_addr": {"en": "API address:", "ko": "API 주소:", "ja": "API アドレス：", "zh-CN": "API 地址：", "zh-TW": "API 位址："},
+    "model": {"en": "Model:", "ko": "모델:", "ja": "モデル：", "zh-CN": "模型：", "zh-TW": "模型："},
+    "api_key": {"en": "API Key:", "ko": "API Key:", "ja": "API キー：", "zh-CN": "API Key：", "zh-TW": "API Key："},
+    "model_list": {"en": "Model list", "ko": "모델 목록", "ja": "モデル一覧", "zh-CN": "模型列表", "zh-TW": "模型清單"},
+    "status_unchecked": {"en": "Connection unchecked", "ko": "연결 미확인", "ja": "接続未確認", "zh-CN": "连接未确认", "zh-TW": "連接未確認"},
+    "key_missing": {"en": "No API key", "ko": "API Key가 없습니다", "ja": "API キーがありません", "zh-CN": "没有 API Key", "zh-TW": "沒有 API Key"},
+    "saved": {"en": "Saved — key file + OpenCode provider ({n} chars)", "ko": "저장 완료 — 키 파일 + OpenCode 제공자 ({n}자)",
+              "ja": "保存完了 — キーファイル + OpenCode プロバイダー（{n}文字）",
+              "zh-CN": "保存完成 — 密钥文件 + OpenCode 提供者（{n} 个字符）", "zh-TW": "儲存完成 — 金鑰檔案 + OpenCode 提供者（{n} 個字元）"},
+    "connected": {"en": "Connected — {model} ({info})", "ko": "연결 성공 — {model} ({info})", "ja": "接続成功 — {model}（{info}）",
+                  "zh-CN": "连接成功 — {model}（{info}）", "zh-TW": "連接成功 — {model}（{info}）"},
+    "failed": {"en": "Connection failed — {model} ({info})", "ko": "연결 실패 — {model} ({info})", "ja": "接続失敗 — {model}（{info}）",
+               "zh-CN": "连接失败 — {model}（{info}）", "zh-TW": "連接失敗 — {model}（{info}）"},
+    "gemini_title": {"en": "1 · Gemini (free)", "ko": "1 · 제미나이 (무료)", "ja": "1 · Gemini（無料）", "zh-CN": "1 · Gemini（免费）", "zh-TW": "1 · Gemini（免費）"},
+    "nvidia_title": {"en": "2 · NVIDIA NIM (free developer)", "ko": "2 · 엔비디아 NIM (무료 개발자)", "ja": "2 · NVIDIA NIM（無料デベロッパー）",
+                     "zh-CN": "2 · NVIDIA NIM（免费开发者）", "zh-TW": "2 · NVIDIA NIM（免費開發者）"},
+    "groq_title": {"en": "3 · Groq (free)", "ko": "3 · Groq (무료)", "ja": "3 · Groq（無料）", "zh-CN": "3 · Groq（免费）", "zh-TW": "3 · Groq（免費）"},
+    "openrouter_title": {"en": "4 · OpenRouter (free models)", "ko": "4 · OpenRouter (무료 모델)", "ja": "4 · OpenRouter（無料モデル）",
+                         "zh-CN": "4 · OpenRouter（免费模型）", "zh-TW": "4 · OpenRouter（免費模型）"},
+    "cloudflare_title": {"en": "5 · Cloudflare Workers AI (free)", "ko": "5 · Cloudflare Workers AI (무료)", "ja": "5 · Cloudflare Workers AI（無料）",
+                         "zh-CN": "5 · Cloudflare Workers AI（免费）", "zh-TW": "5 · Cloudflare Workers AI（免費）"},
+    "exaone_title": {"en": "6 · EXAONE (free)", "ko": "6 · 엑사원 (무료)", "ja": "6 · EXAONE（無料）", "zh-CN": "6 · EXAONE（免费）", "zh-TW": "6 · EXAONE（免費）"},
+    "kaggle_title": {"en": "7 · Kaggle (free GPU)", "ko": "7 · Kaggle (무료 GPU)", "ja": "7 · Kaggle（無料 GPU）", "zh-CN": "7 · Kaggle（免费 GPU）", "zh-TW": "7 · Kaggle（免費 GPU）"},
+    "colab_title": {"en": "8 · Colab (free GPU)", "ko": "8 · Colab (무료 GPU)", "ja": "8 · Colab（無料 GPU）", "zh-CN": "8 · Colab（免费 GPU）", "zh-TW": "8 · Colab（免費 GPU）"},
+    "deepseek_title": {"en": "9 · DeepSeek", "ko": "9 · DeepSeek", "ja": "9 · DeepSeek", "zh-CN": "9 · DeepSeek", "zh-TW": "9 · DeepSeek"},
+    "local_title": {"en": "10 · Local AI (engine · model)", "ko": "10 · 로컬 AI (엔진 선택 · 모델 선택)", "ja": "10 · ローカル AI（エンジン · モデル）",
+                    "zh-CN": "10 · 本地 AI（引擎 · 模型）", "zh-TW": "10 · 本地 AI（引擎 · 模型）"},
+    # Feature descriptions (what each free API is good for, and its catch)
+    "gemini_feature": {"en": "Fastest free tier here: Flash-Lite 500 RPD × 4. Prompts are logged for improvement (human review possible).",
+                       "ko": "여기 무료 중 가장 빠름: Flash-Lite 500 RPD × 4. 프롬프트는 개선용으로 기록됨(사람 검토 가능).",
+                       "ja": "ここで最も速い無料層：Flash-Lite 500 RPD × 4。プロンプトは改善用に記録される（人間レビューあり得る）。",
+                       "zh-CN": "这里最快的免费层：Flash-Lite 500 RPD × 4。提示词会记录用于改进（可能有人类审核）。",
+                       "zh-TW": "這裡最快的免費層：Flash-Lite 500 RPD × 4。提示詞會記錄用於改進（可能有人類審核）。"},
+    "nvidia_feature": {"en": "Big catalog (Nemotron 30B/120B/550B, Qwen4, GLM). ~40 RPM / 10k/day. Prototyping only; thinking models answer in reasoning_content.",
+                       "ko": "모델 다양: Nemotron 30B/120B/550B, Qwen4, GLM. 약 40 RPM / 10,000회/일. 프로토타이핑 전용, thinking 모델은 답이 reasoning_content에 들어감.",
+                       "ja": "カタログ豊富（Nemotron 30B/120B/550B、Qwen4、GLM）。約 40 RPM / 10,000回/日。プロトタイプ専用。thinking モデルは答えが reasoning_content に入る。",
+                       "zh-CN": "目录丰富（Nemotron 30B/120B/550B、Qwen4、GLM）。约 40 RPM / 10,000 次/日。仅供原型；思考模型答案在 reasoning_content 中。",
+                       "zh-TW": "目錄豐富（Nemotron 30B/120B/550B、Qwen4、GLM）。約 40 RPM / 10,000 次/日。僅供原型；思考模型答案在 reasoning_content 中。"},
+    "groq_feature": {"en": "Fastest inference (0.2–0.4s). No prompt retention / no training. Small daily caps (1,000 RPD). Google/GitHub login avoids signup_blocked.",
+                     "ko": "추론 최속(0.2–0.4초). 프롬프트 보존·학습 없음. 일일 상한 작음(1,000 RPD). Google/GitHub 로그인이 signup_blocked 회피.",
+                     "ja": "推論が最速（0.2–0.4秒）。プロンプト保持・学習なし。日上限が小さい（1,000 RPD）。Google/GitHub ログインで signup_blocked を回避。",
+                     "zh-CN": "推理最快（0.2–0.4 秒）。不保留提示词、不训练。日上限小（1,000 RPD）。用 Google/GitHub 登录可避开 signup_blocked。",
+                     "zh-TW": "推論最快（0.2–0.4 秒）。不保留提示詞、不訓練。日上限小（1,000 RPD）。用 Google/GitHub 登入可避開 signup_blocked。"},
+    "openrouter_feature": {"en": "One key for many free models incl. Gemma 4. 20 RPM / 50 RPD (1,000 after $10 bought). Free models may retain/train — enable ZDR.",
+                           "ko": "Gemma 4 등 무료 모델 다수, 키 하나로. 20 RPM / 50 RPD($10+ 구매 후 1,000). 무료 모델은 보존·학습 가능 — ZDR 켜기.",
+                           "ja": "Gemma 4 などの無料モデル多数を1キーで。20 RPM / 50 RPD（$10+ 購入後 1,000）。無料モデルは保持・学習あり得る — ZDR を有効化。",
+                           "zh-CN": "一个密钥覆盖 Gemma 4 等众多免费模型。20 RPM / 50 RPD（购买 $10+ 后 1,000）。免费模型可能保留/训练 — 开启 ZDR。",
+                           "zh-TW": "一個金鑰涵蓋 Gemma 4 等眾多免費模型。20 RPM / 50 RPD（購買 $10+ 後 1,000）。免費模型可能保留/訓練 — 開啟 ZDR。"},
+    "cloudflare_feature": {"en": "10,000 Neurons/day shared across all models. GPT-OSS 120B is fast; paid catalog models return 402. Account ID comes from the dashboard URL.",
+                           "ko": "10,000 Neurons/일 전 모델 합산. GPT-OSS 120B는 빠름, 유료 모델은 402. 계정 ID는 대시보드 URL에서 확인.",
+                           "ja": "10,000 Neurons/日を全モデルで共有。GPT-OSS 120B は高速、有料モデルは 402。アカウント ID はダッシュボード URL から確認。",
+                           "zh-CN": "10,000 Neurons/日全模型共享。GPT-OSS 120B 很快，有付费模型返回 402。帐户 ID 在控制台 URL 中。",
+                           "zh-TW": "10,000 Neurons/日全模型共享。GPT-OSS 120B 很快，有付費模型返回 402。帳戶 ID 在控制台 URL 中。"},
+    "exaone_feature": {"en": "Korean-specialized free API (single model). Key only in ~/.config/opencode/exaone.key.",
+                       "ko": "한국어 특화 무료 API(단일 모델). 키는 ~/.config/opencode/exaone.key에만 저장.",
+                       "ja": "韓国語特化の無料 API（単一モデル）。キーは ~/.config/opencode/exaone.key のみ。",
+                       "zh-CN": "韩语专精免费 API（单一模型）。密钥仅存于 ~/.config/opencode/exaone.key。",
+                       "zh-TW": "韓語專精免費 API（單一模型）。金鑰僅存於 ~/.config/opencode/exaone.key。"},
+    "kaggle_feature": {"en": "Free rented T4 GPU (30h/week). Empty on each rent: push kernel → wait → PUBLIC_URL/API_KEY.",
+                       "ko": "무료 임대 T4 GPU(30h/주). 매번 비어 나옴: 커널 푸시 → 대기 → PUBLIC_URL/API_KEY.",
+                       "ja": "無料レンタル T4 GPU（30h/週）。毎回空：カーネル push → 待機 → PUBLIC_URL/API_KEY。",
+                       "zh-CN": "免费租赁 T4 GPU（30 小时/周）。每次为空：推送内核 → 等待 → PUBLIC_URL/API_KEY。",
+                       "zh-TW": "免費租賃 T4 GPU（30 小時/週）。每次為空：推送核心 → 等待 → PUBLIC_URL/API_KEY。"},
+    "colab_feature": {"en": "Free rented T4 (session up to 12h, may be preempted). Interactive use only.",
+                      "ko": "무료 임대 T4(세션 최대 12h, 선점 종료 가능). 대화형 사용만.",
+                      "ja": "無料レンタル T4（セッション最大 12h、先取り終了あり）。対話型のみ。",
+                      "zh-CN": "免费租赁 T4（会话最长 12 小时，可能被抢占）。仅交互式使用。", "zh-TW": "免費租賃 T4（會話最長 12 小時，可能被搶佔）。僅互動式使用。"},
+    "deepseek_feature": {"en": "Free = web chat only (dedicated account). Paid API key needed for api.deepseek.com.",
+                         "ko": "무료는 웹 채팅만(전용 계정). api.deepseek.com은 유료 키 필요.",
+                         "ja": "無料は Web チャットのみ（専用アカウント）。api.deepseek.com は有料キー必須。",
+                         "zh-CN": "免费仅限网页聊天（专用帐户）。api.deepseek.com 需要付费密钥。", "zh-TW": "免費僅限網頁聊天（專用帳戶）。api.deepseek.com 需要付費金鑰。"},
+    "local_feature": {"en": "No quota, runs on this PC. One engine at a time; switching restarts the server.",
+                      "ko": "쿼터 없음, 이 PC에서 실행. 엔진은 한 번에 하나, 전환 시 서버 재시작.",
+                      "ja": "クォータなし、この PC で実行。同時に1エンジン、切替で再起動。",
+                      "zh-CN": "无配额，在本机运行。同时一个引擎，切换时重启服务器。", "zh-TW": "無配額，在本機運行。同時一個引擎，切換時重啟伺服器。"},
+    "key_hint": {"en": "Click the address to open the key page, paste the key, then [Connection test] → [Save].",
+                 "ko": "아래 주소를 눌러 키 발급 창으로 이동한 뒤, 발급받은 키를 API Key 칸에 넣고 [연결 테스트] → [저장] 하세요.",
+                 "ja": "下のアドレスでキー発行ページを開き、キーを API キー欄に入れて [接続テスト] → [保存] してください。",
+                 "zh-CN": "点击地址打开密钥页面，粘贴密钥，然后 [连接测试] → [保存]。", "zh-TW": "點擊位址開啟金鑰頁面，貼上金鑰，然後 [連接測試] → [儲存]。"},
+}
+
 COLAB_MODELS = [
     ("inkling-2-mini", "SQ-10"),
     ("inkling-2-mini", "SQ-15"),
@@ -126,7 +231,8 @@ print("launched pid", proc.pid, "log", log)
 class Buttons(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Free API 런처 — 버튼을 누르면 바로 연결합니다")
+        self.lang = self._load_lang()
+        self.title(self.t("title"))
         self.geometry("1280x940")
         self.minsize(1120, 800)
         self.active_key = None
@@ -135,18 +241,64 @@ class Buttons(tk.Tk):
         self.colab_first_seen = None
         self.buttons = {}
         self.panels = {}
+        self._ram_started = False
         self._build()
         self.refresh_ram()
+
+    # ---- i18n ---------------------------------------------------------
+    @staticmethod
+    def _load_lang() -> str:
+        try:
+            lang = json.loads(LANG_FILE.read_text(encoding="utf-8")).get("lang")
+            if lang in LANGS:
+                return lang
+        except Exception:
+            pass
+        return "ko"
+
+    def _save_lang(self):
+        try:
+            LANG_FILE.parent.mkdir(parents=True, exist_ok=True)
+            LANG_FILE.write_text(json.dumps({"lang": self.lang}, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+
+    def t(self, key: str, **fmt) -> str:
+        s = STRINGS.get(key, {})
+        text = s.get(self.lang) or s.get("en") or key
+        return text.format(**fmt) if fmt else text
+
+    def set_lang(self, lang: str):
+        if lang in LANGS and lang != self.lang:
+            self.lang = lang
+            self._save_lang()
+            self._rebuild()
+
+    def _rebuild(self):
+        """Rebuild the whole window in the current language (state resets)."""
+        for w in self.winfo_children():
+            w.destroy()
+        self.title(self.t("title"))
+        self.buttons, self.panels = {}, {}
+        self._build()
 
     # -- layout ---------------------------------------------------------
     def _build(self):
         head = ttk.Frame(self, padding=(10, 10, 10, 4))
         head.pack(fill=tk.X)
-        ttk.Label(head, text="Free API 런처", font=("", 16, "bold")).pack(anchor="w")
-        ttk.Label(head, text="버튼을 누르면 바로 로드합니다. 한 번에 하나만 — 다른 버튼은 자동으로 풀립니다.",
-                  foreground="#555").pack(anchor="w")
+        ttk.Label(head, text=self.t("title"), font=("", 16, "bold")).pack(anchor="w")
+        ttk.Label(head, text=self.t("subtitle"), foreground="#555").pack(anchor="w")
+        lang_box = ttk.Combobox(head, values=[LANG_NAMES[l] for l in LANGS], width=12, state="readonly")
+        lang_box.set(LANG_NAMES[self.lang])
+        lang_box.pack(anchor="e", pady=(2, 0))
+        lang_box.bind("<<ComboboxSelected>>",
+                      lambda e: self.set_lang(LANGS[[LANG_NAMES[l] for l in LANGS].index(lang_box.get())]))
         self._build_scroll()
         self._gemini()
+        self._nvidia()
+        self._groq()
+        self._openrouter()
+        self._cloudflare()
         self._exaone()
         self._kaggle()
         self._colab()
@@ -154,16 +306,16 @@ class Buttons(tk.Tk):
         self._local()
         foot = ttk.Frame(self, padding=(10, 6, 10, 10))
         foot.pack(fill=tk.X)
-        self.sel_label = ttk.Label(foot, text="선택: 없음", font=("", 10, "bold"))
+        self.sel_label = ttk.Label(foot, text=self.t("selected_none"), font=("", 10, "bold"))
         self.sel_label.pack(anchor="w")
-        self.srv_label = ttk.Label(foot, text="서버: 중지됨 — 버튼을 누르면 해당 방식으로 연결됩니다")
+        self.srv_label = ttk.Label(foot, text=self.t("server_stopped"))
         self.srv_label.pack(anchor="w")
-        self.ram_label = ttk.Label(foot, text="여유 RAM: —")
+        self.ram_label = ttk.Label(foot, text=self.t("free_ram"))
         self.ram_label.pack(anchor="w")
         bar = ttk.Frame(foot)
         bar.pack(fill=tk.X, pady=(8, 0))
-        ttk.Button(bar, text="중지", command=self.stop_all).pack(side=tk.RIGHT, padx=(6, 0))
-        ttk.Button(bar, text="닫기", command=self.destroy).pack(side=tk.RIGHT)
+        ttk.Button(bar, text=self.t("stop"), command=self.stop_all).pack(side=tk.RIGHT, padx=(6, 0))
+        ttk.Button(bar, text=self.t("close"), command=self.destroy).pack(side=tk.RIGHT)
         ttk.Label(foot, wraplength=1240, foreground="#777",
                   text="버튼 값은 측정 시점의 컨텍스트(ctx)와 프리필 / 디코드(t/s)이며 실제 환경·플랫폼·메모리 상태에 따라 달라질 수 있습니다. "
                        "무료 등급은 연결이 끊기면 다음 모델로 전환하세요. 최대 컨텍스트는 컨텍스트를 크게 쓰는 대신 가속을 끕니다. "
@@ -234,17 +386,22 @@ class Buttons(tk.Tk):
         self.sel_label.config(text=f"선택: {text}")
 
     def refresh_ram(self):
+        if not hasattr(self, "ram_label"):
+            return
         v = free_ram_gb()
-        self.ram_label.config(text=f"여유 RAM: {v:.1f} GB" if v is not None else "여유 RAM: 미확인")
-        self.after(30000, self.refresh_ram)
+        self.ram_label.config(text=f"Free RAM: {v:.1f} GB" if v is not None else self.t("free_ram_unknown"))
+        if not self._ram_started:
+            self._ram_started = True
+            self.after(30000, self.refresh_ram)
 
     # -- 1. Gemini ------------------------------------------------------
     def _gemini(self):
-        p = self.header_row("gemini", "1 · 제미나이 (무료)", [
-            ("연결 테스트", lambda: self.thread(self.gemini_test)),
+        p = self.header_row("gemini", self.t("gemini_title"), [
+            (self.t("connect_test"), lambda: self.thread(self.gemini_test)),
             ("모델 연결 체크", lambda: self.thread(self.gemini_check)),
         ])
         # Row 0: key URL button + note
+        ttk.Label(p, text=self.t("gemini_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Button(p, text=GEMINI_KEY_URL, command=lambda: webbrowser.open(GEMINI_KEY_URL)).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(p, text="아래 주소를 눌러 키 발급 창으로 이동한 뒤, 발급받은 키를 API Key 칸에 넣고 [연결 테스트] → [저장] 하세요.",
@@ -366,12 +523,136 @@ class Buttons(tk.Tk):
         else:
             self.g_status.config(text=f"모델 목록 실패: HTTP {status} {json.dumps(data)[:120]}", foreground="#c0392b")
 
+    # -- cloud free APIs (NVIDIA / Groq / OpenRouter / Cloudflare) --------
+    def _cloud_panel(self, key, title_key, feature_key, key_url, base, models):
+        p = self.header_row(key, self.t(title_key), [
+            (self.t("connect_test"), lambda: self.thread(self.cloud_test, key)),
+            (self.t("save"), lambda: self.cloud_save(key)),
+        ])
+        if not hasattr(self, "cloud"):
+            self.cloud = {}
+        ttk.Button(p, text=key_url, command=lambda: webbrowser.open(key_url)).grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
+        ttk.Label(p, text=self.t("key_hint"), wraplength=560, foreground="#555").grid(
+            row=0, column=2, columnspan=4, sticky="w", padx=(8, 0), pady=(0, 4))
+        ttk.Label(p, text=self.t(feature_key), wraplength=1240, foreground="#555").grid(
+            row=1, column=0, columnspan=5, sticky="w", pady=(2, 6))
+        ttk.Label(p, text=self.t("api_addr")).grid(row=2, column=0, sticky="w", pady=3)
+        base_entry = ttk.Entry(p)
+        base_entry.insert(0, base)
+        base_entry.grid(row=2, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Label(p, text=self.t("model")).grid(row=2, column=2, sticky="w", pady=3)
+        model_box = ttk.Combobox(p, values=models, width=34, state="readonly")
+        model_box.set(models[0] if models else "")
+        model_box.grid(row=2, column=3, sticky="ew", padx=(4, 8), pady=3)
+        ttk.Button(p, text=self.t("model_list"), command=lambda: self.thread(self.cloud_list, key)).grid(
+            row=2, column=4, sticky="w", pady=3)
+        ttk.Label(p, text=self.t("api_key")).grid(row=3, column=0, sticky="w", pady=3)
+        key_entry = ttk.Entry(p, show="*")
+        key_entry.grid(row=3, column=1, sticky="ew", padx=(4, 10), pady=3)
+        ttk.Button(p, text=self.t("load_key"), command=lambda: self._load_into(key, key_entry)).grid(
+            row=3, column=2, sticky="w", pady=3)
+        p.columnconfigure(1, weight=1)
+        p.columnconfigure(3, weight=1)
+        status = ttk.Label(p, text=self.t("status_unchecked"), foreground="#b45309")
+        status.grid(row=4, column=0, columnspan=5, sticky="w", pady=(4, 0))
+        self.cloud[key] = {"base": base_entry, "model": model_box, "key": key_entry,
+                           "status": status, "models": models}
+
+    def _nvidia(self):
+        self._cloud_panel("nvidia", "nvidia_title", "nvidia_feature", hub.NVIDIA_KEY_URL,
+                          hub.NVIDIA_BASE, hub.NVIDIA_MODELS)
+
+    def _groq(self):
+        self._cloud_panel("groq", "groq_title", "groq_feature", hub.GROQ_KEY_URL,
+                          hub.GROQ_BASE, hub.GROQ_MODELS)
+
+    def _openrouter(self):
+        self._cloud_panel("openrouter", "openrouter_title", "openrouter_feature",
+                          hub.OPENROUTER_KEY_URL, hub.OPENROUTER_BASE, hub.OPENROUTER_MODELS)
+
+    def _cloudflare(self):
+        acct = hub.cloudflare_account_id()
+        base = hub.CLOUDFLARE_BASE.format(account_id=acct) if acct else hub.CLOUDFLARE_BASE
+        self._cloud_panel("cloudflare", "cloudflare_title", "cloudflare_feature",
+                          hub.CLOUDFLARE_KEY_URL, base, hub.CLOUDFLARE_MODELS)
+
+    def cloud_save(self, key):
+        w = self.cloud[key]
+        value = w["key"].get().strip() or hub.read_key(key)
+        if not value:
+            w["status"].config(text=self.t("save") + " — " + self.t("key_missing"), foreground="#c0392b")
+            return
+        hub.write_key(key, value)
+        base = w["base"].get().strip()
+        try:
+            cfg = json.loads(hub.CONFIG.read_text(encoding="utf-8"))
+        except Exception:
+            cfg = {}
+        prov = cfg.setdefault("providers", {}).setdefault(key, {})
+        prov["package"] = "@opencode/ai/providers/openai-compatible"
+        prov["compatibility"] = {"reasoningField": "reasoning_content"}
+        if base and "{account_id}" not in base:
+            prov.setdefault("settings", {})["baseURL"] = base.rstrip("/")
+        prov.setdefault("settings", {})["apiKey"] = "{file:~/.config/opencode/%s.key}" % key
+        prov["models"] = {}
+        for mid in w["models"]:
+            prov["models"][mid] = {
+                "modelID": mid, "name": "%s (%s)" % (mid, key),
+                "capabilities": {"tools": True, "input": ["text", "image"], "output": ["text"],
+                                 "reasoning": {"supported": True, "effort": ["low", "medium", "high"]}},
+                "limit": {"context": 262144, "input": 262144, "output": 32768},
+            }
+        backup = hub.CONFIG.with_name(hub.CONFIG.name + ".bak-buttons-%s" % time.strftime("%Y%m%d-%H%M%S"))
+        try:
+            shutil.copy2(hub.CONFIG, backup)
+        except Exception:
+            pass
+        tmp = hub.CONFIG.with_name(hub.CONFIG.name + ".tmp")
+        tmp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        import os as _os
+        _os.replace(tmp, hub.CONFIG)
+        w["status"].config(text=self.t("saved", n=len(value)), foreground="#1a7f37")
+        self.srv_label.config(text=self.t("server_stopped"))
+
+    def cloud_test(self, key):
+        w = self.cloud[key]
+        value = w["key"].get().strip() or hub.read_key(key)
+        mid = w["model"].get().strip() or (w["models"][0] if w["models"] else "")
+        base = w["base"].get().strip()
+        if not value:
+            w["status"].config(text=self.t("connect_test") + " — " + self.t("key_missing"), foreground="#c0392b")
+            return
+        if not base or "{account_id}" in base:
+            w["status"].config(text=self.t("cloudflare_feature") if key == "cloudflare" else "baseURL?", foreground="#c0392b")
+            return
+        ok, info = hub.probe_chat(base, value, mid)
+        w["status"].config(text=self.t("connected", model=mid, info=info) if ok else
+                           self.t("failed", model=mid, info=info),
+                           foreground="#1a7f37" if ok else "#c0392b")
+        if ok:
+            self.set_active(key, f"{key} {mid}")
+
+    def cloud_list(self, key):
+        w = self.cloud[key]
+        value = w["key"].get().strip() or hub.read_key(key)
+        base = w["base"].get().strip()
+        if not value or not base or "{account_id}" in base:
+            w["status"].config(text=self.t("key_missing"), foreground="#c0392b")
+            return
+        status, data = hub.http_json("GET", base.rstrip("/") + "/models", value)
+        ids = [d.get("id") for d in data.get("data") or []]
+        w["status"].config(
+            text=f"HTTP {status} — {len(ids)} models" if status == 200 else f"HTTP {status}",
+            foreground="#1a7f37" if status == 200 else "#c0392b")
+
     # -- 2. EXAONE ------------------------------------------------------
     def _exaone(self):
-        p = self.header_row("exaone", "2 · 엑사원 (무료)", [
-            ("연결 테스트", lambda: self.thread(self.exaone_test)),
-            ("저장", self.exaone_save),
+        p = self.header_row("exaone", self.t("exaone_title"), [
+            (self.t("connect_test"), lambda: self.thread(self.exaone_test)),
+            (self.t("save"), self.exaone_save),
         ])
+        ttk.Label(p, text=self.t("exaone_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Button(p, text=EXAONE_DOC_URL, command=lambda: webbrowser.open(EXAONE_DOC_URL)).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 4))
         ttk.Label(p, text="제공 모델은 딱 하나(k-exaone_v2.5)입니다. 키는 ~/.config/opencode/exaone.key에만 저장됩니다.",
@@ -416,10 +697,11 @@ class Buttons(tk.Tk):
 
     # -- 3. Kaggle ------------------------------------------------------
     def _kaggle(self):
-        p = self.header_row("kaggle", "3 · Kaggle (무료 GPU)", [
+        p = self.header_row("kaggle", self.t("kaggle_title"), [
             ("연결 신청", lambda: self.thread(self.kaggle_apply)),
             ("상태 새로고침", lambda: self.thread(self.kaggle_refresh)),
         ])
+        ttk.Label(p, text=self.t("kaggle_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.k_quota = ttk.Label(p, text="쿼터: —", foreground="#555")
         self.k_quota.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Label(p, text="커널:").grid(row=1, column=0, sticky="w", pady=3)
@@ -544,11 +826,12 @@ class Buttons(tk.Tk):
 
     # -- 4. Colab -------------------------------------------------------
     def _colab(self):
-        p = self.header_row("colab", "4 · Colab (무료 GPU)", [
+        p = self.header_row("colab", self.t("colab_title"), [
             ("연결 신청", lambda: self.thread(self.colab_apply)),
             ("상태 새로고침", lambda: self.thread(self.colab_refresh)),
         ])
-        self.c_status = ttk.Label(p, text="연결 미확인", foreground="#b45309")
+        ttk.Label(p, text=self.t("colab_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
+        self.c_status = ttk.Label(p, text=self.t("status_unchecked"), foreground="#b45309")
         self.c_status.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         self.c_time = ttk.Label(p, text="세션 시간: —", foreground="#555")
         self.c_time.grid(row=1, column=0, columnspan=5, sticky="w", pady=(0, 4))
@@ -640,10 +923,11 @@ class Buttons(tk.Tk):
 
     # -- 5. DeepSeek ----------------------------------------------------
     def _deepseek(self):
-        p = self.header_row("deepseek", "5 · DeepSeek", [
+        p = self.header_row("deepseek", self.t("deepseek_title"), [
             ("채팅 연결", lambda: webbrowser.open(hub.DEEPSEEK_WEB)),
             ("연결 테스트", lambda: self.thread(self.deepseek_test)),
         ])
+        ttk.Label(p, text=self.t("deepseek_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 4))
         ttk.Label(p, text="모델 선택:").grid(row=0, column=0, sticky="w", pady=3)
         self.d_model = ttk.Combobox(p, values=[a for a, _ in hub.DEEPSEEK_MODELS], width=22, state="readonly")
         self.d_model.set("deepseek-chat")
@@ -697,10 +981,11 @@ class Buttons(tk.Tk):
 
     # -- 6. Local AI ----------------------------------------------------
     def _local(self):
-        p = self.header_row("local", "6 · 로컬 AI (엔진 선택 · 모델 선택)", [
+        p = self.header_row("local", self.t("local_title"), [
             ("중지", self.stop_local),
             ("상태 확인", lambda: self.thread(self.local_status)),
         ])
+        ttk.Label(p, text=self.t("local_feature"), wraplength=1240, foreground="#555").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
         providers, _ = hub.load_providers()
         self.l_engine = ttk.Combobox(p, values=[n for n, pp in providers.items()
                                                 if (pp.get("baseURL") or "").startswith(("http://127.0.0.1", "http://localhost"))],
@@ -800,8 +1085,8 @@ class Buttons(tk.Tk):
     def stop_all(self):
         self.stop_local()
         self.active_key = None
-        self.sel_label.config(text="선택: 없음")
-        self.srv_label.config(text="서버: 중지됨 — 버튼을 누르면 해당 방식으로 연결됩니다")
+        self.sel_label.config(text=self.t("selected_none"))
+        self.srv_label.config(text=self.t("server_stopped"))
 
 
 if __name__ == "__main__":

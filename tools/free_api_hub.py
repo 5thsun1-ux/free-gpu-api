@@ -39,6 +39,42 @@ GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 EXAONE_BASE = "https://api.exaone.ai/v1"
 DEEPSEEK_BASE = "https://api.deepseek.com/v1"
 DEEPSEEK_WEB = "https://chat.deepseek.com/"
+GROQ_BASE = "https://api.groq.com/openai/v1"
+NVIDIA_BASE = "https://integrate.api.nvidia.com/v1"
+OPENROUTER_BASE = "https://openrouter.ai/api/v1"
+CLOUDFLARE_BASE = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+
+GROQ_KEY_URL = "https://console.groq.com/keys"
+NVIDIA_KEY_URL = "https://build.nvidia.com/settings/api-keys"
+OPENROUTER_KEY_URL = "https://openrouter.ai/keys"
+CLOUDFLARE_KEY_URL = "https://dash.cloudflare.com/"
+
+# Verified against each provider's /v1/models on 2027-01-02.
+GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b",
+               "allam-2-7b", "openai/gpt-oss-safeguard-20b"]
+NVIDIA_MODELS = ["nvidia/nemotron-3.5-lightning-30b-a3b",
+                 "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                 "nvidia/nemotron-3-ultra-550b-a55b", "qwen/qwen4-35b-a3b",
+                 "thinkingmachines/inkling-2-mini", "google/gemma-3-12b-it",
+                 "z-ai/glm-5.3-flash", "minimaxai/minimax-m3.1-flash",
+                 "stepfun-ai/step-5-preview"]
+OPENROUTER_MODELS = ["openrouter/free", "google/gemma-4-31b-it:free",
+                     "google/gemma-4-26b-a4b-it:free",
+                     "nvidia/nemotron-3.5-lightning:free",
+                     "nvidia/nemotron-3-ultra-550b-a55b:free", "z-ai/glm-5.3:free",
+                     "recursive/flint-v1.1:free", "prime-intellect/intellect-4:free"]
+CLOUDFLARE_MODELS = ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
+
+
+def cloudflare_account_id():
+    """Account ID from the registered cloudflare provider baseURL, if any."""
+    try:
+        cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+        base = ((cfg.get("providers") or {}).get("cloudflare") or {}).get("settings", {}).get("baseURL", "")
+        m = re.search(r"/accounts/([0-9a-f]{32})/ai/v1", base)
+        return m.group(1) if m else ""
+    except Exception:
+        return ""
 
 GEMINI_MODELS = [  # recovery order (confirmed answering 2026-12-31 probe)
     ("gemini-flash-lite-latest", "gemini-flash-lite-latest"),
@@ -179,7 +215,11 @@ def probe_chat(base_url, key, model_id, timeout=20):
     for attempt in range(2):
         status, data = http_json("POST", url, key, body, timeout=timeout)
         choices = data.get("choices") or []
-        ok = bool(status == 200 and choices and (choices[0].get("message") or {}).get("content"))
+        msg = (choices[0].get("message") or {}) if choices else {}
+        # Thinking models (NVIDIA NIM, DeepSeek, ...) may put the answer in
+        # reasoning_content with an empty content field — that still proves
+        # the key + model work.
+        ok = bool(status == 200 and choices and (msg.get("content") or msg.get("reasoning_content")))
         if ok:
             return True, f"HTTP {status}"
         if status == 0:
